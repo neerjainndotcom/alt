@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.564-->
+<!DOCTYPE html><!--ALTV:1.45.565-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.564";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.565";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -19641,6 +19641,97 @@ function csSameNoList(){
       +'<div style="font-size:11px;color:#9A3412;margin:2px 0 4px">Dono print ho chuki thi, isliye app ne number nahi badla. Ek ka number haath se badlo (✎) aur kaagaz par bhi likho.</div>'
       +L.slice(0,10).map(function(x){return'<div style="font-size:12px;margin-top:3px"><b>'+esc(x.no)+'</b>: '+x.rows.map(function(r){return esc(r.o.orderNo||"")+" ("+fmtN(csSlipEffQty(r.sl))+")"}).join(" + ")+'</div>'}).join("")+'</div>';
   };
+})();
+/* ══ 1.45.565: SKU NAAM BADLA TO PURANA HISAAB NA TOOTE ══
+   Masters me rang ka number / naam / item ka naam badalte hi SKU naya
+   ban jaata tha (FRENDY_CHIFFON_COCO_WINE_11 -> ..._WINE_6). Purane bill,
+   parchi, stock entry purane SKU par rehte the -- order edit hote hi naye
+   SKU par aa jaata. Natija (B/1020): COCO ke 4 rang ka bill dikhta hi nahi
+   tha, lot pending dikha, dobara parchi bani; us rang ka stock bhi gaya.
+   1) Jab bhi SKU badle -- har purana record (bill, order, programme,
+      parchi, stock entry, job work, exchange, sample...) naye SKU par.
+   2) Jo purane record pehle se toote pade hain -- admin ke phone par
+      ek baar theek (item + range + rang ke naam se milan; shak ho to chhodo). ══ */
+var _SKU_COLS=["bills","orders","entries","csSlips","jobWork","exchanges","sampleSets","mixedSarees"];
+function _skuWalk(x,map,depth){
+  if(!x||typeof x!=="object"||depth>8)return false;
+  var ch=false;
+  if(Array.isArray(x)){for(var i=0;i<x.length;i++){if(_skuWalk(x[i],map,depth+1))ch=true}return ch}
+  Object.keys(x).forEach(function(k){
+    var v=x[k];
+    if(k==="sku"&&typeof v==="string"&&map[v]){x.sku=map[v];ch=true;return}
+    if(map[k]&&typeof v==="number"){var nk=map[k];x[nk]=(Number(x[nk])||0)+v;delete x[k];ch=true;return}
+    if(v&&typeof v==="object"){if(_skuWalk(v,map,depth+1))ch=true}
+  });
+  return ch;
+}
+function skuRename(map){
+  var keys=Object.keys(map||{}).filter(function(k){return k&&map[k]&&map[k]!==k});
+  if(!keys.length)return 0;
+  var m={};keys.forEach(function(k){m[k]=map[k]});
+  var n=0;
+  _SKU_COLS.forEach(function(c){
+    (STATE[c]||[]).forEach(function(r){
+      if(!r||typeof r!=="object")return;
+      if(_skuWalk(r,m,0)){r._ts=_bumpTs(r);n++}
+    });
+  });
+  if(n){
+    try{recalcStockFromEntries()}catch(e){}
+    try{_tcReset()}catch(e){}
+    try{persistAllCollections()}catch(e){try{persist()}catch(x){}}
+    try{autoSyncCloud()}catch(e){}
+    try{actPush({act:"sku_rename",col:"items",rec:"",label:keys.length+" SKU naye naam par",note:keys.slice(0,6).map(function(k){return k+" → "+m[k]}).join(", ")})}catch(e){}
+  }
+  return n;
+}
+function _skuSnap(){var s=[];(STATE.items||[]).forEach(function(it){(it.colours||[]).forEach(function(c){if(c&&c.sku)s.push({c:c,sku:c.sku})})});return s}
+function _skuDiff(snap){var m={};snap.forEach(function(x){if(x.c&&x.c.sku&&x.c.sku!==x.sku)m[x.sku]=x.c.sku});return m}
+(function(){
+  ["saveItem","saveSKUDirect","saveRange"].forEach(function(fn){
+    var f=window[fn];if(typeof f!=="function")return;
+    window[fn]=function(){
+      var snap=_skuSnap(),r=f.apply(this,arguments);
+      var done=function(){try{var m=_skuDiff(snap),k=Object.keys(m);if(k.length){var n=skuRename(m);if(n)toast(k.length+" SKU badle — "+n+" purane record bhi naye SKU par","ok")}}catch(e){console.error("skuRename",e)}};
+      if(r&&typeof r.then==="function")r.then(done,done);else done();
+      return r;
+    };
+  });
+})();
+/* Pehle se toote record -- purana SKU jo master me nahi, par item + range +
+   rang ka naam ek hi rang se milta hai. */
+function skuOrphanMap(){
+  var cur={},byKey={};
+  (STATE.items||[]).forEach(function(it){if(!it||it._deleted)return;(it.colours||[]).forEach(function(c){if(!c||c._deleted||!c.sku)return;cur[c.sku]=1;var k=it.id+"|"+String(c.range||"").toUpperCase()+"|"+String(c.name||"").toUpperCase();(byKey[k]=byKey[k]||[]).push(c.sku)})});
+  var map={},bad={};
+  var see=function(i){
+    if(!i||!i.sku||cur[i.sku]||!i.itemId||!i.colourName)return;
+    var it=(STATE.items||[]).filter(function(x){return x.id===i.itemId})[0];
+    var rng=i.range;if(rng==null&&it){var cc=it.colours[i.colIdx];if(cc&&String(cc.name||"").toUpperCase()===String(i.colourName).toUpperCase())rng=cc.range}
+    if(rng==null)return;
+    var nw=byKey[i.itemId+"|"+String(rng).toUpperCase()+"|"+String(i.colourName).toUpperCase()];
+    if(!nw||nw.length!==1)return;
+    if(map[i.sku]&&map[i.sku]!==nw[0])bad[i.sku]=1;
+    map[i.sku]=nw[0];
+  };
+  (STATE.bills||[]).forEach(function(b){if(b&&!b._deleted)(b.items||[]).forEach(see)});
+  (STATE.orders||[]).forEach(function(o){if(!o||o._deleted)return;(o.items||[]).forEach(see);(o.programmes||[]).forEach(see)});
+  Object.keys(bad).forEach(function(k){delete map[k]});
+  return map;
+}
+var _skuHealAt=0;
+function skuHealOrphans(force){
+  if(!STATE.user||STATE.user.role!=="admin")return 0;
+  if(!force&&Date.now()-_skuHealAt<30*6e4)return 0;
+  _skuHealAt=Date.now();
+  var m=skuOrphanMap(),k=Object.keys(m);if(!k.length)return 0;
+  var n=skuRename(m);
+  if(n){try{toast(k.length+" purane SKU theek kiye — "+n+" record (bill, parchi, stock) ab sahi rang par","ok")}catch(e){}}
+  return n;
+}
+(function(){
+  var rd=renderDash;
+  renderDash=function(){var r=rd.apply(this,arguments);try{if(window._fbLastPullOk===true||!FIREBASE_URL)setTimeout(function(){try{if(skuHealOrphans()){try{rd.apply(window,[])}catch(e){}}}catch(e){}},1500)}catch(e){}return r};
 })();
 function renderNewParty(){
   var c=el("np-body");if(!c)return;
