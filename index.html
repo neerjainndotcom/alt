@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.575-->
+<!DOCTYPE html><!--ALTV:1.45.581-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.575";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.581";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -2241,6 +2241,7 @@ function _wipeLocalData(){
     window._initialPullDone=true;
     try{refreshCurrentView()}catch(e){}
     try{toast("Cloud band hai (nopull) \u2014 sirf is device ka data","warn")}catch(e){}
+    try{_bootOk()}catch(e){}
     return;
   }
   if(FIREBASE_URL){let got=false;try{setLiveStatus("connecting");got=(window._loginPulledAt&&Date.now()-window._loginPulledAt<15e3)?true:await _startupPull();if(got){refreshCurrentView();setLiveStatus("live")}else{setLiveStatus("off")}try{cleanupLegacyTemplates()}catch(e){console.warn("template cleanup error:",e)}}catch(e){setLiveStatus("off")}window._initialPullDone=true;try{generateTaskInstances(today())}catch(e){console.warn("taskGen:",e)}try{_applyLeaveReassignments(today())}catch(e){}try{updateTaskDot()}catch(e){}try{refreshCurrentView()}catch(e){}if(got&&FIREBASE_URL){setTimeout(async()=>{const _todayInst=(STATE.taskInstances||[]).filter(t=>!t._deleted&&t.generatedDate===today());if(_todayInst.length){await pushDeltaToFirebase()}},2e3)}return}if(!GAS_URL){try{generateTaskInstances(today())}catch(e){console.warn("taskGen:",e)}try{_applyLeaveReassignments(today())}catch(e){}try{updateTaskDot()}catch(e){}window._initialPullDone=true;return}try{setLiveStatus("connecting");const d=await api("getAll");if(d&&typeof d==="object"&&(d.items||d.users||d.customers)){applyCloudData(d,true);setLiveStatus("live")}else{setLiveStatus("off")}}catch(e){console.warn("initApp pull:",e);setLiveStatus("off")}try{generateTaskInstances(today())}catch(e){console.warn("taskGen:",e)}try{_applyLeaveReassignments(today())}catch(e){}try{updateTaskDot()}catch(e){}window._initialPullDone=true})();clearInterval(window._syncPoll);window._syncPoll=setInterval(async()=>{if(FIREBASE_URL)return;if(window._saveLock||window._syncRunning)return;if(window._lastSaveAt&&Date.now()-window._lastSaveAt<4e3)return;try{await silentPullGAS()}catch(e){}},2e4);scheduleWAReminder();try{autoDeleteOldCompletedTasks()}catch(e){}try{checkLeaveReversals()}catch(e){console.warn("leaveReversals:",e)}try{autoCleanStaleTaskInstances()}catch(e){console.warn("staleClean:",e)}try{_bootOk()}catch(e){}   /* andar ka parda ban gaya -- app theek khuli */}function autoCleanStaleTaskInstances(){if(STATE.user?.role!=="admin")return;const today=(new Date).toISOString().split("T")[0];const groups={};(STATE.taskInstances||[]).forEach(t=>{if(t._deleted||t.status==="Done"||!t.generatedDate||t.generatedDate>=today)return;if(!t.templateId)return;const key=t.templateId+"|"+(t.assignedUserId||"");if(!groups[key])groups[key]=[];groups[key].push(t)});let cleaned=0;const _thirtyDaysAgo=new Date(Date.now()-30*864e5).toISOString().split("T")[0];Object.values(groups).forEach(list=>{list.sort((a,b)=>(b.generatedDate||"").localeCompare(a.generatedDate||""));list.forEach((t,i)=>{if(i>0){t._deleted=true;t._ts=_bumpTs(t)+1e3;cleaned++;return}if(t.generatedDate<_thirtyDaysAgo){t._deleted=true;t._ts=_bumpTs(t)+1e3;cleaned++}})});if(!cleaned)return;lsSave("vs_task_instances",STATE.taskInstances);autoSyncCloud();console.log("Auto-cleaned "+cleaned+" stale task instances")}function clearOldOverdueTasks(days){if(STATE.user?.role!=="admin"){toast("Admin only","er");return}const cutoff=new Date(Date.now()-days*864e5).toISOString().split("T")[0];let cleared=0;(STATE.taskInstances||[]).forEach(t=>{if(!t._deleted&&t.status==="Pending"&&t.generatedDate<cutoff){t._deleted=true;t._ts=_bumpTs(t)+1e3;killRecord("taskInstances",t.id);cleared++}});if(!cleared){toast("No overdue tasks older than "+days+" days","ok");return}lsSave("vs_task_instances",STATE.taskInstances);/* Kill-list bhi likho -- killRecord() sirf STATE me nishan chadhata tha, aur reload par wo nishan ud jaata tha. Bina iske mitaya hua kaam sach me wapas aa sakta hai. */try{if(STATE.killed)lsSave("vs_killed",STATE.killed)}catch(e){}autoSyncCloud();try{renderMyTasks();renderAllTasks();updateTaskDot()}catch(e){}toast(cleared+" old overdue task(s) cleared — synced to all devices","ok")}async function syncAPI(){if(window._saveLock)return;const d=await api("getAll");if(!d)return;applyCloudData(d);toast("Synced with Google Sheets","ok")}// ══ ROZ KA APNE-AAP BACKUP ══════════════════════════════════════════════
@@ -5876,7 +5877,7 @@ if(flt.party&&!(o.custName||"").toLowerCase().includes(flt.party))return false;i
     +(_hindi?"सभी चुनें":"Select All")+' ('+f.length+')</label>'
     +(_selN?'<button onclick="ordBatchDelete()" style="background:#fff;color:var(--R);border:1.5px solid var(--R);padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">&#128465;&#65039; '+(_hindi?"डिलीट":"Delete")+' '+_selN+'</button>':'<span style="font-size:11px;color:var(--t3);font-weight:600">'+(_hindi?"मिटाने के लिए टिक करें":"tick to delete")+'</span>')
     +'</div>'):"";
-  c.innerHTML=_fltBanner+_selBar;f.sort((a,b)=>{const aNum=parseInt((a.orderNo||"").replace(/\D/g,""))||0;const bNum=parseInt((b.orderNo||"").replace(/\D/g,""))||0;if(aNum!==bNum)return bNum-aNum;const da=a.date?new Date(a.date).getTime():0;const db=b.date?new Date(b.date).getTime():0;return db-da}).slice(0,_rowCap(f.length,c)).forEach(o=>{const row=document.createElement("div");row.className="et";row.style.flexWrap="wrap";row.style.cursor="pointer";row.onclick=e=>{if(e.target.tagName==="BUTTON"||e.target.tagName==="INPUT")return;showOrderDetail(o.id)};
+  c.innerHTML=_fltBanner+_selBar;f.sort(_ordNewestFirst).slice(0,_rowCap(f.length,c)).forEach(o=>{const row=document.createElement("div");row.className="et";row.style.flexWrap="wrap";row.style.cursor="pointer";row.onclick=e=>{if(e.target.tagName==="BUTTON"||e.target.tagName==="INPUT")return;showOrderDetail(o.id)};
 const isOpen=o.type==="open";const stBadge=o.status==="fulfilled"?"bg-g":o.status==="cancelled"?"bg-r":o.status==="programmed"?"bg-t":o.status==="billed"?"bg-t":isOpen?"bg-a":"bg-a";let subLine2="";if(isOpen){const stat=calcProgStats(o);const pct=stat.total>0?Math.round(stat.dispatched/stat.total*100):0;subLine2='<div class="esub" style="margin-top:2px">'+'<span style="font-size:10px;font-weight:800;color:var(--Ad)">'+(_hindi?"खुला ऑर्डर":"OPEN ORDER")+"</span>"+(function(){const n=[...new Set((o.openItems||[]).map(i=>String(i.itemName||(STATE.items.find(x=>x.id===i.itemId)||{}).name||"").trim()).filter(Boolean))];const t=n.slice(0,2).join(" / ")+(n.length>2?" +"+(n.length-2):"");return t?' • <span style="font-weight:800;color:var(--tx)">'+escHtml(t)+"</span>":""})()+" • "+(_hindi?"कुल":"Total")+": "+fmtN(stat.total)+(stat.pending>0?" • "+(_hindi?"प्रोग्राम बाकी":"Prog Pending")+': <span style="color:var(--Od);font-weight:700">'+fmtN(stat.pending)+"</span>":"")+(stat.billed>0?" • "+(_hindi?"भेजे गए":"Dispatched")+': <span style="color:var(--Gd);font-weight:700">'+fmtN(stat.billed)+"</span>":"")+" • "+(_hindi?"बाकी":"Remaining")+': <span style="color:'+(stat.remaining>0?"var(--Rd)":"var(--Gd)")+';font-weight:700">'+fmtN(stat.remaining)+"</span>"+(stat.total>0?" ("+pct+"%)":"")+"</div>"}else{const _inm=[...new Set((o.items||[]).map(i=>String(i.itemName||"").trim()).filter(Boolean))];const _inmTxt=_inm.slice(0,2).join(" / ")+(_inm.length>2?" +"+(_inm.length-2):"");const _tp=(o.items||[]).reduce((s,i)=>s+(i.pcs||0),0);subLine2='<div class="esub" style="margin-top:2px">'+(_inmTxt?'<span style="font-weight:800;color:var(--tx)">'+escHtml(_inmTxt)+"</span> \u2022 ":"")+'<span style="font-weight:800;color:var(--Pd)">'+fmtN(_tp)+"</span> "+(_hindi?"साड़ी":"sarees")+" \u2022 "+(o.items||[]).length+(_hindi?" रंग":" colour(s)")+(o.salesmanName?" - "+o.salesmanName:"")+(o.brkName?" - "+o.brkName:"")+"</div>"}if(o.notes&&String(o.notes).trim())subLine2+='<div class="esub" style="margin-top:3px;color:#92400E;font-weight:700;white-space:normal">\uD83D\uDCDD '+escHtml(String(o.notes).trim().slice(0,200))+'</div>';row.innerHTML='<div class="ei" style="background:'+(isOpen?"var(--Al)":"var(--Pl)")+";color:"+(isOpen?"var(--Ad)":"var(--P)")+'">&#x1F'+(isOpen?"4C2":"9FE")+";"+"</div>"+'<div class="eb">'+'<div class="etit mono cP">'+o.orderNo+"</div>"+'<div class="esub">'+o.custName+" - "+fmtDate(o.date)+"</div>"+subLine2+"</div>"+'<div class="er"><div class="mono fw7">'+fmtRs(o.total)+"</div>"+'<span class="bdg '+stBadge+'">'+o.status+"</span></div>";{const btns=document.createElement("div");btns.style.cssText="width:100%;display:flex;gap:6px;padding:4px 12px 10px 64px;flex-wrap:wrap";const mk=(cls,txt,fn)=>{const b=document.createElement("button");b.className="btn "+cls+" bxs";b.innerHTML=txt;b.onclick=fn;return b};if(o.status==="fulfilled"){const ordBills=STATE.bills.filter(b=>!b._deleted&&b.ordId===o.id&&b.status!=="cancelled"&&b.status!=="deleted");if(ordBills.length)btns.appendChild(mk("bp",_hindi?"🧾 बिल देखें":"&#x1F9FE; View Bills",()=>showOrderDetail(o.id)))}else if(isOpen&&o.status!=="cancelled"){btns.appendChild(mk("bp",_hindi?"📋 प्रोग्राम लॉट":"&#x1F4CB; Programme Lot",()=>openProgModal(o.id)));const pendingLotGrps=new Set(progLotGroups(progPendingList(o)).map(g=>g.gid));if(pendingLotGrps.size)btns.appendChild(mk("bs",_hindi?"🧾 लॉट बिल ("+pendingLotGrps.size+")":"&#x1F9FE; Bill Lot ("+pendingLotGrps.size+")",()=>openBillLotSelector(o.id)))}else{if(o.status!=="cancelled")btns.appendChild(mk("bp",_hindi?"🧾 बिल":"&#x1F9FE; Bill",()=>createBill(o.id)))}if(o.status!=="cancelled"&&o.status!=="fulfilled")btns.appendChild(mk("bs",_hindi?"बदलें":"Edit",()=>editOrder(o.id)));btns.appendChild(mk("bgh",_hindi?"⧉ डुप्लीकेट":"⧉ Duplicate",()=>duplicateOrder(o.id)));if(o.status!=="cancelled"&&o.status!=="fulfilled"&&csCan("cs_clear_lot"))btns.appendChild(mk("bgh",_hindi?"साफ":"Clear",()=>clearOrder(o.id)));if((o.status==="fulfilled"||o.status==="billed"||o.status==="cancelled")&&csCan("cs_clear_lot"))btns.appendChild(mk("bs",_hindi?"↩ पेंडिंग":"&#x21A9; Pending",()=>reopenOrder(o.id)));/* Adha bill ho chuka order ("billed") aur poora programme ho chuka
      open order ("programmed") bhi cancel hote hain -- pehle inpar list
      me Cancel aata hi nahi tha, aur yahi sabse zyada cancel hote hain. */
@@ -8468,7 +8469,7 @@ const lc=lotBgColors[li%lotBgColors.length];const border=lotBorderColors[li%lotB
       try{html+=csOrdLotSlipStrip(o,lot)}catch(e){}
       html+='<div style="display:grid;grid-template-columns:'+_gridCols+';gap:6px;background:#1e1b4b;padding:5px 10px">'+'<div style="font-size:9px;font-weight:800;color:#A5B4FC;text-transform:uppercase">Colour / SKU</div>'+'<div style="font-size:9px;font-weight:800;color:#FBBF24;text-transform:uppercase;text-align:center">Sarees</div>'+'<div style="font-size:9px;font-weight:800;color:#A5B4FC;text-transform:uppercase;text-align:right">Mtrs</div>'+'<div style="font-size:9px;font-weight:800;color:#FCD34D;text-transform:uppercase;text-align:right">Rate</div>'+'<div style="font-size:9px;font-weight:800;color:#6EE7B7;text-transform:uppercase;text-align:right">Amount</div>'+(_fixPend?'<div style="font-size:9px;font-weight:800;color:#FCA5A5;text-transform:uppercase;text-align:right">Pending</div>':"")+"</div>";lot.items.forEach((item,ci)=>{const bg=ci%2===0?"#fff":lc;const _pd=_lotRow(item,ci);const _rem=_pd?_pd.remaining:0;html+='<div style="display:grid;grid-template-columns:'+_gridCols+";padding:8px 10px;background:"+bg+';border-top:1px solid #E5E4F0">'+"<div>"+'<div style="font-size:13px;font-weight:700;color:#0F0E1A">'+liveColourName(item.itemId,item.colIdx,item.colourName,item.sku)+"</div>"+'<div style="font-size:9px;color:#9897B0;font-family:monospace;margin-top:1px">'+item.sku+"</div>"+"</div>"+'<div style="text-align:center;font-size:14px;font-weight:800;color:#92400E">'+item.pcs+"</div>"+'<div style="text-align:right;font-size:12px;font-weight:600;color:#454460">'+(item.mtrs||0)+"m</div>"+'<div style="text-align:right;font-size:12px;font-weight:700;color:#B45309">'+(Number(item.rate)?("\u20b9"+fmtRate(item.rate)):"\u2014")+"</div>"+'<div style="text-align:right;font-size:13px;font-weight:800;color:#4F46E5">'+fmtRs(item.amount||0)+"</div>"+(_fixPend?(function(){var _cl=_pd&&_pd.cleared||0,_bl=_pd&&_pd.billed||0,_or=_pd&&_pd.ordered||0;
   var _isCl=_rem<=0&&_cl>0&&_bl<_or;
-  return'<div title="'+(_isCl?(fmtN(_cl)+" clear kiye"):(_rem>0?"pending":"bill ho chuke"))+'" style="text-align:right;font-size:12px;font-weight:800;color:'+(_rem>0?"#DC2626":(_isCl?"#B45309":"#059669"))+'">'+(_rem>0?fmtN(_rem):(_isCl?"C":"&#x2713;"))+"</div>"})():"")+"</div>"});const lotTotal=lot.items.reduce((s,i)=>s+(i.amount||0),0);const lotPcs=lot.items.reduce((s,i)=>s+(i.pcs||0),0);const lotMtrs=lot.items.reduce((s,i)=>s+(i.mtrs||0),0);const lotPending=_fixPend?lot.items.reduce(function(s,i,ci){var r=_lotRow(i,ci);return s+((r&&r.remaining)||0)},0):0;
+  return'<div title="'+(_isCl?(fmtN(_cl)+" clear kiye"):(_rem>0?"pending":"bill ho chuke"))+'" style="text-align:right;font-size:12px;font-weight:800;color:'+(_rem>0?"#DC2626":(_isCl?"#B45309":"#059669"))+'">'+_pendCellHtml(_rem,_bl,_cl,_or)+"</div>"})():"")+"</div>"});const lotTotal=lot.items.reduce((s,i)=>s+(i.amount||0),0);const lotPcs=lot.items.reduce((s,i)=>s+(i.pcs||0),0);const lotMtrs=lot.items.reduce((s,i)=>s+(i.mtrs||0),0);const lotPending=_fixPend?lot.items.reduce(function(s,i,ci){var r=_lotRow(i,ci);return s+((r&&r.remaining)||0)},0):0;
 const lotCleared=_fixPend?lot.items.reduce(function(s,i,ci){var r=_lotRow(i,ci);return s+((r&&r.cleared)||0)},0):0;html+='<div style="display:grid;grid-template-columns:'+_gridCols+";padding:7px 10px;background:"+lc+";border-top:2px solid "+border+'">'+'<div style="font-size:11px;font-weight:800;color:'+label+'">LOT '+lot.lotNum+" Subtotal</div>"+'<div style="text-align:center;font-size:12px;font-weight:800;color:'+label+'">'+lotPcs+"</div>"+'<div style="text-align:right;font-size:11px;font-weight:700;color:'+label+'">'+lotMtrs+"m</div>"+(function(){
   /* Poore lot ka ek hi rate ho to wahi likho -- alag-alag ho to yahan
      ek number likhna jhooth hoga, isliye nishan. */
@@ -20040,6 +20041,81 @@ function csSlipSkuFix(o,quiet){
     return r;
   };
 })();
+/* 1.45.577 */
+function _ordNewestFirst(a,b){
+  var da=String(a.date||""),db=String(b.date||"");
+  if(da!==db)return db<da?-1:1;
+  var ta=Number(a._cts||a.createdTs||0)||0,tb=Number(b._cts||b.createdTs||0)||0;
+  if(ta!==tb)return tb-ta;
+  var an=parseInt(String(a.orderNo||"").replace(/\D/g,""))||0,bn=parseInt(String(b.orderNo||"").replace(/\D/g,""))||0;
+  return bn-an;
+}
+function _pendCellHtml(rem,bl,cl,or){
+  var sub=function(t){return'<div style="font-size:9.5px;font-weight:700;color:var(--t3);white-space:nowrap;line-height:1.3">'+t+'</div>'};
+  if(rem>0)return fmtN(rem)+(cl>0?sub(fmtN(cl)+" clear"):"");
+  if(cl>0)return'0'+sub((bl>0?fmtN(Math.min(bl,or))+" gaya · ":"")+fmtN(cl)+" clear");
+  return"&#x2713;";
+}
+/* ══ 1.45.581: Rang ka naam badla (WINE -> LAVENDER) to purana rang wapas
+   nahi aayega. Sync me rang naam se milaye jaate the -- naya naam = naya
+   rang, aur doosre phone/cloud ka WINE wapas jud jaata tha (NXC MOSS).
+   Ab har rang ki pakki pehchaan (cid) -- naam badle, pehchaan wahi. Aur
+   Rang edit karne par purane order/bill/parchi/stock bhi naye SKU par. ══ */
+function _cidFill(){
+  (STATE.items||[]).forEach(function(it){(it&&it.colours||[]).forEach(function(c){if(c&&!c.cid&&c.sku)c.cid=c.sku})});
+}
+function _colIds(c){var a=[];if(c.cid)a.push("i:"+c.cid);if(c.sku)a.push("i:"+c.sku);return a}
+mergeColours=function(local,remote){
+  if(!remote||!remote.length)return local||[];
+  if(!local||!local.length)return remote.slice();
+  var out=[],byId={},byName={};
+  var nk=function(c){return String(c.range||"").toUpperCase()+":::"+String(c.name||"").toUpperCase()};
+  var put=function(c,i){_colIds(c).forEach(function(k){byId[k]=i});byName[nk(c)]=i};
+  local.forEach(function(c){if(!c)return;out.push(c);put(c,out.length-1)});
+  remote.forEach(function(c){
+    if(!c)return;
+    var ids=_colIds(c),i;
+    for(var j=0;j<ids.length&&i===undefined;j++)if(byId[ids[j]]!==undefined)i=byId[ids[j]];
+    if(i===undefined&&byName[nk(c)]!==undefined)i=byName[nk(c)];
+    if(i===undefined){out.push(c);put(c,out.length-1);return}
+    var ex=out[i],rt=c._ts||0,lt=ex._ts||0;
+    if(rt>lt||(rt===lt&&(c.stock_taka||0)>(ex.stock_taka||0))){
+      var keep=ex.cid&&!c.cid?ex.cid:null;
+      out[i]=c;if(keep)c.cid=keep;put(c,i);
+    }
+  });
+  return out;
+};
+(function(){
+  /* naya rang -- apni alag pehchaan, taaki purane naam-badle rang se na takraye */
+  var ar=addOrReviveColour;
+  addOrReviveColour=function(item,c){
+    var had=(item.colours||[]).some(function(x){return x&&x.sku===c.sku});
+    var r=ar.apply(this,arguments);
+    try{if(r&&!had&&!r.cid)r.cid=(r.sku||"c")+"~"+Date.now().toString(36)}catch(e){}
+    return r;
+  };
+  var se=saveEditClr;
+  saveEditClr=function(){
+    _cidFill();
+    var snap=_skuSnap(),names={};snap.forEach(function(x){names[x.sku]=x.c&&x.c.name});
+    var r=se.apply(this,arguments);
+    var done=function(){try{var m=_skuDiff(snap),k=Object.keys(m);if(k.length){var n=skuRename(m);
+      /* rang ka naam bhi -- jahan naya SKU hai par purana naam likha hai */
+      var nn={};k.forEach(function(o){var c=snap.filter(function(x){return x.sku===o})[0];if(c&&c.c)nn[m[o]]={from:names[o],to:c.c.name}});
+      var walk=function(x,d){if(!x||typeof x!=="object"||d>6)return false;var ch=false;
+        if(typeof x.sku==="string"&&nn[x.sku]&&x.colourName===nn[x.sku].from&&nn[x.sku].from!==nn[x.sku].to){x.colourName=nn[x.sku].to;ch=true}
+        Object.keys(x).forEach(function(q){var v=x[q];if(v&&typeof v==="object"&&walk(v,d+1))ch=true});return ch};
+      _SKU_COLS.forEach(function(cn){(STATE[cn]||[]).forEach(function(rec){if(walk(rec,0)){rec._ts=_bumpTs(rec)}})});
+      try{persistAllCollections()}catch(e){try{persist()}catch(x){}}if(n)toast("Rang badla — "+n+" purane record (order, bill, parchi, stock) bhi naye naam par","ok")}}catch(e){}};
+    if(r&&typeof r.then==="function")r.then(done,done);else done();
+    return r;
+  };
+  ["saveItem","saveSKUDirect","saveRange"].forEach(function(fn){
+    var f=window[fn];if(typeof f!=="function")return;
+    window[fn]=function(){_cidFill();return f.apply(this,arguments)};
+  });
+})();
 function renderNewParty(){
   var c=el("np-body");if(!c)return;
   try{npCheckTasks()}catch(e){}
@@ -20089,6 +20165,234 @@ function renderNewParty(){
     +'<button onclick="npFlt(\'party\')" style="flex:1;min-width:130px;background:var(--sf);border:1.5px solid var(--br);color:var(--t2);padding:11px;border-radius:11px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit">\uD83E\uDD1D Nayi party \u203A</button>'
     +"</div>";
   c.innerHTML=h+"</div>";_wiDot(aajN);
+}
+/* ══ 1.45.578: "Aaj ka kaam" ek saath salesman ko WhatsApp par -- jo app
+   nahi chalata usko bhi poori jaankari: party, market/pata, number,
+   broker, kya karna hai, pichhli baat. Har salesman ka alag message;
+   bahut lamba ho to hisson me. ══ */
+var WI_WA_MAX=3500;
+function _wiWaItemTxt(x,i){
+  var p={};try{p=_wiParty(x.t,x.id)||{}}catch(e){p={}}
+  var ph=x.phone||p.phone||"",where=[p.market,p.addr].filter(Boolean).join(" · ");
+  var ls=null;try{ls=_wiLastSay(x.t,x.id)}catch(e){}
+  var L=[(i+1)+". *"+String(x.name||"").trim()+"*"+(x.late>0?"  ⚠️ "+x.late+" din late":"")];
+  if(x.sub)L.push("   "+x.sub);
+  if(where)L.push("   📍 "+where);
+  if(ph)L.push("   📱 "+(p.contact?p.contact+" · ":"")+ph);
+  if(p.brkName)L.push("   🤝 "+p.brkName+(p.brkPhone?" · "+p.brkPhone:""));
+  if(x.why&&x.why!==x.sub)L.push("   👉 "+x.why);
+  if(ls&&ls.say)L.push("   💬 "+ls.say+(ls.d?" ("+fmtDate(ls.d)+")":""));
+  return L.join("\n");
+}
+function wiWaTeamMsgs(){
+  var all=[];try{all=workItems()}catch(e){all=[]}
+  var td=today();
+  var list=all.filter(function(x){return x&&(!x.due||String(x.due)<=td)&&x.who});
+  var by={};
+  list.forEach(function(x){var k=String(x.who).trim();if(!k)return;(by[k]=by[k]||[]).push(x)});
+  var co=(STATE.settings&&STATE.settings.companyName)||"";
+  var isUser=function(n){n=String(n).trim().toLowerCase();return(STATE.users||[]).some(function(u){return u&&!u._deleted&&u.active!==false&&String(u.name||"").trim().toLowerCase()===n})};
+  return Object.keys(by).filter(isUser).sort().map(function(name){
+    var xs=by[name],sm=_waSm("",name);
+    var head="📋 *Aaj ka kaam — "+name+"*\n"+fmtDate(td)+" · "+xs.length+" kaam\n";
+    var blocks=[];
+    WI_ORDER.concat(Object.keys(WI_M).filter(function(t){return WI_ORDER.indexOf(t)<0})).forEach(function(t){
+      var g=xs.filter(function(x){return x.t===t});if(!g.length)return;
+      g.sort(function(a,b){return(b.score||0)-(a.score||0)});
+      var m=WI_M[t]||WI_M.bd;
+      blocks.push({h:"\n"+m.i+" *"+m.l+" ("+g.length+")*",items:g.map(_wiWaItemTxt)});
+    });
+    var foot="\n\nKaam hone par app me \"Kya hua?\" likho ya mujhe batao."+(co?"\n— "+co:"");
+    // hisson me todo
+    var parts=[],cur=head;
+    blocks.forEach(function(b){
+      var add="\n"+b.h;
+      b.items.forEach(function(it,j){
+        var piece=(j===0?add:"")+"\n"+it;
+        if(cur.length+piece.length>WI_WA_MAX&&cur.length>head.length){parts.push(cur);cur=head+"\n"+b.h+" (aage)"+"\n"+it}
+        else cur+=piece;
+      });
+    });
+    parts.push(cur+foot);
+    if(parts.length>1)parts=parts.map(function(t,i){return t.replace("*\n","* — bhag "+(i+1)+"/"+parts.length+"\n")});
+    return{name:name,phone:sm.phone,n:xs.length,late:xs.filter(function(x){return x.late>0}).length,parts:parts,items:xs};
+  });
+}
+function wiWaTeam(){
+  var R=wiWaTeamMsgs();
+  window._wiWaR=R;
+  rmEl("m-wiwa");
+  var d=document.createElement("div");d.id="m-wiwa";
+  d.style.cssText="position:fixed;inset:0;z-index:600;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center";
+  d.onclick=function(e){if(e.target===d)rmEl("m-wiwa")};
+  var h='<div style="background:var(--sf,#fff);border-radius:16px 16px 0 0;width:min(520px,100%);max-height:85vh;overflow:auto;padding:16px">'
+    +'<div style="font-size:16px;font-weight:900">📲 Aaj ka kaam — salesman ko bhejo</div>'
+    +'<div class="xs ct3" style="font-weight:600;margin:3px 0 12px;line-height:1.5">Har salesman ko uske aaj ke saare kaam ek message me: party, number, pata, broker, kya karna hai, pichhli baat.</div>';
+  if(!R.length)h+='<div class="xs ct3" style="padding:20px;text-align:center;font-weight:700">Aaj kisi ke naam koi kaam nahi</div>';
+  R.forEach(function(r,i){
+    h+='<div style="border:1.5px solid var(--br,#E5E7EB);border-radius:11px;padding:10px 11px;margin-bottom:8px">'
+      +'<div style="display:flex;align-items:center;gap:8px"><div style="flex:1;min-width:0"><div style="font-size:13.5px;font-weight:900">'+esc(r.name)+'</div>'
+      +'<div class="xs ct3" style="font-weight:700">'+r.n+' kaam'+(r.late?' · ⚠️ '+r.late+' late':'')+(r.parts.length>1?' · '+r.parts.length+' message':'')+'</div></div>'
+      +'<button onclick="wiWaPreview('+i+')" class="btn bgh bsm" style="font-size:11px">Dekho</button></div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px">'
+      +(r.phone?r.parts.map(function(p,j){return'<button class="wa" style="flex:1;min-width:110px;padding:8px 10px;font-size:12px;font-weight:800;border-radius:8px" onclick="wiWaSend('+i+','+j+',this)">📲 Bhejo'+(r.parts.length>1?' '+(j+1)+'/'+r.parts.length:'')+'</button>'}).join("")
+        :'<span style="font-size:11.5px;color:#DC2626;font-weight:800">⚠️ '+esc(r.name)+' ka WhatsApp number nahi — Admin → Users me daalo</span>')
+      +'</div></div>';
+  });
+  h+='<button class="btn bgh bfl" style="margin-top:6px" onclick="rmEl(\'m-wiwa\')">Band karo</button></div>';
+  d.innerHTML=h;document.body.appendChild(d);
+}
+function wiWaSend(i,j,btn){
+  var r=(window._wiWaR||[])[i];if(!r)return;
+  openWA(r.phone,r.parts[j]);
+  if(j===0)_wiSmLog(r);
+  try{actPush({act:"wa_team_work",col:"leads",rec:"",label:"Aaj ka kaam — "+r.name,note:r.n+" kaam"})}catch(e){}
+  if(btn){btn.innerHTML="✅ Gaya";btn.style.background="#D1FAE5";btn.style.color="#059669"}
+}
+function wiWaPreview(i){
+  var r=(window._wiWaR||[])[i];if(!r)return;
+  rmEl("m-wiwapv");
+  var d=document.createElement("div");d.id="m-wiwapv";
+  d.style.cssText="position:fixed;inset:0;z-index:650;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center";
+  d.onclick=function(e){if(e.target===d)rmEl("m-wiwapv")};
+  d.innerHTML='<div style="background:#ECE5DD;border-radius:16px 16px 0 0;width:min(520px,100%);max-height:85vh;overflow:auto;padding:14px">'
+    +r.parts.map(function(p){return'<div style="background:#DCF8C6;border-radius:9px;padding:10px 12px;margin-bottom:10px;font-size:12.5px;line-height:1.5;white-space:pre-wrap;color:#111">'+esc(p)+'</div>'}).join("")
+    +'<button class="btn bgh bfl" onclick="rmEl(\'m-wiwapv\')">Wapas</button></div>';
+  document.body.appendChild(d);
+}
+/* Aaj ke kaam ki heading ke saath button -- sirf jo poori team dekhta hai */
+(function(){
+  var rn=renderNewParty;
+  renderNewParty=function(){
+    var r=rn.apply(this,arguments);
+    try{
+      if(!wiSeeTeam()||_npFlt!=="aaj")return r;
+      var c=el("np-body");if(!c||el("wi-wa-team"))return r;
+      var hs=[].slice.call(c.querySelectorAll("div")).filter(function(x){return/^🔥 Aaj ke \d+ kaam$/.test((x.textContent||"").trim())&&x.children.length===0})[0];
+      if(!hs)return r;
+      var b=document.createElement("button");b.id="wi-wa-team";
+      b.innerHTML="📲 Salesman ko bhejo";
+      b.style.cssText="margin-left:auto;background:#25D366;color:#fff;border:none;padding:6px 11px;border-radius:9px;font-size:11.5px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap";
+      b.onclick=function(){wiWaTeam()};
+      hs.parentNode.appendChild(b);
+    }catch(e){}
+    return r;
+  };
+  /* Upar wala "WA Salesmen" bhi ab poora kaam bheje (pehle sirf leads) */
+  window.waLeadsNeedingAttention=function(){wiWaTeam()};
+})();
+/* ══ 1.45.579: Har kaam ke card par "📲 Salesman" -- us ek kaam ki poori
+   jaankari salesman ko. Aur tick karke 3-4 kaam chuno, ek saath bhejo
+   (alag salesman ho to har ek ko uska). ══ */
+var _wiSel={},_wiX={};
+function _wiKey(x){return x.t+"|"+x.id}
+function wiWaItems(items,title){
+  /* items -> har salesman ka message (wiWaTeamMsgs jaisa) */
+  return wiWaTeamMsgs(items,title);
+}
+function wiWaOne(k){
+  var x=_wiX[k];if(!x)return;
+  var R=wiWaItems([x],"Ye kaam dekho");
+  _wiWaShowOrSend(R);
+}
+function _wiWaShowOrSend(R){
+  if(R.length===1&&R[0].phone&&R[0].parts.length===1){
+    openWA(R[0].phone,R[0].parts[0]);_wiSmLog(R[0]);try{renderNewParty()}catch(e){}
+    try{actPush({act:"wa_team_work",col:"leads",rec:"",label:"Kaam bheja — "+R[0].name,note:R[0].n+" kaam"})}catch(e){}
+    return;
+  }
+  if(R.length===1&&!R[0].phone){toast(R[0].name+" ka WhatsApp number nahi — Admin → Users me daalo","er");return}
+  wiWaTeam(R);
+}
+function wiSelToggle(k,on){
+  if(on)_wiSel[k]=1;else delete _wiSel[k];
+  _wiSelBar();
+}
+function wiSelClear(){
+  _wiSel={};_wiSelBar();
+  try{[].slice.call(document.querySelectorAll(".wi-selck")).forEach(function(c){c.checked=false})}catch(e){}
+}
+function wiSelSend(){
+  var items=Object.keys(_wiSel).map(function(k){return _wiX[k]}).filter(Boolean);
+  if(!items.length){toast("Pehle kaam tick karo","warn");return}
+  var R=wiWaItems(items,"Ye kaam dekho");
+  if(!R.length){toast("Chune hue kaam kisi salesman ke naam nahi","warn");return}
+  _wiWaShowOrSend(R);
+}
+function _wiSelBar(){
+  var n=Object.keys(_wiSel).length,b=el("wi-selbar");
+  if(!n){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="wi-selbar";
+    b.style.cssText="position:fixed;left:50%;transform:translateX(-50%);bottom:84px;z-index:450;background:#111827;color:#fff;border-radius:14px;padding:9px 10px 9px 14px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(0,0,0,.3);width:min(460px,calc(100% - 24px))";
+    document.body.appendChild(b)}
+  b.innerHTML='<div style="flex:1;font-size:13px;font-weight:800">'+n+' kaam chune</div>'
+    +'<button onclick="wiSelSend()" style="background:#25D366;color:#fff;border:none;padding:8px 12px;border-radius:9px;font-size:12.5px;font-weight:900;cursor:pointer;font-family:inherit">📲 Salesman ko bhejo</button>'
+    +'<button onclick="wiSelClear()" style="background:transparent;color:#D1D5DB;border:1px solid #4B5563;padding:7px 10px;border-radius:9px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit">Hatao</button>';
+}
+(function(){
+  /* wiWaTeamMsgs ko list aur title lene do */
+  var tm=wiWaTeamMsgs;
+  wiWaTeamMsgs=function(items,title){
+    if(!items)return tm.apply(this,arguments);
+    var saved=workItems;
+    try{
+      workItems=function(){return items.map(function(x){var y=Object.assign({},x);y.due="";return y})};
+      var R=tm.apply(this,[]);
+      if(title)R.forEach(function(r){r.parts=r.parts.map(function(p){return p.replace("📋 *Aaj ka kaam — ","📋 *"+title+" — ")})});
+      return R;
+    }finally{workItems=saved}
+  };
+  var wt=wiWaTeam;
+  wiWaTeam=function(R){
+    if(!R||!Array.isArray(R))return wt.apply(this,[]);
+    var orig=wiWaTeamMsgs;
+    try{wiWaTeamMsgs=function(){return R};return wt.apply(this,[])}finally{wiWaTeamMsgs=orig}
+  };
+  var wc=_wiCard;
+  _wiCard=function(x){
+    var h=wc.apply(this,arguments);
+    try{
+      if(!x||!x.who||!wiSeeTeam())return h;
+      var k=_wiKey(x);_wiX[k]=x;
+      var ks=esc(k).replace(/'/g,"\\'");
+      var strip='<div style="display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:-3px 0 3px">'
+        +'<label style="display:flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:var(--t3);cursor:pointer"><input type="checkbox" class="wi-selck"'+(_wiSel[k]?" checked":"")+' onclick="event.stopPropagation()" onchange="wiSelToggle(\''+ks+'\',this.checked)" style="width:16px;height:16px;cursor:pointer">Chuno</label>'
+        +'<button onclick="event.stopPropagation();wiWaOne(\''+ks+'\')" style="background:#DCFCE7;color:#15803D;border:1.5px solid #86EFAC;padding:4px 9px;border-radius:8px;font-size:11px;font-weight:900;cursor:pointer;font-family:inherit;white-space:nowrap">📲 '+esc(x.who)+'</button></div>'+_wiSmStamp(x);
+      var i=h.indexOf(">");
+      return i>0?h.slice(0,i+1)+strip+h.slice(i+1):h;
+    }catch(e){return h}
+  };
+  /* Leads se bahar gaye to chunav hatao */
+  var sn=setNav;
+  setNav=function(t){var r=sn.apply(this,arguments);try{if(t!=="leads"&&Object.keys(_wiSel).length)wiSelClear()}catch(e){}return r};
+})();
+/* ══ 1.45.580: Salesman ko bheja -- card hatta NAHI. Card par likha aata
+   hai kab bheja; jawab "Kya hua?" me likhne par hi kaam aage badhta hai.
+   Agle din tak jawab nahi aaya to card par naarangi "jawab nahi". ══ */
+function _wiSmLog(r){
+  if(!r||!r.items)return;
+  r.items.forEach(function(x){try{_waLogPush(x.t,x.id,"salesman:"+r.name,r.phone)}catch(e){}});
+}
+function _wiSmLast(x){
+  var rec=null;try{rec=_wiRec(x.t,x.id)}catch(e){}
+  var L=(rec&&Array.isArray(rec.waLog))?rec.waLog:[];
+  for(var i=L.length-1;i>=0;i--){var w=L[i];if(w&&/^salesman/.test(String(w.to||"")))return w}
+  return null;
+}
+function _wiSmStamp(x){
+  var w=_wiSmLast(x);if(!w)return"";
+  var at=Date.parse(w.at)||0;if(!at)return"";
+  var ls=null;try{ls=_wiLastSay(x.t,x.id)}catch(e){}
+  var nm=String(w.to||"").replace(/^salesman:?/,"")||(x.who||"salesman");
+  var d="",isToday=false;
+  try{d=_dIso(at)}catch(e){d=String(w.at).slice(0,10)}
+  isToday=d===today();
+  /* jawab aa chuka -- purana nishan nahi */
+  if(ls&&((ls.k&&ls.k>=at)||(!isToday&&ls.d&&ls.d>=d)))return"";
+  var tm="";try{tm=new Date(at).toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"})}catch(e){}
+  if(isToday)return'<div class="xs" style="font-weight:800;color:#15803D;margin:0 0 4px;text-align:right">📨 '+esc(nm)+' ko bheja · aaj '+esc(tm)+'</div>';
+  var days=0;try{days=Math.max(1,Math.round((Date.now()-at)/864e5))}catch(e){}
+  return'<div class="xs" style="font-weight:800;color:#B45309;background:#FFFBEB;border:1px solid #FDE68A;border-radius:7px;padding:3px 7px;margin:0 0 5px">📨 '+esc(nm)+' ko '+days+' din pehle bheja — jawab abhi tak nahi. Salesman se poochh kar "Kya hua?" me likho.</div>';
 }
 function _wiSearchHtml(){
   return'<input class="inp" id="np-q" type="text" placeholder="&#128269; Naam, market, salesman\u2026" value="'+esc(_npQ)+'" oninput="npQ(this.value)" style="font-size:13px;padding:9px 10px;width:100%;margin-bottom:8px">';
@@ -24708,6 +25012,12 @@ function renderLeadReport(){const c=el("lead-rep-body");if(!c)return;const isAdm
   }
   _bootTryUp();
   var go=function(){try{window.__altBoot()}catch(e){try{console.error(e)}catch(_){}}
+    /* 1.45.576: naye phone par pehli baar poora data cloud se aata hai --
+       purane phone + 4G par ye der tak chalta hai. Pehle tab tak "theek
+       khuli" ka nishan nahi hatta tha; beech me app band ki to do baar me
+       safai wali screen aa jaati thi (Suresh). Ab: app 15 sec baad bhi
+       chal rahi hai (atki hoti to ye timer chalta hi nahi) to theek khuli. */
+    setTimeout(function(){try{_bootOk()}catch(e){}},15000);
     setTimeout(function(){_idbMigrateFromLS().catch(function(){})},1200);
     setTimeout(function(){try{_altStoreRead()}catch(e){}},2500)};
   try{
