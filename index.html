@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.574-->
+<!DOCTYPE html><!--ALTV:1.45.575-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.574";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.575";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -19955,6 +19955,88 @@ function openBrkFromCust(){
       try{populateCstBrkSel(nb?nb.id:(el("cst-brk")||{}).value||"")}catch(e){}
       try{syncSearchable(el("cst-brk"))}catch(e){}
     }
+    return r;
+  };
+})();
+/* ══ 1.45.575: Order me colour badla (JAMLI -> DEVDAS) to parchi bhi badle.
+   Pehle parchi purane colour ki hi rehti thi aur bill nahi banta tha (D/462,
+   CS/4477). Ab order save hote hi: lot ki jis parchi me aisa colour hai jo
+   order me ab nahi, aur order me utne hi naye colour hain jo parchi me nahi
+   -- to wahi colour parchi par badal do. Jo parchi bill ho chuki / cancel
+   hai use nahi chhedte. Purani aisi parchi bhi apne aap theek. ══ */
+function csSlipSkuFix(o,quiet){
+  var n=0,msgs=[];
+  if(!o||o._deleted||!o._csData)return{n:0,msgs:msgs};
+  var lots=[];try{lots=csOrderLots(o)}catch(e){return{n:0,msgs:msgs}}
+  lots.forEach(function(lot){
+    if(lot.cancelled)return;
+    var its=(lot.items||[]).map(function(it,i){return{k:csItemKey(it,i),it:it}});
+    var have={};its.forEach(function(x){have[x.k]=x});
+    csGetLotSlips(o,lot.key).forEach(function(sl){
+      if(!sl||sl.csCancelled||sl.csShortClosed)return;
+      if(/^(dispatched|partial|billed)$/.test(String(sl.csStatus||"")))return;
+      var lines=sl.lines||[];if(!lines.length)return;
+      var inSlip={};lines.forEach(function(l){inSlip[l.sku]=1});
+      var orphan=lines.filter(function(l){return!have[l.sku]});
+      if(!orphan.length)return;
+      var cand=its.filter(function(x){return!inSlip[x.k]});
+      if(orphan.length!==cand.length){
+        msgs.push((sl.csNo||"")+": "+orphan.map(function(l){return l.colourName||l.sku}).join(", ")+" order me nahi -- parchi khud dekho");
+        return;
+      }
+      var from=[];
+      orphan.forEach(function(l,i){
+        var x=cand[i],it=x.it;
+        from.push((l.colourName||"")+" → "+(it.colourName||""));
+        l.sku=x.k;l.colourName=it.colourName||"";
+        if(it.colIdx!=null)l.colIdx=it.colIdx;
+        if(it.itemId)l.itemId=it.itemId;
+        var op=Number(it.pcs)||0;if(op>0&&Number(l.pcs)>op)l.pcs=op;
+        if(l.mtrs!=null){var c=Number(l.cut)||Number(it.cut)||0;l.mtrs=csRound1((Number(l.pcs)||0)*c)}
+      });
+      try{(sl.csColourLog=sl.csColourLog||[]).push({ts:Date.now(),by:(STATE.user&&STATE.user.name)||"",note:from.join(", ")})}catch(e){}
+      sl._ts=_bumpTs(sl);
+      try{csMirrorPut(o,lot.key,sl,false)}catch(e){}
+      try{actPush({act:"parchi_colour",col:"csSlips",rec:sl.csId,label:(sl.csNo||"")+" — "+(o.orderNo||""),note:from.join(", ")})}catch(e){}
+      n++;msgs.push((sl.csNo||"")+": "+from.join(", "));
+    });
+  });
+  if(n){o._ts=_bumpTs(o)}
+  return{n:n,msgs:msgs};
+}
+(function(){
+  var so=saveOrd;
+  saveOrd=function(){
+    var ids={};(STATE.orders||[]).forEach(function(x){if(x)ids[x.id]=x._ts||0});
+    var post=function(){try{
+      var tot=0,ms=[];
+      (STATE.orders||[]).forEach(function(x){
+        if(!x||!x._csData)return;
+        if(ids[x.id]!==undefined&&ids[x.id]===(x._ts||0))return;
+        var q=csSlipSkuFix(x);tot+=q.n;ms=ms.concat(q.msgs);
+      });
+      if(tot){try{persist()}catch(e){}try{autoSyncCloud()}catch(e){}try{csRefreshFlowViews()}catch(e){}
+        toast("Parchi bhi badli: "+ms.join(" · "),"ok")}
+      else if(ms.length)toast(ms.join(" · "),"warn");
+    }catch(e){}};
+    var r=so.apply(this,arguments);
+    if(r&&typeof r.then==="function")return r.then(function(v){post();return v});
+    post();
+    return r;
+  };
+  /* purani aisi parchi -- admin ke phone par, taaza data aane ke baad */
+  var rd=renderDash;
+  renderDash=function(){
+    var r=rd.apply(this,arguments);
+    try{
+      if(!(STATE.user&&STATE.user.role==="admin"))return r;
+      if(!(window._fbLastPullOk===true||!FIREBASE_URL))return r;
+      var now=Date.now();if(window._csSkuFixAt&&now-window._csSkuFixAt<30*60000)return r;
+      window._csSkuFixAt=now;
+      var tot=0,ms=[];
+      (STATE.orders||[]).forEach(function(x){if(!x||x._deleted||!x._csData)return;var q=csSlipSkuFix(x);if(q.n){tot+=q.n;ms=ms.concat(q.msgs.filter(function(m){return/→/.test(m)}))}});
+      if(tot){try{persist()}catch(e){}try{autoSyncCloud()}catch(e){}toast(tot+" parchi ka colour order se milaya: "+ms.slice(0,3).join(" · "),"ok")}
+    }catch(e){}
     return r;
   };
 })();
