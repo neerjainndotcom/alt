@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.581-->
+<!DOCTYPE html><!--ALTV:1.45.585-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.581";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.585";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -572,6 +572,7 @@ function _idbMigrateFromLS(){
   });
 }
 const ls=k=>{try{return localStorage.getItem(k)}catch(e){return null}};const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};const lsGet=k=>{if(_isBigKey(k)&&Object.prototype.hasOwnProperty.call(_idbCache,k))return _idbCache[k];try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};const lsSave=(k,v)=>{
+  try{if(window._tabHook)window._tabHook(k,v)}catch(e){}
   if(_isBigKey(k)){
     _idbPut(k,v);
     if(_IDB_OK)return;                 // it is saved; localStorage need not hold it
@@ -19492,7 +19493,7 @@ function _csOpenOrphanSweep(force){
       if(L){born=_uidTs(String(k).replace(/^pg_/,""));L.items.forEach(function(p){var t=_uidTs(p&&(p._progId||p.id));if(t&&(!born||t<born))born=t})}
       var keep=[],moved=[];
       arr.forEach(function(sl){
-        var wrong=L&&born&&_csSlipTs(sl)&&_csSlipTs(sl)<born-6e4;
+        var wrong=L&&born&&sl.csJoinedTo!==k&&_csSlipTs(sl)&&_csSlipTs(sl)<born-6e4;
         if(!L||wrong){
           if(_csOrphanOk(sl)){
             _csMarkSlipCancelled(sl,"programme lot hata diya — apne aap");
@@ -19528,7 +19529,12 @@ function _csOpenOrphanSweep(force){
     return dt.apply(this,arguments);
   };
   var cz=_csClosedSweep;
-  _csClosedSweep=function(force){var n=cz.apply(this,arguments);try{n+=_csOpenOrphanSweep(force)}catch(e){}return n};
+  /* 1.45.585: apne-aap wala sweep BAND. Staff ke phone par order purana
+     ho aur nayi parchi pahunch jaaye to use "lot hata diya" samajh kar
+     cancel kar deta tha -- aur wahi purana order (bina naye lot ke) cloud
+     par chala jaata tha (D/429, 2 Dec: CS/4409-4411 cancel, naye lot gayab).
+     Ab parchi sirf tab cancel hoti hai jab isi phone par lot hataya jaaye. */
+  _csClosedSweep=function(force){return cz.apply(this,arguments)};
   /* Lot hatate hi turant -- sync ka intezaar nahi */
   ["deleteProg","deleteProgInModal","saveProgLotEdit","saveProgEdit"].forEach(function(fn){
     var f=window[fn];if(typeof f!=="function")return;
@@ -20042,10 +20048,18 @@ function csSlipSkuFix(o,quiet){
   };
 })();
 /* 1.45.577 */
+function _ordBornTs(o){
+  var id=String(o&&o.id||"");
+  if(id.length>8){var t=parseInt(id.slice(0,id.length-6),36);if(t>1577836800000&&t<4102444800000)return t}
+  return Number(o&&o.createdAt)||0;
+}
 function _ordNewestFirst(a,b){
   var da=String(a.date||""),db=String(b.date||"");
   if(da!==db)return db<da?-1:1;
-  var ta=Number(a._cts||a.createdTs||0)||0,tb=Number(b._cts||b.createdTs||0)||0;
+  /* 1.45.583: banne ka samay order ki id me hai (uid = samay + 6 akshar).
+     _cts cloud me pahunchne ka samay hai -- usse ek din ke order ulte-pulte
+     dikhte the (D/494 neeche). */
+  var ta=_ordBornTs(a),tb=_ordBornTs(b);
   if(ta!==tb)return tb-ta;
   var an=parseInt(String(a.orderNo||"").replace(/\D/g,""))||0,bn=parseInt(String(b.orderNo||"").replace(/\D/g,""))||0;
   return bn-an;
@@ -20116,6 +20130,324 @@ mergeColours=function(local,remote){
     window[fn]=function(){_cidFill();return f.apply(this,arguments)};
   });
 })();
+/* ══ 1.45.582: KAI WINDOW / TAB EK SAATH -- SAFE ═══════════════════════
+   Pehle do tab kholne par har tab apna data yaad rakhta tha -- ek me save
+   kiya order doosra tab purana data likh kar mita sakta tha. Ab:
+   1. Save hote hi sirf badla hua record baaki tabs ko (BroadcastChannel).
+      Wo use jod kar apne store me bhi likhte hain -- koi purana data naya
+      nahi dabata (jo naya _ts wahi jeetta).
+   2. Naya tab khulte hi "hello" -- baaki tab use jo naya hai bhej dete hain.
+   3. Cloud se sirf EK tab (leader: dikhne wala, phir chhota id) taar/poll
+      chalata hai -- Firebase ka kharcha nahi badhta. Baaki use leader se
+      milta hai.
+   Band karna ho: localStorage vs_tabs_off=1, ya url me ?tabs=off. ══ */
+var _TB=null;
+function _tabsOff(){try{return localStorage.getItem("vs_tabs_off")==="1"||/[?&]tabs=off/.test(location.search)}catch(e){return false}}
+function _tabMax(a){var m=0;if(Array.isArray(a))for(var i=0;i<a.length;i++){var r=a[i];if(r&&r._ts>m)m=r._ts}return m}
+function _tabArrProps(){return Object.keys(STATE).filter(function(p){return Array.isArray(STATE[p])})}
+function _tabPost(m){if(!_TB)return;m.from=_TB.id;try{_TB.ch.postMessage(m)}catch(e){}}
+function _tabsInit(){
+  if(_TB||_tabsOff()||typeof BroadcastChannel==="undefined")return;
+  var ch;try{ch=new BroadcastChannel("alt-tabs-1")}catch(e){return}
+  _TB={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),ch:ch,peers:{},marks:{},keyOf:{},sig:{},wtimer:{},wantFb:false};
+  _tabArrProps().forEach(function(p){_TB.marks[p]=_tabMax(STATE[p])});
+  if(window._fbMetaPoll)_TB.wantFb=true;
+  ch.onmessage=function(e){try{_tabOnMsg(e.data)}catch(x){}};
+  var hb=function(){_tabPost({t:"hb",vis:!document.hidden});_tabLeadCheck()};
+  _TB.hbT=setInterval(hb,4000);
+  document.addEventListener("visibilitychange",hb);
+  window.addEventListener("pagehide",function(){_tabPost({t:"bye"})});
+  _tabPost({t:"hello",vis:!document.hidden,marks:_TB.marks});
+  hb();
+}
+/* lsSave isko har save par bulata hai */
+window._tabHook=function(k,v){
+  if(!_TB||!v||typeof v!=="object")return;
+  var p=null;
+  if(_TB.keyOf._r&&_TB.keyOf._r[k]&&STATE[_TB.keyOf._r[k]]===v)p=_TB.keyOf._r[k];
+  else{var ks=Object.keys(STATE);for(var i=0;i<ks.length;i++){if(STATE[ks[i]]===v){p=ks[i];break}}}
+  if(!p||p==="user")return;
+  _TB.keyOf[p]=k;(_TB.keyOf._r=_TB.keyOf._r||{})[k]=p;
+  if(Array.isArray(v)){
+    var m=_TB.marks[p]||0,mx=m,out=[];
+    for(var j=0;j<v.length;j++){var r=v[j];if(r&&r.id!=null&&(r._ts||0)>m){out.push(r);if(r._ts>mx)mx=r._ts}}
+    if(out.length){_TB.marks[p]=mx;_tabPost({t:"recs",p:p,recs:out})}
+  }else{
+    var js="";try{js=JSON.stringify(v)}catch(e){return}
+    if(js!==_TB.sig[p]){_TB.sig[p]=js;_tabPost({t:"obj",p:p,val:v})}
+  }
+};
+function _tabWrite(p){
+  if(!_TB)return;
+  clearTimeout(_TB.wtimer[p]);
+  _TB.wtimer[p]=setTimeout(function(){
+    try{var k=_TB.keyOf[p];if(k)lsSave(k,STATE[p]);else persist()}catch(e){}
+  },250);
+}
+var _tabRefT=null,_tabStock=false;
+function _tabRefresh(stock){
+  if(stock)_tabStock=true;
+  clearTimeout(_tabRefT);
+  _tabRefT=setTimeout(function(){
+    try{if(_tabStock){_tabStock=false;recalcStockFromEntries()}}catch(e){}
+    try{_tcReset()}catch(e){}
+    try{refreshCurrentView()}catch(e){}
+  },300);
+}
+var _TAB_CTR=/^(next[A-Z]\w*|csTopNo)$/;
+function _tabOnMsg(d){
+  if(!_TB||!d||d.from===_TB.id)return;
+  if(d.t==="hb"||d.t==="hello"){_TB.peers[d.from]={vis:!!d.vis,at:Date.now()};_tabLeadCheck()}
+  if(d.t==="bye"){delete _TB.peers[d.from];_tabLeadCheck();return}
+  if(d.t==="hello"){
+    _tabPost({t:"hb",vis:!document.hidden});
+    /* naye tab ko jo uske paas nahi, wo bhejo */
+    var mk=d.marks||{};
+    _tabArrProps().forEach(function(p){
+      var since=mk[p]||0,out=(STATE[p]||[]).filter(function(r){return r&&r.id!=null&&(r._ts||0)>since});
+      if(out.length)_tabPost({t:"recs",p:p,recs:out});
+    });
+    if(STATE.settings)_tabPost({t:"obj",p:"settings",val:STATE.settings});
+    return;
+  }
+  if(d.t==="recs"&&d.p&&Array.isArray(d.recs)){
+    if(!Array.isArray(STATE[d.p]))STATE[d.p]=[];
+    var arr=STATE[d.p],idx={},ch=0;
+    for(var i=0;i<arr.length;i++){var a=arr[i];if(a&&a.id!=null)idx[a.id]=i}
+    d.recs.forEach(function(r){
+      if(!r||r.id==null)return;
+      var j=idx[r.id];
+      if(j===undefined){arr.push(r);idx[r.id]=arr.length-1;ch++;return}
+      var ex=arr[j];
+      if((r._ts||0)>(ex._ts||0)){arr[j]=r;ch++}
+      else if((r._ts||0)===(ex._ts||0)&&r._cts&&!ex._cts){ex._cts=r._cts}
+    });
+    if(ch){_tabWrite(d.p);_tabRefresh(d.p==="entries"||d.p==="items")}
+    return;
+  }
+  if(d.t==="obj"&&d.p&&d.val&&typeof d.val==="object"){
+    var cur=STATE[d.p];
+    if(!cur||typeof cur!=="object"||Array.isArray(cur)){STATE[d.p]=d.val}
+    else{
+      var chg=false;
+      Object.keys(d.val).forEach(function(k){
+        var nv=d.val[k],ov=cur[k];
+        if(_TAB_CTR.test(k)&&typeof nv==="number"&&typeof ov==="number"){if(nv>ov){cur[k]=nv;chg=true}return}
+        var a,b;try{a=JSON.stringify(nv);b=JSON.stringify(ov)}catch(e){return}
+        if(a!==b){cur[k]=nv;chg=true}
+      });
+      if(!chg)return;
+    }
+    try{_TB.sig[d.p]=JSON.stringify(STATE[d.p])}catch(e){}
+    _tabWrite(d.p);_tabRefresh(false);
+  }
+}
+function _tabIsLeader(){
+  if(!_TB)return true;
+  var now=Date.now(),c=[{id:_TB.id,vis:!document.hidden}];
+  Object.keys(_TB.peers).forEach(function(id){var q=_TB.peers[id];if(now-q.at<15000)c.push({id:id,vis:q.vis});else delete _TB.peers[id]});
+  c.sort(function(a,b){if(a.vis!==b.vis)return a.vis?-1:1;return a.id<b.id?-1:1});
+  return c[0].id===_TB.id;
+}
+function _tabStopFb(){
+  if(window._fbMetaPoll){clearInterval(window._fbMetaPoll);window._fbMetaPoll=null}
+  try{if(window._fbSSE){window._fbSSE.close();window._fbSSE=null}}catch(e){}
+}
+function _tabLeadCheck(){
+  if(!_TB||!_TB.wantFb||!window._tabFbOrig)return;
+  var lead=_tabIsLeader();
+  if(lead&&!window._fbMetaPoll){try{window._tabFbOrig()}catch(e){}}
+  else if(!lead&&window._fbMetaPoll){_tabStopFb()}
+}
+(function(){
+  var orig=initFirebaseListener;window._tabFbOrig=orig;
+  initFirebaseListener=function(){
+    if(_TB){_TB.wantFb=true;
+      if(!_tabIsLeader()){_tabStopFb();try{setLiveStatus(FIREBASE_URL?"live":"off")}catch(e){}return}}
+    return orig.apply(this,arguments);
+  };
+})();
+/* ══ 1.45.584: Kai order ki PDF ek saath -- tick karo, "📄 PDF bhejo".
+   Sab PDF ban kar ek saath WhatsApp/share me (phone ya computer); share na
+   ho sake to sab Download. ══ */
+async function _ordPdfFile(id){
+  var got=null,oS=_shareFilesOk,N=navigator;
+  var hs=Object.prototype.hasOwnProperty.call(N,"share"),hc=Object.prototype.hasOwnProperty.call(N,"canShare");
+  var os=N.share,oc=N.canShare,op=window.printOrderPdf;
+  try{
+    _shareFilesOk=function(){return true};
+    N.share=async function(d){got=d&&d.files&&d.files[0]||null};
+    N.canShare=function(){return true};
+    window.printOrderPdf=function(){};          // batch me print window na khule
+    await _waOrdSharePdf(id);
+  }finally{
+    _shareFilesOk=oS;window.printOrderPdf=op;
+    try{if(hs)N.share=os;else delete N.share}catch(e){}
+    try{if(hc)N.canShare=oc;else delete N.canShare}catch(e){}
+  }
+  return got;
+}
+async function ordBatchPdf(){
+  var ids=(window._ordShown||[]).filter(function(id){return _ordChecked[id]});
+  if(!ids.length){toast("Pehle order tick karo","warn");return}
+  if(ids.length>25){toast("Ek baar me 25 tak order","warn");return}
+  var files=[],bad=[];
+  for(var i=0;i<ids.length;i++){
+    var o=(STATE.orders||[]).find(function(x){return x.id===ids[i]});
+    toast("PDF bana raha hoon "+(i+1)+"/"+ids.length+"…","ok");
+    var f=null;try{f=await _ordPdfFile(ids[i])}catch(e){f=null}
+    if(f)files.push(f);else bad.push(o?o.orderNo:ids[i]);
+  }
+  if(!files.length){toast("PDF nahi ban payi — internet dekho","er");return}
+  window._ordPdfFiles=files;
+  rmEl("m-ordpdf");
+  var canShare=false;try{canShare=_shareFilesOk()&&!!navigator.canShare&&navigator.canShare({files:files})}catch(e){canShare=false}
+  var d=document.createElement("div");d.id="m-ordpdf";
+  d.style.cssText="position:fixed;inset:0;z-index:700;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center";
+  d.onclick=function(e){if(e.target===d)rmEl("m-ordpdf")};
+  d.innerHTML='<div style="background:var(--sf,#fff);border-radius:16px 16px 0 0;width:min(480px,100%);padding:16px">'
+    +'<div style="font-size:16px;font-weight:900">📄 '+files.length+' PDF taiyaar</div>'
+    +'<div class="xs ct3" style="font-weight:600;margin:4px 0 12px;line-height:1.5">'+esc(files.map(function(f){return f.name.replace(/^Order_|\.pdf$/g,"")}).join(", "))
+    +(bad.length?'<br><span style="color:#B91C1C;font-weight:800">Nahi bani: '+esc(bad.join(", "))+'</span>':'')+'</div>'
+    +(canShare?'<button class="wa" style="width:100%;padding:12px;font-size:14px;font-weight:900;border-radius:10px;margin-bottom:8px" onclick="ordPdfShareAll()">📲 WhatsApp par bhejo (sab ek saath)</button>':'')
+    +'<button class="btn '+(canShare?'bgh':'bp')+' bfl" style="margin-bottom:8px" onclick="ordPdfDownloadAll()">⬇️ Sab download karo</button>'
+    +'<button class="btn bgh bfl" onclick="rmEl(\'m-ordpdf\')">Band karo</button></div>';
+  document.body.appendChild(d);
+}
+async function ordPdfShareAll(){
+  var files=window._ordPdfFiles||[];if(!files.length)return;
+  try{await navigator.share({files:files});rmEl("m-ordpdf")}
+  catch(e){if(e&&e.name==="AbortError")return;toast("Share nahi hua — Download se bhejo","warn")}
+}
+function ordPdfDownloadAll(){
+  var files=window._ordPdfFiles||[];
+  files.forEach(function(f,i){setTimeout(function(){
+    var u=URL.createObjectURL(f),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(u)},4000);
+  },i*400)});
+  toast(files.length+" PDF Downloads me — WhatsApp me 📎 → Document se sab ek saath chuno","ok");
+  rmEl("m-ordpdf");
+}
+(function(){
+  var ro=renderOrders;
+  renderOrders=function(){
+    var r=ro.apply(this,arguments);
+    try{
+      var n=Object.keys(_ordChecked||{}).length;if(!n)return r;
+      var ck=document.querySelector('input[onchange^="ordToggleAll"]');if(!ck)return r;
+      var bar=ck.closest("label")&&ck.closest("label").parentNode;if(!bar||bar.querySelector(".ord-pdf-all"))return r;
+      var b=document.createElement("button");b.className="ord-pdf-all";
+      b.innerHTML="📄 PDF bhejo "+n;
+      b.style.cssText="margin-left:auto;margin-right:6px;background:#25D366;color:#fff;border:none;padding:6px 12px;border-radius:8px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap";
+      b.onclick=function(){ordBatchPdf()};
+      var del=bar.querySelector('button[onclick^="ordBatchDelete"]');
+      if(del)bar.insertBefore(b,del);else bar.appendChild(b);
+    }catch(e){}
+    return r;
+  };
+})();
+/* 1.45.585: Cancel hui parchi par saaf likha -- kab, kisne, kyun. Pehle
+   lot hata dene se apne aap cancel hui parchi (CS/4411) par laal "lot se
+   alag ho gayi" aata tha, jaise koi galti ho. */
+function _csCancelNote(sl,row){
+  var at=sl.csCancelledAt||"",d="";try{d=at?fmtDate(String(at).slice(0,10)):""}catch(e){d=""}
+  var why=String(sl.csCancelReason||"").trim();
+  return'<div style="margin-top:6px;background:#F3F4F6;border:1px solid #D1D5DB;border-radius:8px;padding:7px 9px;font-size:11.5px;font-weight:800;color:#374151;line-height:1.45">'
+    +'\u274C Ye parchi cancel ho chuki hai'+(d?' \u00b7 '+esc(d):'')+(sl.csCancelledBy?' \u00b7 '+esc(sl.csCancelledBy):'')
+    +(why?'<div style="font-weight:600;color:#6B7280">Wajah: '+esc(why)+'</div>':'')
+    +'<div style="font-weight:600;color:#6B7280">Galti se cancel hui ho to neeche se wapas chalu karo.</div>'
+    +(row&&_csCanRestore(row)?'<button onclick="event.stopPropagation();csReattachSlip(\''+sl.csId+'\')" style="margin-top:6px;background:#047857;color:#fff;border:none;padding:6px 11px;border-radius:7px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit">\u21A9 Wapas chalu karo</button>':'')+'</div>';
+}
+/* ══ 1.45.585 (2): Cancel hui parchi WAPAS CHALU karna, aur "kis lot ki
+   hai" me sirf wahi lot jo usi item + usi range ke hain -- har lot ka
+   asli LOT number, uska remark aur kitna baaki. ══ */
+function _csCanRestore(row){
+  var sl=row&&row.slip;if(!sl||!sl.csCancelled)return false;
+  try{if(csSlipBilledOn(row)>0)return false}catch(e){}
+  return!!(STATE.user&&(STATE.user.role==="admin"||csCan("cs_edit")||csCan("cs_generate")));
+}
+function _csSlipSkus(sl){var m={};(sl.lines||[]).forEach(function(l){if(l&&l.sku)m[l.sku]=l});return m}
+/* is lot me parchi ki har line ki jagah hai? sku se, warna rang ke naam se */
+function _csLotFit(lot,sl){
+  var its=(lot.items||[]).map(function(it,i){return{k:csItemKey(it,i),it:it}});
+  var byK={},byN={};its.forEach(function(x){byK[x.k]=x;byN[String(x.it.colourName||"").trim().toUpperCase()]=x});
+  var map={},ok=true;
+  (sl.lines||[]).forEach(function(l){
+    if(!l)return;
+    var x=byK[l.sku]||byN[String(l.colourName||"").trim().toUpperCase()];
+    if(!x){ok=false;return}
+    map[l.sku]=x;
+  });
+  return ok?map:null;
+}
+csReattachSlip=function(csId){
+  var row=null;
+  try{row=csGetAllSlips().filter(function(x){return x.slip.csId===csId})[0]}catch(e){}
+  if(!row||!row.order){toast("Parchi nahi mili","warn");return}
+  var o=row.order,sl=row.slip,lots=[];try{lots=csOrderLots(o)}catch(e){lots=[]}
+  var item=String((row.lot&&row.lot.itemName)||"").trim().toUpperCase(),rng=String((row.lot&&row.lot.range)||"").trim().toUpperCase();
+  var fit=lots.map(function(l,i){
+    var sameIR=String(l.itemName||"").trim().toUpperCase()===item&&(!rng||String(l.range||"").trim().toUpperCase()===rng);
+    var mp=_csLotFit(l,sl);
+    var pend=0;try{pend=csGetLotPendingQty(o,l)}catch(e){}
+    var no=0;try{no=csLotNo(o,l.key)}catch(e){}
+    return{l:l,i:i,no:no||(i+1),ok:!l.cancelled&&sameIR&&!!mp,pend:pend,rem:(function(){var r=String(l.remark||"").trim();if(r)return r;try{return csLotRemark(l.items)}catch(e){return""}})()};
+  }).filter(function(x){return x.ok&&(sl.csCancelled||x.l.key!==((row.lot&&row.lot.key)||""))});
+  var good=fit.filter(function(x){return x.pend>0}),zero=fit.filter(function(x){return x.pend<=0});
+  var q=csSlipQty(sl);
+  var card=function(x,dim){
+    return'<div onclick="csJoinSlipTo(\''+csId+'\',\''+String(x.l.key).replace(/'/g,"\\'")+'\')" '
+      +'style="border:1.5px solid '+(dim?"var(--br)":"var(--P)")+';border-radius:10px;padding:10px 12px;margin-bottom:7px;cursor:pointer;'+(dim?"opacity:.55":"")+'">'
+      +'<div style="font-weight:900;font-size:13.5px">LOT '+x.no+' &middot; '+esc(x.l.itemName||"")+(x.l.range?" &mdash; "+esc(x.l.range):"")+'</div>'
+      +(x.rem?'<div style="font-size:11.5px;font-weight:800;color:#92400E;margin-top:3px">\uD83D\uDCAC '+esc(x.rem)+'</div>':'')
+      +'<div style="font-size:11.5px;font-weight:700;margin-top:3px;color:'+(x.pend>=q?"#047857":(x.pend>0?"#B45309":"var(--t3)"))+'">'
+      +fmtN(x.pend)+' pcs baaki'+(x.pend>0&&x.pend<q?' (parchi '+fmtN(q)+' ki hai)':'')+'</div></div>';
+  };
+  rmEl("m-cs-join");
+  var d=document.createElement("div");
+  d.className="ov";d.id="m-cs-join";
+  d.innerHTML='<div class="sh" style="max-height:80vh;display:flex;flex-direction:column">'
+    +'<div style="padding:14px 15px 8px;border-bottom:1px solid var(--br)">'
+    +'<div style="font-weight:900;font-size:15px">'+esc(sl.csNo)+' kis lot ki hai?</div>'
+    +'<div style="font-size:11.5px;color:var(--t2);font-weight:700;margin-top:3px">'+esc((row.lot&&row.lot.itemName)||"")+(rng?" — "+esc(row.lot.range):"")+' · '+fmtN(q)+' pcs · '+esc((sl.lines||[]).map(function(l){return l.colourName}).join(", "))+'</div>'
+    +(sl.csCancelled?'<div style="font-size:11px;color:#047857;font-weight:800;margin-top:4px">Lot chunte hi ye parchi wapas chalu ho jayegi.</div>':'')
+    +'</div>'
+    +'<div style="flex:1;overflow-y:auto;padding:8px 12px">'
+    +(good.length?good.map(function(x){return card(x,false)}).join(""):'<div style="padding:16px;text-align:center;font-size:12.5px;font-weight:800;color:var(--t3)">Is order me '+esc(item)+(rng?" — "+esc(rng):"")+' ka koi lot baaki nahi.<br>Pehle programme/lot banao, phir yahan jodo.</div>')
+    +(zero.length?'<div style="font-size:10.5px;font-weight:800;color:var(--t3);margin:10px 2px 5px;text-transform:uppercase">Poore ho chuke lot</div>'+zero.map(function(x){return card(x,true)}).join(""):'')
+    +'</div>'
+    +'<div style="padding:10px 15px;border-top:1px solid var(--br)">'
+    +'<button class="btn bs bfl" onclick="rmEl(\'m-cs-join\')">Rehne do</button></div></div>';
+  _ovOpen(d);
+};
+(function(){
+  var jt=csJoinSlipTo;
+  csJoinSlipTo=function(csId,lotKey){
+    var o=null,sl=null;
+    (STATE.orders||[]).forEach(function(x){if(sl)return;var dd=x._csData||{};Object.keys(dd).forEach(function(k){(dd[k]||[]).forEach(function(y){if(!sl&&y&&y.csId===csId){o=x;sl=y}})})});
+    if(o&&sl){
+      var lot=null;try{lot=csOrderLots(o).filter(function(l){return l.key===lotKey})[0]}catch(e){}
+      if(lot){
+        var mp=_csLotFit(lot,sl);
+        if(!mp){toast("Ye lot is parchi ke rang/item ka nahi","er");return}
+        /* rang ka naya SKU (code badla ho to) */
+        (sl.lines||[]).forEach(function(l){var x=mp[l.sku];if(x&&x.k!==l.sku){l.sku=x.k;if(x.it.colIdx!=null)l.colIdx=x.it.colIdx}});
+      }
+      sl.csJoinedTo=lotKey;sl.csJoinedAt=Date.now();
+      if(sl.csCancelled){
+        sl.csCancelled=false;
+        var why=sl.csCancelReason;delete sl.csCancelReason;delete sl.csCancelledAt;delete sl.csCancelledBy;
+        sl.csStatusTs=nowTs();
+        if(Array.isArray(sl.csHist))sl.csHist.push({st:sl.csStatus||"generated",by:(STATE.user&&STATE.user.name)||"",ts:sl.csStatusTs,note:"wapas chalu"});
+        try{actPush({act:"parchi_restore",col:"csSlips",rec:sl.csId,label:(sl.csNo||"")+" — "+(o.orderNo||""),note:"Wapas chalu"+(why?" (cancel tha: "+why+")":"")})}catch(e){}
+      }
+    }
+    var r=jt.apply(this,arguments);
+    if(o&&sl)try{csMirrorPut(o,lotKey,sl,false);autoSyncCloud()}catch(e){}
+    return r;
+  };
+})();
+/* jo parchi khud lot se jodi gayi, use "purani parchi naye lot me" samajh kar sweep dobara cancel na kare */
 function renderNewParty(){
   var c=el("np-body");if(!c)return;
   try{npCheckTasks()}catch(e){}
@@ -25012,6 +25344,7 @@ function renderLeadReport(){const c=el("lead-rep-body");if(!c)return;const isAdm
   }
   _bootTryUp();
   var go=function(){try{window.__altBoot()}catch(e){try{console.error(e)}catch(_){}}
+    try{_tabsInit()}catch(e){}
     /* 1.45.576: naye phone par pehli baar poora data cloud se aata hai --
        purane phone + 4G par ye der tak chalta hai. Pehle tab tak "theek
        khuli" ka nishan nahi hatta tha; beech me app band ki to do baar me
@@ -30108,7 +30441,8 @@ function csRenderAllSlips(keepFocus){
       +'<div style="font-weight:800;font-size:14px">'+esc(row.lot.itemName)+(row.lot.range?" &mdash; "+esc(row.lot.range):"")+(row.order?"":' <span style="font-size:10px;background:var(--Al);color:var(--Ad);padding:1px 7px;border-radius:99px;font-weight:700">'+(_hindi?"कोई ऑर्डर नहीं":"No order")+'</span>')+'</div>'
       +'<div style="font-size:12px;color:var(--t2);margin-top:3px">'+esc(row.custName)+(row.order&&row.order.orderNo?" &middot; "+esc(row.order.orderNo):"")+'</div>'
       +csSlipBillLine(row)
-      +(row._orphan?'<div style="margin-top:6px;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">'
+      +(sl.csCancelled?_csCancelNote(sl,row):"")
+      +(row._orphan&&!sl.csCancelled?'<div style="margin-top:6px;background:#FEF2F2;border:1px solid #FCA5A5;border-radius:8px;padding:7px 9px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">'
         +'<div style="font-size:11px;font-weight:800;color:#B91C1C;line-height:1.45">&#9888;&#65039; '
         +(_hindi?"यह पर्ची अपने लॉट से अलग हो गई है — इसलिए लॉट फिर से pending दिख सकता है।"
                 :"Ye parchi apne lot se alag ho gayi hai \u2014 isliye lot phir se pending dikh sakta hai.")+'</div>'
