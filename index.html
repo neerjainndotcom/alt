@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.591-->
+<!DOCTYPE html><!--ALTV:1.45.592-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.591";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.592";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -20688,6 +20688,36 @@ function progLotNewRange(id){
     return r;
   };
 })();
+/* 1.45.592: Parchi par order ka rate -- Cut ke bagal me.
+   Rate lot ke items se (open order me programme ka rate, warna
+   openItems ka). Ek se zyada rate hon to "35 / 37". */
+function csLotRate(o,lot,sl){
+  try{
+    var its=(lot&&lot.items)||[];
+    if(sl&&sl.lines&&sl.lines.length){
+      var sk={};sl.lines.forEach(function(l){if(l&&l.sku)sk[l.sku]=1});
+      var m=its.filter(function(it){return it&&sk[it.sku]});
+      if(m.length)its=m;
+    }
+    var rs=[];
+    its.forEach(function(it){
+      var v=Number(it&&it.rate)||0;
+      if(!v&&o&&o.type==="open"){var oi=(o.openItems||[]).find(function(x){return x&&x.itemId===it.itemId});v=Number(oi&&oi.rate)||0}
+      if(v>0&&rs.indexOf(v)<0)rs.push(v);
+    });
+    if(!rs.length&&o&&o.type==="open"){
+      var oi2=(o.openItems||[]).find(function(x){return x&&x.itemName===(lot&&lot.itemName)});
+      var v2=Number(oi2&&oi2.rate)||0;if(v2>0)rs.push(v2);
+    }
+    rs.sort(function(a,b){return a-b});
+    return rs.map(function(v){return String(Math.round(v*100)/100)}).join(" / ");
+  }catch(e){return""}
+}
+function _csRateBox(o,lot,sl){
+  var r=csLotRate(o,lot,sl);if(!r)return"";
+  return'<div class="cutbox ratebox"><div class="cl">RATE</div><div class="cv"><span style="font-size:.72em">₹'+esc(r)+'</span></div></div>';
+}
+function _csRateTxt(o,lot,sl){var r=csLotRate(o,lot,sl);return r?"₹"+r:""}
 function renderNewParty(){
   var c=el("np-body");if(!c)return;
   try{npCheckTasks()}catch(e){}
@@ -28905,7 +28935,7 @@ function csFlowCard(row,ctx){
     +(sl.csShortClosed?'<div style="margin-top:6px;background:var(--Rl);border-radius:9px;padding:6px 10px;font-size:11px;font-weight:800;color:var(--Rd)">'+(_hindi?"शॉर्ट क्लोज़ — बाकी वापस पेंडिंग लॉट्स में":"Short closed &mdash; baaki wapas Pending Lots mein")+'</div>':"")
     +csSlipClearBtn(sl,doneQ,remQ)
     +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px;flex-wrap:wrap">'
-    +'<div style="font-size:24px;font-weight:900;white-space:nowrap">'+q+' <span style="font-size:13px;font-weight:600;color:var(--t3)">'+(_hindi?"पीस":"pcs")+' '+csFormatCut(row.lot.cut)+'</span></div>'
+    +'<div style="font-size:24px;font-weight:900;white-space:nowrap">'+q+' <span style="font-size:13px;font-weight:600;color:var(--t3)">'+(_hindi?"पीस":"pcs")+' '+csFormatCut(row.lot.cut)+(_csRateTxt(row.order,row.lot,row.slip)?' &middot; '+_csRateTxt(row.order,row.lot,row.slip):"")+'</span></div>'
     +'<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">'+btns+'</div>'
     +'</div></div></div>';
 }
@@ -29031,7 +29061,7 @@ function csRenderPendingList(){
       +'<div style="font-weight:800;font-size:14px">'+esc(row.lot.itemName)+'</div>'
       +(row.lot.range?'<div style="font-size:11px;font-weight:700;color:'+pc.hdr+';margin-top:2px">'+esc(row.lot.range)+'</div>':"")
       +(row.remark?'<div style="font-size:11px;font-weight:800;color:#B45309;margin-top:2px">&#128172; '+esc(row.remark)+'</div>':"")
-      +'<div style="font-size:11px;color:var(--t3);margin-top:2px">'+(_hindi?"कट: ":"Cut: ")+csFormatCut(row.lot.cut)+'</div>'
+      +'<div style="font-size:11px;color:var(--t3);margin-top:2px">'+(_hindi?"कट: ":"Cut: ")+csFormatCut(row.lot.cut)+(_csRateTxt(row.order,row.lot)?' &middot; <b style="color:var(--t2)">'+(_hindi?"रेट: ":"Rate: ")+_csRateTxt(row.order,row.lot)+'</b>':"")+'</div>'
       +'<div style="font-size:11px;color:var(--t3);margin-top:3px;line-height:1.6">'+colStr+'</div>'
       +(_mtrOnly?"":stkCardLine(_si))
       +(row.order.date?'<div style="font-size:10px;color:var(--t3);margin-top:4px;font-weight:700">'+(_hindi?"\u0911\u0930\u094d\u0921\u0930 ":"Order ")+esc(fmtDate(row.order.date))+(row.order.status?' \u00b7 '+esc(String(row.order.status).toUpperCase()):"")+'</div>':"")
@@ -30640,7 +30670,7 @@ function csPrintA4Planner(){
       +(r.order&&r.order.orderNo?'<div class="ordrow">'+esc(r.order.orderNo)+(dateStr?" &middot; "+esc(dateStr):"")+'</div>':"")
       +(delLine?'<div class="delivery">'+delLine+'</div>':"")
       +'</div>'
-      +'<div class="cutbox"><div class="cl">'+esc(L.cut).toUpperCase()+'</div><div class="cv">'+csFormatCut(lot.cut)+'</div></div>'
+      +'<div class="cutbox"><div class="cl">'+esc(L.cut).toUpperCase()+'</div><div class="cv">'+csFormatCut(lot.cut)+'</div></div>'+_csRateBox(r.order,lot,sl)
       +'</div>'
       +'<div class="itembar"><div class="item">'+esc(itemMain)+'</div>'+(rgMain?'<div class="range">'+esc(rgMain)+'</div>':"")+'</div>'
       +(remarkB.main?'<div class="remark">'+esc(L.remark||"REMARK")+': '+esc(remarkB.main)+(remarkB.alt?' ('+esc(remarkB.alt)+')':"")+'</div>':"")
@@ -30812,7 +30842,7 @@ function csRenderAllSlips(keepFocus){
       +(sl.csStatus==="partial"?'<div style="margin-top:6px;font-size:11px;font-weight:700;color:var(--T)">'+(_hindi?"भेजा गया ":"Dispatched ")+dq+' / '+q+' &mdash; '+(q-dq)+(_hindi?" godown mein pada hai":" godown mein pada hai")+'</div>':"")
       +csSlipClearBtn(sl,dq,Math.max(0,q-dq))
       +'<div style="display:flex;align-items:center;justify-content:space-between;margin-top:10px">'
-      +'<div style="font-size:22px;font-weight:900">'+q+' <span style="font-size:12px;font-weight:600;color:var(--t3)">'+(_hindi?"पीस":"pcs")+' &nbsp; '+(_hindi?"कट: ":"Cut: ")+csFormatCut(row.lot.cut)+'</span></div>'
+      +'<div style="font-size:22px;font-weight:900">'+q+' <span style="font-size:12px;font-weight:600;color:var(--t3)">'+(_hindi?"पीस":"pcs")+' &nbsp; '+(_hindi?"कट: ":"Cut: ")+csFormatCut(row.lot.cut)+(_csRateTxt(row.order,row.lot,row.slip)?' &middot; '+(_hindi?"रेट: ":"Rate: ")+_csRateTxt(row.order,row.lot,row.slip):"")+'</span></div>'
       +'<div style="display:flex;gap:6px">'
       +(csCan("cs_print")?'<button onclick="csPrintChoose(\''+sl.csId+'\')" style="background:var(--Pl);color:var(--P);border:none;padding:7px 12px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit">&#128424;&#65039;</button>':"")
       /* Floor par kaam kar rahi parchi delete nahi hoti -- aur nikalne ka
@@ -31083,7 +31113,7 @@ function csPrintSlip(csId){
     +(r.order&&r.order.orderNo?'<div style="margin-top:6px"><span class="lbl">'+esc(L.order)+'</span> <span style="font-size:14px;font-weight:800">'+esc(r.order.orderNo)+(dateStr?" &middot; "+esc(dateStr):"")+'</span></div>':"")
     +(orderDelivery?'<div class="delivery">'+esc(L.delivery)+': '+esc(orderDelivery)+'</div>':"")
     +(delivery?'<div class="delivery">'+esc(delivery)+'</div>':"")+'</div>'
-    +'<div class="cutbox"><div class="cl">'+esc(L.cut).toUpperCase()+'</div><div class="cv">'+csFormatCut(lot.cut)+'</div></div></div>'
+    +'<div class="cutbox"><div class="cl">'+esc(L.cut).toUpperCase()+'</div><div class="cv">'+csFormatCut(lot.cut)+'</div></div>'+_csRateBox(r.order,lot,sl)+'</div>'
     +'<div class="itembar"><div class="item">'+esc(itemMain)+(itemAlt?' ('+esc(itemAlt)+')':"")+'</div>'+(rgMain?'<div class="range">'+esc(rgMain)+(rgAlt?' ('+esc(rgAlt)+')':"")+'</div>':"")+'</div>'
     +(remarkB.main?'<div class="remark">'+esc(L.remark||"REMARK")+': '+esc(remarkB.main)+(remarkB.alt?' ('+esc(remarkB.alt)+')':"")+'</div>':"")
     +(noteB.main?'<div class="note">'+esc(L.note)+': '+esc(noteB.main)+(noteB.alt?' ('+esc(noteB.alt)+')':"")+'</div>':"")
@@ -31151,7 +31181,7 @@ function csPrintThermal(csId){
     +(orderDelivery?'<div class="delivery">'+esc(L.delivery)+': '+esc(orderDelivery)+'</div>':"")
     +(delivery?'<div class="delivery">'+esc(delivery)+'</div>':"")
     +'<div class="itembar"><div class="item">'+esc(itemMain)+'</div>'+(rgMain?'<div class="range">'+esc(rgMain)+'</div>':"")+'</div>'
-    +'<div><b>'+esc(L.cut)+':</b> '+csFormatCut(lot.cut)+'</div>'
+    +'<div><b>'+esc(L.cut)+':</b> '+csFormatCut(lot.cut)+(_csRateTxt(r.order,lot,sl)?' &nbsp; <b>Rate:</b> '+_csRateTxt(r.order,lot,sl):"")+'</div>'
     +(remarkB.main?'<div class="remark">'+esc(L.remark||"REMARK")+': '+esc(remarkB.main)+(remarkB.alt?' ('+esc(remarkB.alt)+')':"")+'</div>':"")
     +(noteB.main?'<div class="note">'+esc(L.note)+': '+esc(noteB.main)+(noteB.alt?' ('+esc(noteB.alt)+')':"")+'</div>':"")+'<hr>'
     +'<table>'+rows+'</table>'
