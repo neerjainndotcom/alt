@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.601-->
+<!DOCTYPE html><!--ALTV:1.45.606-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.601";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.606";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -7785,7 +7785,7 @@ function renderSettingsForm(){const c=el("setbod");if(!c)return;setTimeout(funct
     +'<div class="xs ct3" style="margin-top:9px;line-height:1.5">'
     +'Bahut bada karne par chhoti screen me upar-neeche ke button tang pad sakte hain \u2014 '
     +'tab ek step chhota kar lena.</div>';
-  c.innerHTML=_sg("look","\uD83D\uDD0D","Akshar ka Size",true,_look)+_sg("company","🏢","Company & Billing",true,_company)+_sg("orders","🧾","Orders, Payment & Leads",true,_orders)+_sg("stock","📦","Stock Settings",true,_stock)+_sg("wa","📲","WhatsApp Sharing",true,_waSharing)+_sg("ordpdf","📄","Order Form PDF",false,(()=>{const ps=STATE.settings.orderPdfSettings||{};const cb=(k,lbl,desc,def=true)=>'<label style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--s2)"><input type="checkbox" data-k="'+k+'" id="s-opdf-'+k+'" style="width:18px;height:18px;accent-color:#4F46E5;flex-shrink:0"'+((ps[k]===false?false:def)?" checked":"")+' onchange="(STATE.settings.orderPdfSettings=STATE.settings.orderPdfSettings||{})[this.dataset.k]=this.checked"/><div><div class="fw7 sm">'+lbl+'</div><div class="xs ct3">'+desc+"</div></div></label>";return'<div class="xs ct3 mb12">Control what appears on the printed order form PDF. Changes take effect immediately.</div>'+cb("showDate","Order Date","Show the order date")+cb("showColour","Colour / Range column","Show which colour or range each item is")+cb("showRate","Rate per metre","Show the Rs./m rate for each line")+cb("showMetres","Metres calculation","Show pcs x cut = total metres")+cb("showAmount","Amount column","Show the Rs. amount per line item")+cb("showTotal","Total amount","Show the order total at the bottom")+cb("showTerms","Payment terms","Show discount % and net payment days")+cb("showCustGstin","Customer GSTIN","Show the customer GSTIN number")+cb("showCustAddress","Customer Address","Show the customer address")+cb("showBroker","Broker Name","Show the broker name")+cb("showSalesman","Salesman Name","Show the salesman name")+cb("showNotes","Notes / Remarks","Show any notes entered on the order")+cb("showSignature","Signature lines","Show signature lines at the bottom")+cb("showDelivery","Delivery info","Show delivery section (date, method, person)")+cb("showTnC","Terms & Conditions","Show T&C text set below")+'<div style="padding:8px 0 4px"><div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:4px">Terms & Conditions Text</div><textarea class="ta" id="s-tnc" rows="4" style="width:100%;box-sizing:border-box;font-size:12px" placeholder="Enter terms & conditions shown on every order PDF (e.g. Goods once sold will not be returned)">'+(STATE.settings.termsConditions||"")+"</textarea><div style=\"font-size:11px;color:#9CA3AF;margin-top:2px\">Shown on PDF when 'Terms & Conditions' toggle is on above</div></div>"})())+_sg("star","⭐","Star Customers",false,_star)+_sg("tasks","📅","Tasks & Holidays",true,_tasks)+_sg("dashboard","📊","Dashboard",false,_dashboard)+_sg("data","🔒","Data & Security",false,_data)+_costSetCard()+_crCardHtml()+_lwCardHtml()+_khCardHtml()+_npCardHtml()+_waTplCardHtml()+_lblCardHtml()+_bkCardHtml()+_actCardHtml()+_appHealthHtml()+'<div class="card mt12" style="background:#F9FAFB;text-align:center"><div class="xs ct3">ALT Stock v'+APP_VERSION+" | Build: "+APP_BUILD_DATE+"</div></div>"+'<div style="background:var(--s2);border-radius:14px;padding:12px 16px;margin:16px 0" id="s-rpt-access-wrap"><div style="font-size:13px;font-weight:900;color:var(--tx);margin-bottom:4px">📊 Report kaun dekhe</div><div style="font-size:11.5px;color:var(--t3)">Ab sirf <span onclick="aTab(\'usr\')" style="color:var(--P);cursor:pointer;font-weight:700">Admin → Users</span> → Reports ke tick se.</div></div>'+'<div style="display:flex;gap:8px;margin-top:16px">'+'<button class="btn bp" style="flex:1;padding:14px;font-size:14px;font-weight:800" onclick="saveSettings()">💾 Save Settings</button>'+'<button class="btn bd" style="padding:14px 18px;font-size:14px" onclick="logout()">Logout</button>'+"</div>"+'<div style="height:20px"></div>';setTimeout(()=>{const d=el("rec-pin-status");if(d)d.innerHTML=recPinStatusHtml().replace(/<div[^>]*>/,"").replace("</div>","")},0)}function saveSettings(){const nA=parseFloat(el("s-avg")?.value||"90")||90;const sv=id=>el(id)?.value??"";const sn=(id,fallback)=>{const v=el(id);if(!v)return fallback;const t=v.value.trim();return t!==""?t:fallback};const sf=(id,fallback)=>{const v=el(id);if(!v)return fallback;const n=parseFloat(v.value);return isNaN(n)?fallback:n};const si=(id,fallback)=>{const v=el(id);if(!v)return fallback;const n=parseInt(v.value);return isNaN(n)?fallback:n};
+  c.innerHTML=_sg("look","\uD83D\uDD0D","Akshar ka Size",true,_look)+_sg("company","🏢","Company & Billing",true,_company)+_sg("orders","🧾","Orders, Payment & Leads",true,_orders)+_sg("stock","📦","Stock Settings",true,_stock)+_sg("wa","📲","WhatsApp Sharing",true,_waSharing)+_sg("ordpdf","📄","Order Form PDF",false,(()=>{const ps=STATE.settings.orderPdfSettings||{};const cb=(k,lbl,desc,def=true)=>'<label style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--s2)"><input type="checkbox" data-k="'+k+'" id="s-opdf-'+k+'" style="width:18px;height:18px;accent-color:#4F46E5;flex-shrink:0"'+((ps[k]===false?false:def)?" checked":"")+' onchange="(STATE.settings.orderPdfSettings=STATE.settings.orderPdfSettings||{})[this.dataset.k]=this.checked"/><div><div class="fw7 sm">'+lbl+'</div><div class="xs ct3">'+desc+"</div></div></label>";return'<div class="xs ct3 mb12">Control what appears on the printed order form PDF. Changes take effect immediately.</div>'+cb("showDate","Order Date","Show the order date")+cb("showColour","Colour / Range column","Show which colour or range each item is")+cb("showRate","Rate per metre","Show the Rs./m rate for each line")+cb("showMetres","Metres calculation","Show pcs x cut = total metres")+cb("showAmount","Amount column","Show the Rs. amount per line item")+cb("showTotal","Total amount","Show the order total at the bottom")+cb("showTerms","Payment terms","Show discount % and net payment days")+cb("showCustGstin","Customer GSTIN","Show the customer GSTIN number")+cb("showCustAddress","Customer Address","Show the customer address")+cb("showBroker","Broker Name","Show the broker name")+cb("showSalesman","Salesman Name","Show the salesman name")+cb("showNotes","Notes / Remarks","Show any notes entered on the order")+cb("showSignature","Signature lines","Show signature lines at the bottom")+cb("showDelivery","Delivery info","Show delivery section (date, method, person)")+cb("showTnC","Terms & Conditions","Show T&C text set below")+'<div style="padding:8px 0 4px"><div style="font-size:12px;font-weight:600;color:#374151;margin-bottom:4px">Terms & Conditions Text</div><textarea class="ta" id="s-tnc" rows="4" style="width:100%;box-sizing:border-box;font-size:12px" placeholder="Enter terms & conditions shown on every order PDF (e.g. Goods once sold will not be returned)">'+(STATE.settings.termsConditions||"")+"</textarea><div style=\"font-size:11px;color:#9CA3AF;margin-top:2px\">Shown on PDF when 'Terms & Conditions' toggle is on above</div></div>"})())+_sg("star","⭐","Star Customers",false,_star)+_sg("tasks","📅","Tasks & Holidays",true,_tasks)+_sg("dashboard","📊","Dashboard",false,_dashboard)+_sg("data","🔒","Data & Security",false,_data)+_costSetCard()+_crCardHtml()+_lwCardHtml()+_khCardHtml()+_npCardHtml()+_blFmtCardHtml()+_xlCardHtml()+_rlCardHtml()+_waTplCardHtml()+_lblCardHtml()+_bkCardHtml()+_actCardHtml()+_appHealthHtml()+'<div class="card mt12" style="background:#F9FAFB;text-align:center"><div class="xs ct3">ALT Stock v'+APP_VERSION+" | Build: "+APP_BUILD_DATE+"</div></div>"+'<div style="background:var(--s2);border-radius:14px;padding:12px 16px;margin:16px 0" id="s-rpt-access-wrap"><div style="font-size:13px;font-weight:900;color:var(--tx);margin-bottom:4px">📊 Report kaun dekhe</div><div style="font-size:11.5px;color:var(--t3)">Ab sirf <span onclick="aTab(\'usr\')" style="color:var(--P);cursor:pointer;font-weight:700">Admin → Users</span> → Reports ke tick se.</div></div>'+'<div style="display:flex;gap:8px;margin-top:16px">'+'<button class="btn bp" style="flex:1;padding:14px;font-size:14px;font-weight:800" onclick="saveSettings()">💾 Save Settings</button>'+'<button class="btn bd" style="padding:14px 18px;font-size:14px" onclick="logout()">Logout</button>'+"</div>"+'<div style="height:20px"></div>';setTimeout(()=>{const d=el("rec-pin-status");if(d)d.innerHTML=recPinStatusHtml().replace(/<div[^>]*>/,"").replace("</div>","")},0)}function saveSettings(){const nA=parseFloat(el("s-avg")?.value||"90")||90;const sv=id=>el(id)?.value??"";const sn=(id,fallback)=>{const v=el(id);if(!v)return fallback;const t=v.value.trim();return t!==""?t:fallback};const sf=(id,fallback)=>{const v=el(id);if(!v)return fallback;const n=parseFloat(v.value);return isNaN(n)?fallback:n};const si=(id,fallback)=>{const v=el(id);if(!v)return fallback;const n=parseInt(v.value);return isNaN(n)?fallback:n};
 const _ctrBefore={};COUNTER_KEYS.forEach(function(k){_ctrBefore[k]=parseInt(STATE.settings[k])||1});
 STATE.settings={...STATE.settings,companyName:sn("s-cn",STATE.settings.companyName),gstin:(sn("s-gs",STATE.settings.gstin||"")||"").toUpperCase(),address:sn("s-ad",STATE.settings.address),phone:sn("s-ph",STATE.settings.phone),email:sn("s-em",STATE.settings.email),adminWhatsApp:sn("s-wa",STATE.settings.adminWhatsApp)||sn("s-adwa",STATE.settings.adminWhatsApp),orderPrefix:sn("s-pfx",STATE.settings.orderPrefix||"B/"),inwardPrefix:sn("s-inpfx",STATE.settings.inwardPrefix||"GRN/"),nextInwardNo:si("s-inno",STATE.settings.nextInwardNo||1),csPrefix:sn("s-cspfx",STATE.settings.csPrefix||"CS/"),nextCsNo:si("s-csno",STATE.settings.nextCsNo||1),csPadLen:si("s-cspad",STATE.settings.csPadLen||4),billPrefix:sn("s-bpfx",STATE.settings.billPrefix||"INV-"),billStartNo:si("s-bsno",STATE.settings.billStartNo||1),billPadLen:si("s-bpad",STATE.settings.billPadLen||4),discount:sf("s-disc",STATE.settings.discount),discountDays:si("s-dd",STATE.settings.discountDays),nettDays:si("s-nd",STATE.settings.nettDays),avgMtrPerTaka:nA,avgMtrPerTP:sf("s-avgtp",STATE.settings.avgMtrPerTP),autoDeleteCompletedDays:si("s-autodel",STATE.settings.autoDeleteCompletedDays||0),autoDeleteWonLeadsDays:si("s-del-won",STATE.settings.autoDeleteWonLeadsDays||0),autoDeleteLostLeadsDays:si("s-del-lost",STATE.settings.autoDeleteLostLeadsDays||0),waTemplateSalesman:sv("s-wa-tpl-sm"),waTemplateBroker:sv("s-wa-tpl-brk"),waPartyTpl:sv("s-wa-party-tpl"),waBrokerPartyTpl:sv("s-wa-party-brk"),waNewLeadBrokerTpl:sv("s-wa-tpl-newlead-brk"),exchWaTplPending:sv("s-ex-tpl-pending"),exchWaTplUnderProcess:sv("s-ex-tpl-uprocess"),exchWaTplReady:sv("s-ex-tpl-ready"),exchWaTplCollected:sv("s-ex-tpl-collected"),mixedSareesCut:sf("s-mixcut",STATE.settings.mixedSareesCut||6),taskRefreshTime:sv("s-trt")||"09:30",officeTimezone:sv("s-otz")||"Asia/Calcutta",starFollowupDaysDefault:si("s-star-days",STATE.settings.starFollowupDaysDefault||4),starWaTemplate:sv("s-star-wa-tpl"),starGrading:{thresholdA:el("s-sg-thresh-a")?.value.trim()!==""?parseInt(el("s-sg-thresh-a").value)||0:undefined,thresholdB:el("s-sg-thresh-b")?.value.trim()!==""?parseInt(el("s-sg-thresh-b").value)||0:undefined,thresholdC:el("s-sg-thresh-c")?.value.trim()!==""?parseInt(el("s-sg-thresh-c").value)||0:undefined,followupDaysA:el("s-sg-days-a")?.value.trim()!==""?parseInt(el("s-sg-days-a").value)||3:undefined,followupDaysB:el("s-sg-days-b")?.value.trim()!==""?parseInt(el("s-sg-days-b").value)||5:undefined,followupDaysC:el("s-sg-days-c")?.value.trim()!==""?parseInt(el("s-sg-days-c").value)||7:undefined,snoozeDaysA:el("s-sg-snooze-a")?.value.trim()!==""?parseInt(el("s-sg-snooze-a").value)||3:undefined,snoozeDaysB:el("s-sg-snooze-b")?.value.trim()!==""?parseInt(el("s-sg-snooze-b").value)||5:undefined,snoozeDaysC:el("s-sg-snooze-c")?.value.trim()!==""?parseInt(el("s-sg-snooze-c").value)||7:undefined,cantReachDays:el("s-sg-cant-reach")?.value.trim()!==""?parseInt(el("s-sg-cant-reach").value)||3:undefined,escalationCycles:el("s-sg-escalate")?.value.trim()!==""?parseInt(el("s-sg-escalate").value)||3:undefined,notifyDayBefore:el("s-sg-notify-before")?.checked!==false,autoCreateTask:el("s-sg-auto-task")?.checked!==false,waSalesmanTemplate:el("s-sg-wa-sm")?.value.trim()||"",waBrokerTemplate:el("s-sg-wa-brk")?.value.trim()||"",waShowPhone:el("s-sg-wa-phone")?.checked!==false,waShowMarket:el("s-sg-wa-market")?.checked!==false,waBrokerMoney:el("s-sg-wa-brk-money")?.checked===true},waTemplateSsSmn:sv("s-wa-tpl-ss-sm"),waTemplateSsBrk:sv("s-wa-tpl-ss-brk"),waTemplateSsCarrier:sv("s-wa-tpl-ss-carrier"),waTemplateOrder:sv("s-wa-tpl-order"),termsConditions:sv("s-tnc"),waTemplateBill:sv("s-wa-tpl-bill"),holidays:STATE.settings.holidays||[],holidayLabels:STATE.settings.holidayLabels||{},holidayTypes:STATE.settings.holidayTypes||{},holidayConfirmed:STATE.settings.holidayConfirmed||{},waShareSections:STATE.settings.waShareSections||{reports:true,orders:true,bills:true,tasks:true},orderPdfSettings:(()=>{const keys=["showDate","showColour","showRate","showMetres","showAmount","showTotal","showTerms","showCustGstin","showCustAddress","showBroker","showSalesman","showNotes","showSignature","showDelivery","showTnC"];const cur=STATE.settings.orderPdfSettings||{};const out={};keys.forEach(k=>{const el2=document.getElementById("s-opdf-"+k);out[k]=el2?el2.checked:cur[k]!==false});return out})()};// Ginti haath se badli gayi ho to use sabse upar rakho -- sab devices par
 // wahi chalegi, chahe wo pehle se chhoti ho.
@@ -8490,7 +8490,7 @@ const lotCleared=_fixPend?lot.items.reduce(function(s,i,ci){var r=_lotRow(i,ci);
   var _k=Object.keys(_rs);
   return'<div style="text-align:right;font-size:11px;font-weight:800;color:'+label+'">'
     +(_k.length===1?("\u20b9"+fmtRate(_k[0])):(_k.length>1?"\u2217":"\u2014"))+"</div>";
-})()+'<div style="text-align:right;font-size:14px;font-weight:900;color:'+label+'">'+fmtRs(lotTotal)+"</div>"+(_fixPend?'<div style="text-align:right;font-size:12px;font-weight:900;color:'+(lotPending>0?"#DC2626":(lotCleared>0?"#B45309":label))+'">'+(lotPending>0?fmtN(lotPending):(lotCleared>0?("C "+fmtN(lotCleared)):"&#x2713;"))+"</div>":"")+"</div>";html+="</div>"});if(_fixPend&&o.status!=="cancelled"){html+='<div style="display:grid;grid-template-columns:repeat('+(_fixPend.totalCleared>0?4:3)+',1fr);gap:8px;margin-bottom:12px">'+'<div style="text-align:center;background:var(--Tl);border-radius:8px;padding:8px"><div class="xs fw7 ct3">ORDERED</div><div class="fw8 cT" style="font-size:18px">'+fmtN(_fixPend.totalOrdered)+"</div></div>"+'<div style="text-align:center;background:var(--Gl);border-radius:8px;padding:8px"><div class="xs fw7 ct3">BILLED</div><div class="fw8 cG" style="font-size:18px">'+fmtN(_fixPend.totalBilled)+"</div></div>"+(_fixPend.totalCleared>0?'<div style="text-align:center;background:#FEF3C7;border-radius:8px;padding:8px"><div class="xs fw7" style="color:#92400E">CANCEL</div><div class="fw8" style="font-size:18px;color:#92400E">'+fmtN(_fixPend.totalCleared)+"</div></div>":"")+'<div style="text-align:center;background:'+(_fixPend.totalRemaining>0?"var(--Rl)":"var(--Gl)")+';border-radius:8px;padding:8px"><div class="xs fw7 ct3">PENDING</div><div class="fw8" style="font-size:18px;color:'+(_fixPend.totalRemaining>0?"var(--Rd)":"var(--Gd)")+'">'+fmtN(_fixPend.totalRemaining)+"</div></div>"+"</div>"}html+='<div class="bsum">'+'<div class="brow tot"><span>Taxable Amount</span><span class="mono fw7" style="font-size:16px">'+fmtRs(o.total)+"</span></div>"+"</div>"+'<div style="margin-top:8px;padding:10px;background:var(--Pl);border-radius:8px;font-size:12px">'+'<div style="font-weight:700;color:var(--Pd);margin-bottom:4px">Payment Terms</div>'+'<div style="color:var(--t2)">'+disc+"% discount within "+dd+" days  |  Nett "+nd+" days</div>"+"</div>";if(o.notes)html+='<div style="margin-top:10px;padding:10px;background:var(--Al);border-radius:8px"><span style="font-size:10px;font-weight:700;color:var(--Ad)">NOTES</span><div style="font-size:13px;color:var(--Ad);margin-top:2px">'+o.notes+"</div></div>";try{html+=actRecBlock("orders",o.id,o)}catch(_e){}el("ord-det-body").innerHTML=html;const _legBillsBySku={};liveBills().filter(b=>b.ordId===o.id&&b.status!=="cancelled").forEach(b=>(b.items||[]).forEach(it=>{if(it&&it._fromSS)return;if(!it._progId){if(!_legBillsBySku[it.sku])_legBillsBySku[it.sku]=[];_legBillsBySku[it.sku].push({billNo:b.billNo,pcs:it.pcs||0,date:b.date})}}));const _psb2={};(o.programmes||[]).forEach(p=>{if(!_psb2[p.sku])_psb2[p.sku]=[];_psb2[p.sku].push(p)});const _legProgCov={};Object.keys(_legBillsBySku).forEach(sku=>{let rem=(_legBillsBySku[sku]||[]).reduce((s,b)=>s+(b.pcs||0),0);(_psb2[sku]||[]).slice().sort((a,b)=>(a.lotNum||0)-(b.lotNum||0)).forEach(p=>{const need=Math.max(0,(p.pcs||0)-(p.billedPcs||0));const cov=Math.min(rem,need);if(cov>0){if(!_legProgCov[p.id])_legProgCov[p.id]=[];let left=cov;for(const b of _legBillsBySku[sku]){if(left<=0)break;const tk=Math.min(left,b.pcs);if(tk>0)_legProgCov[p.id].push({billNo:b.billNo,pcs:tk,date:b.date});left-=tk}}rem-=cov})});if(o.type==="open"){const stat=calcProgStats(o);const pct=stat.total>0?Math.round(stat.dispatched/stat.total*100):0;const progs=o.programmes||[];const pending=progs.filter(p=>p.status!=="billed"&&!p.billId);const billed=progs.filter(p=>p.status==="billed"||p.billId);html+='<div style="margin-bottom:12px">'+'<div style="font-size:11px;font-weight:800;color:var(--Pd);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Open Order — Ordered Items</div>'+'<div class="bsum" style="margin-bottom:10px">'+(o.openItems||[]).map(oi=>'<div class="brow"><span class="fw7">'+oi.itemName+'</span><span class="mono">'+fmtN(oi.totalPcs)+" sarees @ ₹"+(oi.rate||0)+"/mtr</span></div>").join("")+"</div>"+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">'+'<div style="text-align:center;background:var(--Tl);border-radius:8px;padding:8px"><div class="xs fw7 ct3">ORDERED</div><div class="fw8 cT" style="font-size:18px">'+fmtN(stat.total)+"</div></div>"+'<div style="text-align:center;background:var(--Gl);border-radius:8px;padding:8px" title="Programme lot ban chuke hain — bill nahi"><div class="xs fw7 ct3">PROGRAMMED</div><div class="fw8 cG" style="font-size:18px">'+fmtN(stat.dispatched)+"</div></div>"+'<div style="text-align:center;background:var(--Pl);border-radius:8px;padding:8px" title="Bill ban chuke — maal gaya"><div class="xs fw7 ct3">DISPATCHED</div><div class="fw8 cP" style="font-size:18px">'+fmtN(stat.billed)+"</div></div>"+'<div style="text-align:center;background:'+(stat.remaining>0?"var(--Rl)":"var(--Gl)")+';border-radius:8px;padding:8px"><div class="xs fw7 ct3">REMAINING</div><div class="fw8" style="font-size:18px;color:'+(stat.remaining>0?"var(--Rd)":"var(--Gd)")+'">'+fmtN(stat.remaining)+"</div></div>"+"</div>"+(progs.length?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+'<div style="font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.5px">Programme Lots ('+progs.length+")</div>"+'<button onclick="progReConfirmAll(\''+o.id+'\')" title="Saare lots ka confirmation dobara bhejo" style="margin-left:auto;background:#4F46E5;color:#fff;border:none;padding:4px 11px;border-radius:7px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap">&#128228; Sabka confirm bhejo</button>'+"</div>"+'<div style="border-radius:10px;overflow:hidden;border:1px solid var(--br)">'+(()=>{const lotColors=["#818CF8","#4ADE80","#FB923C","#C084FC","#FACC15","#38BDF8"];const lotLabels=["#3730A3","#166534","#7C2D12","#581C87","#713F12","#0C4A6E"];const _pbm=_progBatchSortMap(o);const sorted=progs.slice().sort((a,b)=>((_pbm[a.id]||0)-(_pbm[b.id]||0))||((a.lotNum||1)-(b.lotNum||1)));let _curLot=null,_lotIdx=-1,out="",_pbLast=null;sorted.forEach(p=>{const ln=p.lotNum||1;if(ln!==_curLot){const _bk=_progBatchKey(p);if(_bk!==_pbLast){_pbLast=_bk;out+=_progBatchHdr(o,_bk)}_curLot=ln;_lotIdx++;const lc=lotColors[_lotIdx%lotColors.length];const ll=lotLabels[_lotIdx%lotLabels.length];out+='<div style="display:flex;align-items:center;gap:6px;padding:6px 12px;background:'+lc+"20;border-bottom:2px solid "+lc+'"><span style="background:'+lc+';color:white;font-size:9px;font-weight:900;padding:2px 8px;border-radius:5px;letter-spacing:.5px">LOT '+ln+'</span><span style="font-size:10px;font-weight:700;color:'+ll+'">'+progs.filter(x=>(x.lotNum||1)===ln).length+" colour(s)</span>"+(function(){const _rm=csLotRemark(progs.filter(x=>(x.lotNum||1)===ln));return _rm?'<span style="font-size:10px;font-weight:800;color:#B45309">&#128172; '+escHtml(_rm)+'</span>':""})()+csLotSlipChip(o,"pg_"+progGid(p))+csOrdLotCancelBtn(o,{key:"pg_"+progGid(p),cancelled:_opLotCancelled(o,p)})+'<button onclick="progReConfirm(\''+o.id+'\','+ln+')" title="Is lot ka confirmation dobara bhejo" style="margin-left:auto;background:#EEF2FF;color:#3730A3;border:1.5px solid #C7D2FE;padding:3px 9px;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap">&#128228; Confirm bhejo</button>'+"</div>"}const billedPcs=p.billedPcs||(p.status==="billed"?p.pcs:0);const remaining=Math.max(0,(p.pcs||0)-billedPcs);const isPartial=p.status==="partial"||billedPcs>0&&p.status!=="billed";const statusCls=p.status==="billed"?"bg-g":isPartial?"bg-a":"bg-y";const statusLbl=p.status==="billed"?"BILLED":isPartial?"PARTIAL":"PENDING";out+='<div style="border-bottom:1px solid var(--br)">'+'<div style="display:flex;align-items:center;gap:8px;padding:8px 12px">'+'<span class="bdg '+statusCls+'" style="flex-shrink:0;font-size:9px">'+statusLbl+"</span>"+'<div style="flex:1;min-width:0">'+'<div class="fw7 sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+liveColourName(p.itemId,p.colIdx,p.colourName,p.sku)+' <span class="sku" style="font-size:9px">'+p.sku+"</span></div>"+'<div class="xs ct3">'+fmtDate(p.date)+" · "+fmtN(p.pcs)+" pcs · Cut:"+(p.cut||6)+"m"+(p.remark?" · "+p.remark:"")+"</div>"+"</div>"+'<div class="mono fw8" style="flex-shrink:0">'+(p.amount?fmtRs(p.amount):"")+"</div>"+'<div style="display:flex;gap:4px;flex-shrink:0">'+(remaining>0&&!_opLotCancelled(o,p)?"<button onclick=\"hideMod('m-ord-det');billProgramme('"+o.id+"','"+p.id+'\');" class="btn bp bxs" style="font-size:10px">Bill</button>':'<span class="bdg bg-g bxs" style="font-size:9px">✓</span>')+"<button onclick=\"editProgEntry('"+o.id+"','"+p.id+'\')" class="btn bs bxs" style="font-size:10px;padding:4px 7px" title="Edit">✏️</button>'+(p.status!=="billed"&&!(p.billedPcs>0)&&!(p.bills||[]).length?"<button onclick=\"deleteProg('"+o.id+"','"+p.id+'\')" class="btn bd bxs" style="font-size:10px;padding:4px 7px" title="Delete">🗑️</button>':"")+"</div>"+"</div>"+((p.bills||[]).length?'<div style="padding:4px 12px 8px;background:var(--s2)">'+(p.bills||[]).map(b=>'<div class="xs ct3">📄 '+b.billNo+" — "+fmtN(b.pcs)+" pcs dispatched on "+fmtDate(b.date)+"</div>")+((_legProgCov||{})[p.id]||[]).map(b=>'<div class="xs ct3">📄 '+b.billNo+" (legacy) — "+fmtN(b.pcs)+" pcs</div>")+(isPartial?'<div class="xs" style="color:#D97706;font-weight:700">⚠️ '+fmtN(remaining)+" pcs still remaining</div>":"")+"</div>":"")+"</div>"});return out})()+"</div>":'<div style="padding:12px;text-align:center;color:var(--t3);font-size:12px;background:var(--s2);border-radius:8px">No programme lots yet — tap “Programme Lot” to add</div>')+"</div>";el("ord-det-body").innerHTML=html}const foot=el("ord-det-foot");foot.innerHTML="";const mk=(cls,txt,fn)=>{const b=document.createElement("button");b.className="btn "+cls;b.innerHTML=txt;b.onclick=fn;return b};if(canWAShare("orders"))foot.appendChild(mk("wa","&#x1F4F2; WhatsApp",()=>waOrd(o.id)));foot.appendChild(mk("btn bga","&#x1F4C4; PDF",()=>printOrderPdf(o.id)));if(_canViewInvoices()){if(o.type==="open"&&o.status!=="cancelled"){foot.appendChild(mk("bp bfl",_hindi?"📋 प्रोग्राम लॉट":"&#x1F4CB; Programme Lot",()=>{hideMod("m-ord-det");openProgModal(o.id)}));const pendingProgs=(o.programmes||[]).filter(p=>p.status!=="billed"&&(p.pcs||0)-(p.billedPcs||0)>0);const pendingLotGroups=new Set(pendingProgs.map(p=>p.lotGroupId||(p.lotNum?"lot_"+p.lotNum:p.id)));if(pendingLotGroups.size){foot.appendChild(mk("bp bfl","&#x1F9FE; Bill ALL Lots ("+pendingLotGroups.size+")",()=>{hideMod("m-ord-det");billAllPendingLots(o.id)}))}}else if(o.status!=="fulfilled"&&o.status!=="cancelled"){foot.appendChild(mk("bp bfl","&#x1F9FE; Dispatch Bill",()=>{hideMod("m-ord-det");openDispatch(o.id)}))}}const ordBills=_canViewInvoices()?liveBills().filter(b=>b.ordId===o.id):[];if(ordBills.length){let billHtml='<div class="fw7 sm" style="margin-top:14px;margin-bottom:8px">Bills on this Order</div>';ordBills.forEach(b=>{const cancelled=b.status==="cancelled";const payBadge=_billPayStatus(b)==="paid"?'<span class="bdg bg-g" style="font-size:9px">Paid</span>':_billPayStatus(b)==="partial"?'<span class="bdg bg-a" style="font-size:9px">Part</span>':"";billHtml+='<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--br);border-radius:8px;margin-bottom:6px;background:white;cursor:pointer" onclick="showBillDetailView(\''+b.id+"')\">"+'<div style="flex:1"><div class="mono fw7 '+(cancelled?"ct3":"cP")+'">'+b.billNo+'</div><div class="xs ct3">'+fmtDate(b.date)+(b.custName!==o.custName?" · Bill: "+escHtml(b.custName):"")+"</div></div>"+payBadge+'<span class="mono fw7">'+(cancelled?'<span style="color:#EF4444">CANCELLED</span>':"₹"+fmtN(Math.round(b.grandTotal||0)))+"</span>"+(!cancelled&&canWAShare("bills")?'<button class="wa" style="padding:3px 7px;font-size:10px;border-radius:6px" onclick="event.stopPropagation();waBillMsg(STATE.bills.find(x=>x.id==="'+b.id+"'))\">WA</button>":"")+(!cancelled?'<button class="btn bd bxs" style="padding:4px 8px;font-size:10px" onclick="event.stopPropagation();cancelBill(\''+b.id+"')\">❌</button>":"")+"</div>"});el("ord-det-body").innerHTML+=billHtml}if(o.status!=="cancelled"&&o.status!=="billed"&&o.status!=="fulfilled"){foot.appendChild(mk("bs bfl","Edit",()=>{hideMod("m-ord-det");editOrder(o.id)}))}/* List me Cancel pehle se tha, par aadmi cancel karne se PEHLE detail
+})()+'<div style="text-align:right;font-size:14px;font-weight:900;color:'+label+'">'+fmtRs(lotTotal)+"</div>"+(_fixPend?'<div style="text-align:right;font-size:12px;font-weight:900;color:'+(lotPending>0?"#DC2626":(lotCleared>0?"#B45309":label))+'">'+(lotPending>0?fmtN(lotPending):(lotCleared>0?("C "+fmtN(lotCleared)):"&#x2713;"))+"</div>":"")+"</div>";html+="</div>"});if(_fixPend&&o.status!=="cancelled"){html+='<div style="display:grid;grid-template-columns:repeat('+(_fixPend.totalCleared>0?4:3)+',1fr);gap:8px;margin-bottom:12px">'+'<div style="text-align:center;background:var(--Tl);border-radius:8px;padding:8px"><div class="xs fw7 ct3">ORDERED</div><div class="fw8 cT" style="font-size:18px">'+fmtN(_fixPend.totalOrdered)+"</div></div>"+'<div style="text-align:center;background:var(--Gl);border-radius:8px;padding:8px"><div class="xs fw7 ct3">BILLED</div><div class="fw8 cG" style="font-size:18px">'+fmtN(_fixPend.totalBilled)+"</div></div>"+(_fixPend.totalCleared>0?'<div style="text-align:center;background:#FEF3C7;border-radius:8px;padding:8px"><div class="xs fw7" style="color:#92400E">CANCEL</div><div class="fw8" style="font-size:18px;color:#92400E">'+fmtN(_fixPend.totalCleared)+"</div></div>":"")+'<div style="text-align:center;background:'+(_fixPend.totalRemaining>0?"var(--Rl)":"var(--Gl)")+';border-radius:8px;padding:8px"><div class="xs fw7 ct3">PENDING</div><div class="fw8" style="font-size:18px;color:'+(_fixPend.totalRemaining>0?"var(--Rd)":"var(--Gd)")+'">'+fmtN(_fixPend.totalRemaining)+"</div></div>"+"</div>"}html+='<div class="bsum">'+'<div class="brow tot"><span>Taxable Amount</span><span class="mono fw7" style="font-size:16px">'+fmtRs(o.total)+"</span></div>"+"</div>"+'<div style="margin-top:8px;padding:10px;background:var(--Pl);border-radius:8px;font-size:12px">'+'<div style="font-weight:700;color:var(--Pd);margin-bottom:4px">Payment Terms</div>'+'<div style="color:var(--t2)">'+disc+"% discount within "+dd+" days  |  Nett "+nd+" days</div>"+"</div>";if(o.notes)html+='<div style="margin-top:10px;padding:10px;background:var(--Al);border-radius:8px"><span style="font-size:10px;font-weight:700;color:var(--Ad)">NOTES</span><div style="font-size:13px;color:var(--Ad);margin-top:2px">'+o.notes+"</div></div>";try{html+=actRecBlock("orders",o.id,o)}catch(_e){}el("ord-det-body").innerHTML=html;const _legBillsBySku={};liveBills().filter(b=>b.ordId===o.id&&b.status!=="cancelled").forEach(b=>(b.items||[]).forEach(it=>{if(it&&it._fromSS)return;if(!it._progId){if(!_legBillsBySku[it.sku])_legBillsBySku[it.sku]=[];_legBillsBySku[it.sku].push({billNo:b.billNo,pcs:it.pcs||0,date:b.date})}}));const _psb2={};(o.programmes||[]).forEach(p=>{if(!_psb2[p.sku])_psb2[p.sku]=[];_psb2[p.sku].push(p)});const _legProgCov={};Object.keys(_legBillsBySku).forEach(sku=>{let rem=(_legBillsBySku[sku]||[]).reduce((s,b)=>s+(b.pcs||0),0);(_psb2[sku]||[]).slice().sort((a,b)=>(a.lotNum||0)-(b.lotNum||0)).forEach(p=>{const need=Math.max(0,(p.pcs||0)-(p.billedPcs||0));const cov=Math.min(rem,need);if(cov>0){if(!_legProgCov[p.id])_legProgCov[p.id]=[];let left=cov;for(const b of _legBillsBySku[sku]){if(left<=0)break;const tk=Math.min(left,b.pcs);if(tk>0)_legProgCov[p.id].push({billNo:b.billNo,pcs:tk,date:b.date});left-=tk}}rem-=cov})});if(o.type==="open"){const stat=calcProgStats(o);const pct=stat.total>0?Math.round(stat.dispatched/stat.total*100):0;const progs=o.programmes||[];const pending=progs.filter(p=>p.status!=="billed"&&!p.billId);const billed=progs.filter(p=>p.status==="billed"||p.billId);html+='<div style="margin-bottom:12px">'+'<div style="font-size:11px;font-weight:800;color:var(--Pd);text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Open Order — Ordered Items</div>'+'<div class="bsum" style="margin-bottom:10px">'+(o.openItems||[]).map(oi=>'<div class="brow"><span class="fw7">'+oi.itemName+'</span><span class="mono">'+fmtN(oi.totalPcs)+" sarees @ ₹"+(oi.rate||0)+"/mtr</span></div>").join("")+"</div>"+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px">'+'<div style="text-align:center;background:var(--Tl);border-radius:8px;padding:8px"><div class="xs fw7 ct3">ORDERED</div><div class="fw8 cT" style="font-size:18px">'+fmtN(stat.total)+"</div></div>"+'<div style="text-align:center;background:var(--Gl);border-radius:8px;padding:8px" title="Programme lot ban chuke hain — bill nahi"><div class="xs fw7 ct3">PROGRAMMED</div><div class="fw8 cG" style="font-size:18px">'+fmtN(stat.dispatched)+"</div></div>"+'<div style="text-align:center;background:var(--Pl);border-radius:8px;padding:8px" title="Bill ban chuke — maal gaya"><div class="xs fw7 ct3">DISPATCHED</div><div class="fw8 cP" style="font-size:18px">'+fmtN(stat.billed)+"</div></div>"+'<div style="text-align:center;background:'+(stat.remaining>0?"var(--Rl)":"var(--Gl)")+';border-radius:8px;padding:8px"><div class="xs fw7 ct3">REMAINING</div><div class="fw8" style="font-size:18px;color:'+(stat.remaining>0?"var(--Rd)":"var(--Gd)")+'">'+fmtN(stat.remaining)+"</div></div>"+"</div>"+(progs.length?'<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">'+'<div style="font-size:11px;font-weight:800;color:var(--t3);text-transform:uppercase;letter-spacing:.5px">Programme Lots ('+progs.length+")</div>"+'<button onclick="progReConfirmAll(\''+o.id+'\')" title="Saare lots ka confirmation dobara bhejo" style="margin-left:auto;background:#4F46E5;color:#fff;border:none;padding:4px 11px;border-radius:7px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap">&#128228; Sabka confirm bhejo</button>'+"</div>"+'<div style="border-radius:10px;overflow:hidden;border:1px solid var(--br)">'+(()=>{const lotColors=["#818CF8","#4ADE80","#FB923C","#C084FC","#FACC15","#38BDF8"];const lotLabels=["#3730A3","#166534","#7C2D12","#581C87","#713F12","#0C4A6E"];const _pbm=_progBatchSortMap(o);const sorted=progs.slice().sort((a,b)=>((_pbm[a.id]||0)-(_pbm[b.id]||0))||((a.lotNum||1)-(b.lotNum||1)));let _curLot=null,_lotIdx=-1,out="",_pbLast=null;sorted.forEach(p=>{const ln=p.lotNum||1;if(ln!==_curLot){const _bk=_progBatchKeyO(o,p);if(_bk!==_pbLast){_pbLast=_bk;out+=_progBatchHdr(o,_bk)}_curLot=ln;_lotIdx++;const lc=lotColors[_lotIdx%lotColors.length];const ll=lotLabels[_lotIdx%lotLabels.length];out+='<div style="display:flex;align-items:center;gap:6px;padding:6px 12px;background:'+lc+"20;border-bottom:2px solid "+lc+'"><span style="background:'+lc+';color:white;font-size:9px;font-weight:900;padding:2px 8px;border-radius:5px;letter-spacing:.5px">LOT '+ln+'</span><span style="font-size:10px;font-weight:700;color:'+ll+'">'+progs.filter(x=>(x.lotNum||1)===ln).length+" colour(s)</span>"+(function(){const _rm=csLotRemark(progs.filter(x=>(x.lotNum||1)===ln));return _rm?'<span style="font-size:10px;font-weight:800;color:#B45309">&#128172; '+escHtml(_rm)+'</span>':""})()+csLotSlipChip(o,"pg_"+progGid(p))+csOrdLotCancelBtn(o,{key:"pg_"+progGid(p),cancelled:_opLotCancelled(o,p)})+'<button onclick="progReConfirm(\''+o.id+'\','+ln+')" title="Is lot ka confirmation dobara bhejo" style="margin-left:auto;background:#EEF2FF;color:#3730A3;border:1.5px solid #C7D2FE;padding:3px 9px;border-radius:7px;font-size:10px;font-weight:800;cursor:pointer;font-family:inherit;white-space:nowrap">&#128228; Confirm bhejo</button>'+"</div>"}const billedPcs=p.billedPcs||(p.status==="billed"?p.pcs:0);const remaining=Math.max(0,(p.pcs||0)-billedPcs);const isPartial=p.status==="partial"||billedPcs>0&&p.status!=="billed";const statusCls=p.status==="billed"?"bg-g":isPartial?"bg-a":"bg-y";const statusLbl=p.status==="billed"?"BILLED":isPartial?"PARTIAL":"PENDING";out+='<div style="border-bottom:1px solid var(--br)">'+'<div style="display:flex;align-items:center;gap:8px;padding:8px 12px">'+'<span class="bdg '+statusCls+'" style="flex-shrink:0;font-size:9px">'+statusLbl+"</span>"+'<div style="flex:1;min-width:0">'+'<div class="fw7 sm" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+liveColourName(p.itemId,p.colIdx,p.colourName,p.sku)+' <span class="sku" style="font-size:9px">'+p.sku+"</span></div>"+'<div class="xs ct3">'+fmtDate(p.date)+" · "+fmtN(p.pcs)+" pcs · Cut:"+(p.cut||6)+"m"+(p.remark?" · "+p.remark:"")+"</div>"+"</div>"+'<div class="mono fw8" style="flex-shrink:0">'+(p.amount?fmtRs(p.amount):"")+"</div>"+'<div style="display:flex;gap:4px;flex-shrink:0">'+(remaining>0&&!_opLotCancelled(o,p)?"<button onclick=\"hideMod('m-ord-det');billProgramme('"+o.id+"','"+p.id+'\');" class="btn bp bxs" style="font-size:10px">Bill</button>':'<span class="bdg bg-g bxs" style="font-size:9px">✓</span>')+"<button onclick=\"editProgEntry('"+o.id+"','"+p.id+'\')" class="btn bs bxs" style="font-size:10px;padding:4px 7px" title="Edit">✏️</button>'+(p.status!=="billed"&&!(p.billedPcs>0)&&!(p.bills||[]).length?"<button onclick=\"deleteProg('"+o.id+"','"+p.id+'\')" class="btn bd bxs" style="font-size:10px;padding:4px 7px" title="Delete">🗑️</button>':"")+"</div>"+"</div>"+((p.bills||[]).length?'<div style="padding:4px 12px 8px;background:var(--s2)">'+(p.bills||[]).map(b=>'<div class="xs ct3">📄 '+b.billNo+" — "+fmtN(b.pcs)+" pcs dispatched on "+fmtDate(b.date)+"</div>")+((_legProgCov||{})[p.id]||[]).map(b=>'<div class="xs ct3">📄 '+b.billNo+" (legacy) — "+fmtN(b.pcs)+" pcs</div>")+(isPartial?'<div class="xs" style="color:#D97706;font-weight:700">⚠️ '+fmtN(remaining)+" pcs still remaining</div>":"")+"</div>":"")+"</div>"});return out})()+"</div>":'<div style="padding:12px;text-align:center;color:var(--t3);font-size:12px;background:var(--s2);border-radius:8px">No programme lots yet — tap “Programme Lot” to add</div>')+"</div>";el("ord-det-body").innerHTML=html}const foot=el("ord-det-foot");foot.innerHTML="";const mk=(cls,txt,fn)=>{const b=document.createElement("button");b.className="btn "+cls;b.innerHTML=txt;b.onclick=fn;return b};if(canWAShare("orders"))foot.appendChild(mk("wa","&#x1F4F2; WhatsApp",()=>waOrd(o.id)));foot.appendChild(mk("btn bga","&#x1F4C4; PDF",()=>printOrderPdf(o.id)));if(_canViewInvoices()){if(o.type==="open"&&o.status!=="cancelled"){foot.appendChild(mk("bp bfl",_hindi?"📋 प्रोग्राम लॉट":"&#x1F4CB; Programme Lot",()=>{hideMod("m-ord-det");openProgModal(o.id)}));const pendingProgs=(o.programmes||[]).filter(p=>p.status!=="billed"&&(p.pcs||0)-(p.billedPcs||0)>0);const pendingLotGroups=new Set(pendingProgs.map(p=>p.lotGroupId||(p.lotNum?"lot_"+p.lotNum:p.id)));if(pendingLotGroups.size){foot.appendChild(mk("bp bfl","&#x1F9FE; Bill ALL Lots ("+pendingLotGroups.size+")",()=>{hideMod("m-ord-det");billAllPendingLots(o.id)}))}}else if(o.status!=="fulfilled"&&o.status!=="cancelled"){foot.appendChild(mk("bp bfl","&#x1F9FE; Dispatch Bill",()=>{hideMod("m-ord-det");openDispatch(o.id)}))}}const ordBills=_canViewInvoices()?liveBills().filter(b=>b.ordId===o.id):[];if(ordBills.length){let billHtml='<div class="fw7 sm" style="margin-top:14px;margin-bottom:8px">Bills on this Order</div>';ordBills.forEach(b=>{const cancelled=b.status==="cancelled";const payBadge=_billPayStatus(b)==="paid"?'<span class="bdg bg-g" style="font-size:9px">Paid</span>':_billPayStatus(b)==="partial"?'<span class="bdg bg-a" style="font-size:9px">Part</span>':"";billHtml+='<div style="display:flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--br);border-radius:8px;margin-bottom:6px;background:white;cursor:pointer" onclick="showBillDetailView(\''+b.id+"')\">"+'<div style="flex:1"><div class="mono fw7 '+(cancelled?"ct3":"cP")+'">'+b.billNo+'</div><div class="xs ct3">'+fmtDate(b.date)+(b.custName!==o.custName?" · Bill: "+escHtml(b.custName):"")+"</div></div>"+payBadge+'<span class="mono fw7">'+(cancelled?'<span style="color:#EF4444">CANCELLED</span>':"₹"+fmtN(Math.round(b.grandTotal||0)))+"</span>"+(!cancelled&&canWAShare("bills")?'<button class="wa" style="padding:3px 7px;font-size:10px;border-radius:6px" onclick="event.stopPropagation();waBillMsg(STATE.bills.find(x=>x.id==="'+b.id+"'))\">WA</button>":"")+(!cancelled?'<button class="btn bd bxs" style="padding:4px 8px;font-size:10px" onclick="event.stopPropagation();cancelBill(\''+b.id+"')\">❌</button>":"")+"</div>"});el("ord-det-body").innerHTML+=billHtml}if(o.status!=="cancelled"&&o.status!=="billed"&&o.status!=="fulfilled"){foot.appendChild(mk("bs bfl","Edit",()=>{hideMod("m-ord-det");editOrder(o.id)}))}/* List me Cancel pehle se tha, par aadmi cancel karne se PEHLE detail
    kholta hai -- dekhne ke liye ki kya cancel kar raha hai. Wahi guard
    jo list me hai. */
 if(o.status!=="cancelled"&&o.status!=="fulfilled"&&canCancelOrder()){
@@ -20877,14 +20877,11 @@ function _taskToday(){try{return today()}catch(e){return new Date().toISOString(
    Bill form aur Dispatch Bill dono me. Bundle ki ginti khaali chhodo to
    app khud bana deta hai (480 / 20 = 24; 490 ho to 24 + ek 10 wala).
    Bill ki PDF, WhatsApp message aur bill list me dikhta hai. ══ */
+/* ══ 1.45.604: BUNDLE har LOT ka alag. 40 wala lot alag, 120 wala alag --
+   dono ke bundle alag ("20 X 12" aur "20 X 36"), jaise Simple Hisaab ke
+   bill me. Upar ek "ek bundle me saree" (sab lot ke liye), har lot ke
+   saamne chaho to alag. Bundle ki ginti khaali = apne aap. ══ */
 function _bdlDefPer(){var v=0;try{v=parseInt(localStorage.getItem("vs_bdl_per"))||0}catch(e){}return v>0?v:20}
-function _bdlTotalPcs(px){
-  try{
-    if(px==="disp")return _dispRowsRead().reduce(function(s,r){return s+(r.qty||0)},0);
-    var src=(_billRows&&_billRows.length)?_billRows:_csBillLotRows();
-    return(src||[]).reduce(function(s,r){return s+(r&&!r.isExtra?(parseInt(r.pcs)||0):0)},0);
-  }catch(e){return 0}
-}
 function _bdlPlan(total,per,n){
   per=parseInt(per)||0;n=parseInt(n)||0;if(per<=0)return[];
   if(n>0)return[{per:per,n:n}];
@@ -20897,39 +20894,124 @@ function _bdlPlan(total,per,n){
 function _bdlSum(B){return(B||[]).reduce(function(s,x){return s+x.per*x.n},0)}
 function _bdlCount(B){return(B||[]).reduce(function(s,x){return s+x.n},0)}
 function _bdlTxt(B){return(B||[]).map(function(x){return x.per+" saree \u00d7 "+x.n+" bundle"}).join(" + ")}
-function _bdlHtml(px,per,n){
+/* Simple Hisaab jaisa: "20 X 36", "20 X 17 + 19" */
+function _bdlShort(B){return(B||[]).map(function(x,i){return i&&x.n===1?String(x.per):(x.per+" X "+x.n)}).join(" + ")}
+function _bdlTotalPcs(px){return _bdlLiveGroups(px).reduce(function(s,g){return s+g.pcs},0)}
+function _bdlLiveGroups(px){
+  var G=[],by={};
+  var add=function(k,label,q){if(!by[k]){by[k]={label:label,pcs:0};G.push(by[k])}by[k].pcs+=q};
+  try{
+    if(px==="disp"){
+      var ords={};
+      _dispRowsRead().forEach(function(r){
+        if(r.ss){var it0=(STATE.items||[]).find(function(x){return x.id===r.itm});add("ss|"+r.ss,"Sample "+((it0&&it0.name)||""),r.qty||0);return}
+        var o=ords[r.ord]||(ords[r.ord]=(STATE.orders||[]).find(function(x){return x.id===r.ord}));
+        var it=o?(o.items||[]).find(function(x){return x&&x.sku===r.sku&&(r.li==null||Number(x.lotIndex)===r.li)}):null;
+        var lab=it?((it.itemName||"")+(it.range?" "+it.range:"")):(r.sku||"");
+        add(r.ord+"|"+(r.lot||("li"+r.li)),lab,r.qty||0);
+      });
+      return G;
+    }
+    if(_billRows&&_billRows.length&&!(_billLots&&_billLots.length)){
+      _billRows.forEach(function(r,ri){var q=parseInt((el("bl"+ri+"-p")||{}).value)||parseInt(r.pcs)||0;if(!q||r.isExtra)return;
+        add("r|"+(r._lotIdx!=null?r._lotIdx:(r.itemName+"|"+r.range)),(r.itemName||"")+(r.range?" "+r.range:""),q)});
+      return G;
+    }
+    (_billLots||[]).forEach(function(lot){
+      var iid=(el("bl-lot-"+lot.id+"-i")||{}).value;var item=(STATE.items||[]).find(function(x){return x.id===iid});if(!item)return;
+      var rng=(el("bl-lot-"+lot.id+"-r")||{}).value;if(rng!=="__norange__"&&!rng)return;var act=rng==="__norange__"?"":rng;
+      var q=0;(item.colours||[]).forEach(function(col,idx){if(!col||col._deleted||col.discontinued||String(col.range||"")!==String(act))return;
+        var ck=el("bl-lot-"+lot.id+"-ck-"+idx);if(!ck||!ck.checked)return;q+=parseInt((el("bl-lot-"+lot.id+"-p-"+idx)||{}).value)||0});
+      if(q>0)add("l|"+lot.id,item.name+(act?" "+act:""),q);
+    });
+  }catch(e){}
+  return G;
+}
+var _bdlOv={bl:{},disp:{}};
+function _bdlHtml(px,per){
   return'<div id="'+px+'-bdl" style="margin-top:12px;border:1.5px solid #C7D2FE;background:#EEF2FF;border-radius:10px;padding:10px 12px">'
-    +'<div style="font-size:12px;font-weight:900;color:#3730A3;margin-bottom:8px">\uD83D\uDCE6 Bundle / Packing</div>'
-    +'<div style="display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap">'
-    +'<div class="fg" style="flex:1;min-width:110px;margin:0"><label>Ek bundle me saree</label><input class="inp mono" id="'+px+'-bdl-per" type="number" min="0" value="'+(per==null?_bdlDefPer():per)+'" oninput="_bdlPrev(\''+px+'\')"/></div>'
-    +'<div class="fg" style="flex:1;min-width:110px;margin:0"><label>Kitne bundle</label><input class="inp mono" id="'+px+'-bdl-n" type="number" min="0" placeholder="khaali = apne aap" value="'+(n||"")+'" oninput="_bdlPrev(\''+px+'\')"/></div>'
-    +'</div><div id="'+px+'-bdl-prev" style="font-size:12px;font-weight:800;margin-top:7px;color:#3730A3"></div></div>';
+    +'<div style="font-size:12px;font-weight:900;color:#3730A3;margin-bottom:8px">\uD83D\uDCE6 Bundle / Packing <span style="font-weight:700;color:#6366F1">(har lot ka alag)</span></div>'
+    +'<div class="fg" style="margin:0 0 6px;max-width:220px"><label>Ek bundle me saree (sab lot)</label><input class="inp mono" id="'+px+'-bdl-per" type="number" min="0" value="'+(per==null?_bdlDefPer():per)+'" oninput="_bdlPrev(\''+px+'\')"/></div>'
+    +'<div id="'+px+'-bdl-lots"></div></div>';
 }
 function _bdlRead(px){
   var p=el(px+"-bdl-per");if(!p)return null;
-  return{per:parseInt(p.value)||0,n:parseInt((el(px+"-bdl-n")||{}).value)||0};
+  var def=parseInt(p.value)||0,G=_bdlLiveGroups(px),ov=_bdlOv[px]||{};
+  return{per:def,rows:G.map(function(g,i){var o=ov[i]||{};return{label:g.label,pcs:g.pcs,per:o.per!=null&&o.per!==""?(parseInt(o.per)||0):def,n:parseInt(o.n)||0}})};
 }
+function _bdlRowRes(px,i){
+  var R=_bdlRead(px),r=R&&R.rows[i],box=el(px+"-bdl-res-"+i);if(!r||!box)return;
+  var B=_bdlPlan(r.pcs,r.per,r.n),sum=_bdlSum(B);
+  box.innerHTML=B.length?(esc(_bdlShort(B))+' = '+sum+(sum===r.pcs?' <span style="color:#059669">\u2713</span>':' <span style="color:#DC2626">\u26A0\uFE0F '+r.pcs+' saree</span>')):'<span style="color:#6B7280">bundle nahi</span>';
+}
+function _bdlSet(px,i,k,v){var ov=_bdlOv[px]||(_bdlOv[px]={});(ov[i]=ov[i]||{})[k]=v;_bdlRowRes(px,i)}
 function _bdlPrev(px){
-  var box=el(px+"-bdl-prev");if(!box)return;
-  var R=_bdlRead(px),tot=_bdlTotalPcs(px);
-  if(!R||!R.per){box.innerHTML='<span style="color:#6B7280">Bundle nahi likhna \u2014 bill par nahi aayega</span>';return}
-  var B=_bdlPlan(tot,R.per,R.n);
-  if(!B.length){box.innerHTML='<span style="color:#6B7280">Saree bharo, bundle apne aap banega</span>';return}
-  var sum=_bdlSum(B),ok=!tot||sum===tot;
-  box.innerHTML=esc(_bdlTxt(B))+' = '+sum+' saree \u00b7 <b>'+_bdlCount(B)+' bundle</b>'
-    +(ok?(tot?' <span style="color:#059669">\u2713</span>':""):' <span style="color:#DC2626">\u26A0\uFE0F bill me '+tot+' saree hain</span>');
+  var box=el(px+"-bdl-lots");if(!box)return;
+  var R=_bdlRead(px);
+  if(!R||!R.per){box.innerHTML='<div style="font-size:12px;font-weight:700;color:#6B7280">Bundle nahi likhna \u2014 bill par nahi aayega</div>';return}
+  if(!R.rows.length){box.innerHTML='<div style="font-size:12px;font-weight:700;color:#6B7280">Saree bharo, har lot ka bundle apne aap banega</div>';return}
+  var ov=_bdlOv[px]||{};
+  box.innerHTML=R.rows.map(function(r,i){var o=ov[i]||{};
+    return'<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#fff;border:1px solid #C7D2FE;border-radius:8px;padding:6px 8px;margin-bottom:5px">'
+      +'<div style="flex:1;min-width:120px;font-size:12px;font-weight:800;color:#1E1B4B">Lot '+(i+1)+' \u00b7 '+esc(r.label)+' <span style="color:#6B7280">('+r.pcs+' saree)</span></div>'
+      +'<input class="inp mono" type="number" min="0" id="'+px+'-bdl-p-'+i+'" value="'+(o.per!=null?esc(o.per):"")+'" placeholder="'+R.per+'" title="Ek bundle me" oninput="_bdlSet(\''+px+'\','+i+',\'per\',this.value)" style="width:58px;padding:5px;font-size:12px;text-align:center"/>'
+      +'<span style="font-size:11px;font-weight:800;color:#6B7280">\u00d7</span>'
+      +'<input class="inp mono" type="number" min="0" id="'+px+'-bdl-n-'+i+'" value="'+(o.n||"")+'" placeholder="auto" title="Kitne bundle" oninput="_bdlSet(\''+px+'\','+i+',\'n\',this.value)" style="width:58px;padding:5px;font-size:12px;text-align:center"/>'
+      +'<div id="'+px+'-bdl-res-'+i+'" style="font-size:12px;font-weight:800;color:#3730A3;min-width:110px"></div></div>'}).join("");
+  R.rows.forEach(function(_,i){_bdlRowRes(px,i)});
 }
 function _bdlMount(px,bill){
   try{
     if(el(px+"-bdl"))el(px+"-bdl").remove();
-    var per=null,n=0;
-    if(bill&&bill.bundles&&bill.bundles.length){per=bill.bundles[0].per;n=bill.bundles.length===1?bill.bundles[0].n:0}
+    _bdlOv[px]={};
+    var per=null;
+    if(bill&&bill.bdl&&bill.bdl.length){per=(bill.bdl[0].plan&&bill.bdl[0].plan[0]&&bill.bdl[0].plan[0].per)||_bdlDefPer();
+      bill.bdl.forEach(function(g,i){var p0=g.plan&&g.plan[0];if(!p0)return;var o={};if(p0.per!==per)o.per=String(p0.per);if(g.plan.length===1&&p0.per*p0.n!==g.pcs)o.n=String(p0.n);_bdlOv[px][i]=o})}
+    else if(bill&&bill.bundles&&bill.bundles.length){per=bill.bundles[0].per}
     else if(bill&&bill.id)per=0;
-    var d=document.createElement("div");d.innerHTML=_bdlHtml(px,per,n);var w=d.firstChild;
+    var d=document.createElement("div");d.innerHTML=_bdlHtml(px,per);var w=d.firstChild;
     if(px==="bl"){var nt=el("bl-nt");var fg=nt&&nt.closest(".fg");if(!fg)return;fg.parentNode.insertBefore(w,fg)}
     else{var tb=el("disp-table");if(!tb)return;tb.parentNode.insertBefore(w,tb)}
     _bdlPrev(px);
   }catch(e){console.warn("bdl mount",e)}
+}
+/* Bill ki lines lot-war -- bundle, print, Simple Hisaab, sab isi se */
+function _billLotKey(it,gm){
+  if(!it)return"";
+  if(it.lotUid)return"u:"+it.lotUid;
+  if(it._progId&&gm&&gm[it._progId])return"g:"+gm[it._progId];
+  if(it.csId)return"c:"+it.csId;
+  if(it._lotIdx!=null&&it._lotIdx>=0)return"i:"+it._lotIdx;
+  if(it._fromSS)return"s:"+it._fromSS;
+  return"r:"+(it.itemName||"")+"|"+(it.range||"")+"|"+(it.cut||"")+"|"+(it.rate||"");
+}
+function _billProgGidMap(b){
+  var m={},need=(b.items||[]).some(function(it){return it&&it._progId});if(!need)return m;
+  (STATE.orders||[]).forEach(function(o){if(!o||o.type!=="open")return;(o.programmes||[]).forEach(function(p){if(p&&p.id)m[p.id]=p.lotGroupId||p.id})});
+  return m;
+}
+function _billGroups(b){
+  var gm=_billProgGidMap(b),G=[],by={};
+  (b.items||[]).forEach(function(it){
+    if(!it)return;var k=_billLotKey(it,gm);
+    if(!by[k]){by[k]={k:k,itemName:it.itemName||"",itemId:it.itemId,range:it.range||"",items:[],pcs:0,mtrs:0,amount:0,cuts:[],rates:[],cs:[],mix:!!it.isMixSaree};G.push(by[k])}
+    var g=by[k],q=Number(it.dispQty||it.pcs)||0;g.items.push(it);g.pcs+=q;g.mtrs+=Number(it.mtrs)||0;g.amount+=Number(it.amount)||0;
+    if(it.cut&&g.cuts.indexOf(Number(it.cut))<0)g.cuts.push(Number(it.cut));if(it.rate!=null&&g.rates.indexOf(Number(it.rate))<0)g.rates.push(Number(it.rate));
+    if(it.csId){try{var r=csFindSlip(it.csId);if(r&&r.slip&&r.slip.csNo&&g.cs.indexOf(r.slip.csNo)<0)g.cs.push(r.slip.csNo)}catch(e){}}
+  });
+  (b.csIds||[]).forEach(function(id){
+    var r=null;try{r=csFindSlip(id)}catch(e){}if(!r||!r.slip)return;
+    var sk={};(r.slip.lines||[]).forEach(function(l){if(l&&l.sku)sk[l.sku]=1});
+    var hit=G.filter(function(g){return g.items.some(function(it){return sk[it.sku]})&&(!r.lot||!r.lot.range||String(r.lot.range)===String(g.range))});
+    if(hit.length>1){var lk=r.lot&&r.lot.key;var h2=hit.filter(function(g){return g.items.some(function(it){return it.csId===id||(lk&&("pg_"+(gm[it._progId]||""))===lk)})});if(h2.length)hit=h2}
+    if(hit[0]&&hit[0].cs.indexOf(r.slip.csNo)<0)hit[0].cs.push(r.slip.csNo);
+  });
+  G.forEach(function(g,i){
+    g.mtrs=Math.round(g.mtrs*100)/100;
+    var bd=(b.bdl||[]).find(function(x){return x.k===g.k})||((b.bdl||[])[i]&&!(b.bdl||[]).some(function(x){return G.some(function(gg){return gg.k===x.k})})?(b.bdl||[])[i]:null);
+    g.plan=bd?bd.plan:((!b.bdl&&b.bundles&&G.length===1)?b.bundles:null);
+  });
+  return G;
 }
 function _bdlAttach(px,R,beforeIds,editId){
   try{
@@ -20938,19 +21020,27 @@ function _bdlAttach(px,R,beforeIds,editId){
     for(var i=list.length-1;i>=0;i--){var x=list[i];if(x&&!x._deleted&&!beforeIds.has(x.id)){b=x;break}}
     if(!b&&editId)b=list.find(function(x){return x&&x.id===editId});
     if(!b)return;
-    var tot=(b.items||[]).reduce(function(s,it){return s+(it&&!it.isExtra?(Number(it.dispQty||it.pcs)||0):0)},0);
-    var B=_bdlPlan(tot,R.per,R.n);
-    var had=!!(b.bundles&&b.bundles.length);
-    if(!B.length&&!had)return;
-    if(B.length)b.bundles=B;else delete b.bundles;
+    var had=!!((b.bundles&&b.bundles.length)||(b.bdl&&b.bdl.length));
+    if(!R.per){if(had){delete b.bundles;delete b.bdl;b._ts=_bumpTs(b);lsSave("vs_bills",STATE.bills);try{autoSyncCloud()}catch(e){}}return}
+    var G=_billGroups(Object.assign({},b,{bdl:null,bundles:null})),used={},warn=[];
+    b.bdl=G.map(function(g,gi){
+      var ri=-1;R.rows.forEach(function(r,k){if(ri<0&&!used[k]&&r.pcs===g.pcs&&String(r.label).indexOf(g.itemName)===0)ri=k});
+      if(ri<0&&R.rows[gi]&&!used[gi])ri=gi;
+      var r=ri>=0?R.rows[ri]:{per:R.per,n:0};if(ri>=0)used[ri]=1;
+      var plan=_bdlPlan(g.pcs,r.per,r.n);
+      if(plan.length&&_bdlSum(plan)!==g.pcs)warn.push(g.itemName+" "+g.range+": bundle "+_bdlSum(plan)+", bill "+g.pcs);
+      return{k:g.k,label:(g.itemName+" "+g.range).trim(),pcs:g.pcs,plan:plan};
+    }).filter(function(x){return x.plan.length});
+    var flat=[];b.bdl.forEach(function(x){flat=flat.concat(x.plan)});
+    if(flat.length)b.bundles=flat;else{delete b.bundles;delete b.bdl}
     b._ts=_bumpTs(b);
     try{localStorage.setItem("vs_bdl_per",String(R.per||20))}catch(e){}
     lsSave("vs_bills",STATE.bills);try{autoSyncCloud()}catch(e){}
-    var sum=_bdlSum(B);
-    if(B.length&&tot&&sum!==tot)toast("\u26A0\uFE0F Bundle "+sum+" saree ke, bill me "+tot+" saree \u2014 bundle check karo","warn");
+    if(warn.length)toast("\u26A0\uFE0F "+warn.join(" \u00b7 ")+" \u2014 bundle check karo","warn");
   }catch(e){console.warn("bdl attach",e)}
 }
 function _bdlLine(b){
+  if(b&&b.bdl&&b.bdl.length)return b.bdl.map(function(x){return x.label+": "+_bdlShort(x.plan)+" = "+_bdlSum(x.plan)+" ("+_bdlCount(x.plan)+" bundle)"}).join(" | ");
   var B=b&&b.bundles;if(!B||!B.length)return"";
   return _bdlTxt(B)+" = "+_bdlSum(B)+" saree ("+_bdlCount(B)+" bundle)";
 }
@@ -20983,11 +21073,42 @@ function _bdlLine(b){
    Naya programme save hote hi uske lot par ek pehchaan (progBatch) lagti
    hai. Purane lot jinpar pehchaan nahi -- programme ki tareekh se jude. ══ */
 function _progBatchKey(p){return(p&&p.progBatch)||("d:"+String((p&&p.date)||"").slice(0,10))}
-function _progBatches(o){
-  var by={},list=[];
+/* 1.45.602: purane lot (bina pehchaan) -- ek hi save me bane lot ki
+   lotGroupId ek hi second ki hoti hai. Usi se alag karo: 30 second se
+   zyada ka farq = alag programme. Pehle sirf tareekh dekhte the, to 14 Dec
+   ke do alag programme (9:22 aur 9:50) ek me aa gaye the. */
+function _pbBorn(id){var t=parseInt(String(id||"").slice(0,8),36);return(t>1.5e12&&t<2.5e12)?t:0}
+function _progBatchMap(o){
+  var m={},lots={};
   (o&&o.programmes||[]).forEach(function(p){
     if(!p||p._deleted)return;
-    var k=_progBatchKey(p);
+    if(p.progBatch){m[p.id]=p.progBatch;return}
+    var g=p.lotGroupId||("ln"+(p.lotNum||1));
+    if(!lots[g])lots[g]={g:g,t:_pbBorn(p.lotGroupId),d:String(p.date||"").slice(0,10),ps:[]};
+    lots[g].ps.push(p);
+  });
+  var L=Object.keys(lots).map(function(k){return lots[k]});
+  var timed=L.filter(function(x){return x.t}).sort(function(a,b){return a.t-b.t});
+  var cur=null,last=0;
+  timed.forEach(function(x){
+    if(!cur||x.t-last>30000||x.d!==cur.d){cur={key:"t:"+x.t,d:x.d}}
+    last=x.t;x.ps.forEach(function(p){m[p.id]=cur.key});
+  });
+  L.filter(function(x){return!x.t}).forEach(function(x){x.ps.forEach(function(p){m[p.id]="d:"+x.d})});
+  return m;
+}
+function _progBatchKeyO(o,p){
+  if(p&&p.progBatch)return p.progBatch;
+  try{var c=o.__pbm;var sig=(o._ts||0)+"|"+((o.programmes||[]).length);
+    if(!c||c.sig!==sig){c={sig:sig,m:_progBatchMap(o)};Object.defineProperty(o,"__pbm",{value:c,writable:true,configurable:true,enumerable:false})}
+    return c.m[p.id]||_progBatchKey(p);
+  }catch(e){return _progBatchKey(p)}
+}
+function _progBatches(o){
+  var by={},list=[],M=_progBatchMap(o);
+  (o&&o.programmes||[]).forEach(function(p){
+    if(!p||p._deleted)return;
+    var k=M[p.id]||_progBatchKey(p);
     if(!by[k]){by[k]={key:k,progs:[],lots:[],minLot:1e9,date:String(p.date||"").slice(0,10)};list.push(by[k])}
     var b=by[k],ln=p.lotNum||1;b.progs.push(p);
     if(b.lots.indexOf(ln)<0)b.lots.push(ln);
@@ -21177,6 +21298,755 @@ function _wiOwnCu(cid,id,nm){
   var c=cid?(STATE.customers||[]).filter(function(x){return x&&x.id===cid})[0]:null;
   var o=c?_custOwnerOf(c):null;
   return o?{id:o.id,name:o.name||"",live:true}:_wiOwn(id,nm);
+}
+/* ══ 1.45.603: Settings -> "Sab device refresh + dobara login".
+   Naya version daalne ke baad admin ek button dabaye: har user ka purana
+   login khatam (sessEpoch) aur har khula device page dobara kholta hai
+   (forceReloadToken). Jo device abhi net par hai wahan turant; baaki par
+   jab net judega. Admin ka ye wala device logged-in rehta hai. ══ */
+function _rlCardHtml(){
+  if(!STATE.user||STATE.user.role!=="admin")return"";
+  var S=STATE.settings||{},last=S.allReloadAt?(fmtDate(_dIso(S.allReloadAt))+" "+_hhmm(S.allReloadAt)+(S.allReloadBy?" \u00b7 "+S.allReloadBy:"")):"";
+  return'<div class="card mt12" style="padding:12px 14px;border:1.5px solid #FCA5A5">'
+    +'<div style="font-size:13px;font-weight:900;color:#B91C1C">\uD83D\uDD04 Sab device refresh + dobara login</div>'
+    +'<div class="xs ct3" style="font-weight:600;margin:4px 0 9px;line-height:1.5">Naya version daalne ke baad dabao. Sab phone aur computer par app dobara khulega (naya version aa jayega) aur sabko phir se login karna padega. Aapka ye device chalta rahega.</div>'
+    +'<button class="btn bd bfl" onclick="reloadAllDevices()">\uD83D\uDD04 Sabko refresh + logout karo</button>'
+    +(last?'<div class="xs ct3" style="margin-top:6px;font-weight:700">Pichhli baar: '+esc(last)+'</div>':'')+'</div>';
+}
+async function reloadAllDevices(){
+  if(!STATE.user||STATE.user.role!=="admin"){toast("Sirf admin","er");return}
+  var n=(STATE.users||[]).filter(function(u){return u&&!u._deleted&&u.active!==false}).length;
+  var ok=await appConfirm("Sab device refresh + logout?",
+    n+" user ke sab phone / computer par app dobara khulega aur login maangega.\n\nJo abhi koi entry bhar raha hai, uska adhoora kaam chala jayega \u2014 pehle sabko bol do.\n\nJis device ka net band hai, wahan ye tab hoga jab net judega.",
+    "\uD83D\uDD04","Haan, sabko refresh karo","dr","Rehne do");
+  if(!ok)return;
+  var now=Date.now(),me=STATE.user;
+  (STATE.users||[]).forEach(function(u){if(!u||u._deleted)return;u.sessEpoch=now;u._ts=_bumpTs(u)});
+  var tok=new Date(now).toISOString();
+  STATE.settings.forceReloadToken=tok;STATE.settings.allReloadAt=now;STATE.settings.allReloadBy=me.name||"";
+  try{lsSave("vs_frt",tok)}catch(e){}
+  try{var s=lsGet("vs_session");if(s){s.ep=now;lsSave("vs_session",s)}}catch(e){}
+  try{lsSave("vs_users",STATE.users)}catch(e){}
+  try{lsSave("vs_settings",STATE.settings)}catch(e){}
+  try{actPush({act:"reload_all",col:"settings",rec:"",label:"Sab device refresh + logout",note:n+" user"})}catch(e){}
+  persist();try{autoSyncCloud()}catch(e){}
+  try{if(typeof flushAutoSyncNow==="function")flushAutoSyncNow()}catch(e){}
+  toast("Ho gaya \u2014 sab device par app dobara khulega aur login maangega","ok");
+  try{renderSettingsForm()}catch(e){}
+}
+/* ══ 1.45.604: BILL KA PRINT Simple Hisaab jaisa -- har lot ki ek line:
+   "ITEM - RANGE" / "(parchi)--20 X 36 - colour", HSN, Cut, Pcs, Meters,
+   MTR, Rate, Amount; upar Invoice/Chl/Ord no, broker; party aur delivery
+   pata; transport; neeche discount, taxable, SGST/CGST, shabdon me rakam,
+   bank, terms. Bank/UDYAM/note Settings -> "Bill ka print" me. ══ */
+var _GST_ST={1:"JAMMU & KASHMIR",2:"HIMACHAL PRADESH",3:"PUNJAB",4:"CHANDIGARH",5:"UTTARAKHAND",6:"HARYANA",7:"DELHI",8:"RAJASTHAN",9:"UTTAR PRADESH",10:"BIHAR",11:"SIKKIM",12:"ARUNACHAL PRADESH",13:"NAGALAND",14:"MANIPUR",15:"MIZORAM",16:"TRIPURA",17:"MEGHALAYA",18:"ASSAM",19:"WEST BENGAL",20:"JHARKHAND",21:"ODISHA",22:"CHHATTISGARH",23:"MADHYA PRADESH",24:"GUJARAT",26:"DADRA & NAGAR HAVELI AND DAMAN & DIU",27:"MAHARASHTRA",29:"KARNATAKA",30:"GOA",32:"KERALA",33:"TAMIL NADU",34:"PUDUCHERRY",36:"TELANGANA",37:"ANDHRA PRADESH"};
+function _gstState(g){var c=parseInt(String(g||"").slice(0,2),10);return c&&_GST_ST[c]?(("0"+c).slice(-2)+"-"+_GST_ST[c]):""}
+function _inWords(n){
+  n=Math.round(Number(n)||0);if(!n)return"Zero Rupees Only";
+  var a=["","One","Two","Three","Four","Five","Six","Seven","Eight","Nine","Ten","Eleven","Twelve","Thirteen","Fourteen","Fifteen","Sixteen","Seventeen","Eighteen","Nineteen"],
+      t=["","","Twenty","Thirty","Forty","Fifty","Sixty","Seventy","Eighty","Ninety"];
+  var two=function(x){return x<20?a[x]:t[Math.floor(x/10)]+(x%10?" "+a[x%10]:"")};
+  var three=function(x){var h=Math.floor(x/100),r=x%100;return(h?a[h]+" Hundred"+(r?" ":""):"")+(r?two(r):"")};
+  var parts=[],cr=Math.floor(n/1e7);n%=1e7;var lk=Math.floor(n/1e5);n%=1e5;var th=Math.floor(n/1e3);n%=1e3;
+  if(cr)parts.push(three(cr)+" Crore");if(lk)parts.push(two(lk)+" Lakh");if(th)parts.push(two(th)+" Thousand");if(n)parts.push(three(n));
+  return parts.join(" ")+" Rupees Only";
+}
+function _d2(d){var s=String(d||"").slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return s;return s.slice(8,10)+"-"+s.slice(5,7)+"-"+s.slice(0,4)}
+function _n2(v){return(Number(v)||0).toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function _billPrintHtml(b){
+  var S=STATE.settings||{},H=function(x){return escHtml(String(x==null?"":x))};
+  var c=(STATE.customers||[]).find(function(x){return x&&x.id===b.custId})||{};
+  var o=b.ordId?(STATE.orders||[]).find(function(x){return x&&x.id===b.ordId}):null;
+  if(!o&&b.ordNo)o=(STATE.orders||[]).find(function(x){return x&&x.orderNo===b.ordNo});
+  var gst=b.custGstin||c.gstin||"",G=_billGroups(b);
+  var addr=String(c.address||"").replace(/\n/g,"<br>");
+  var days=Number(c.discountDays)||Number(c.nettDays)||Number(S.billPayDays)||0;
+  var due="";if(days&&b.date){var dd=new Date(String(b.date).slice(0,10)+"T00:00:00");dd.setDate(dd.getDate()+days);due=_d2(dd.getFullYear()+"-"+("0"+(dd.getMonth()+1)).slice(-2)+"-"+("0"+dd.getDate()).slice(-2))}
+  var rows=G.map(function(g,i){
+    var it0=(STATE.items||[]).find(function(x){return x.id===g.itemId})||{};
+    var cols=g.items.map(function(it){return liveColourName(it.itemId,it.colIdx,it.colourName,it.sku)}).filter(Boolean);
+    var sub=(g.cs.length?"("+g.cs.map(function(n){return String(n).replace(/^[A-Z]+\//i,"")}).join(", ")+")":"")
+      +(g.plan&&g.plan.length?"--"+_bdlShort(g.plan):"");
+    var cut=g.cuts.map(function(x){return(Number(x)||0).toFixed(2)}).join("/"),rate=g.rates.length===1?g.rates[0]:g.rates.join("/");
+    return'<tr><td class="c">'+(i+1)+'</td><td><b>'+H(g.itemName)+(g.range?" - "+H(g.range):"")+'</b>'
+      +(sub||cols.length?'<div class="sub">'+H(sub)+(cols.length?(sub?" - ":"")+H(cols.join(", ")):"")+'</div>':'')+'</td>'
+      +'<td class="c">'+H(it0.hsn||S.billHsn||"")+'</td><td class="r">'+(g.mix?"":H(cut))+'</td><td class="r">'+g.pcs+'</td><td class="r">'+(g.mix?"":_n2(g.mtrs))+'</td><td class="c">'+(g.mix?"PCS":"MTR")+'</td><td class="r">'+_n2(rate)+'</td><td class="r">'+_n2(g.amount)+'</td></tr>';
+  }).join("");
+  var tp=G.reduce(function(s2,g){return s2+g.pcs},0),tm=G.reduce(function(s2,g){return s2+g.mtrs},0);
+  var sub=Number(b.subtotal)||G.reduce(function(s2,g){return s2+g.amount},0);
+  var dAmt=Number(b.discountAmt)||0,bAmt=Number(b.brokerageAmt)||0,tax=sub-dAmt+bAmt,g2=Number(b.gstAmt)||0,net=Number(b.grandTotal)||0;
+  var ro=Math.round((net-(tax+g2))*100)/100;
+  var cs=[];G.forEach(function(g){g.cs.forEach(function(n){var x=String(n).replace(/^[A-Z]+\//i,"");if(cs.indexOf(x)<0)cs.push(x)})});
+  var sm=function(l,v){return'<tr><td>'+l+'</td><td class="r">'+v+'</td></tr>'};
+  var summ=(dAmt?sm("Discount @ "+H(b.discountPct||"")+"%","-"+_n2(dAmt)):"")
+    +(bAmt?sm(H(b.brokerageLabel||"Brokerage")+(b.brokeragePct?" @ "+H(b.brokeragePct)+"%":""),(bAmt<0?"-":"")+_n2(Math.abs(bAmt))):"")
+    +sm("Taxable Amt",_n2(tax))
+    +(g2?(b.gstType==="diff"?sm("IGST @ 5%",_n2(g2)):sm("SGST @ 2.5%",_n2(g2/2))+sm("CGST @ 2.5%",_n2(g2/2))):"")
+    +(Math.abs(ro)>=0.01?sm("Round Off",(ro<0?"-":"")+_n2(Math.abs(ro))):"");
+  var bank=[["Bank Name",S.billBank],["Branch Name",S.billBranch],["Bank Account Number",S.billAcc],["Bank Branch IFSC",S.billIfsc]].filter(function(x){return x[1]});
+  var terms=String(S.termsConditions||"").trim();
+  var css='*{box-sizing:border-box}body{font-family:Arial,Helvetica,sans-serif;font-size:11.5px;color:#000;margin:0;padding:14px}'
+    +'.pg{max-width:780px;margin:0 auto}.cap{text-align:center;font-size:10px;color:#555;margin-bottom:3px}'
+    +'.bx{border:1px solid #555;border-top:none}.bx:first-of-type{border-top:1px solid #555}.co{text-align:center;padding:8px 6px}'
+    +'.co h1{margin:0;font-size:26px;letter-spacing:.5px}.co div{font-size:11px;margin-top:2px}.bar{background:#ccc;text-align:center;font-weight:700;padding:3px;border-bottom:1px solid #555}'
+    +'.g3{display:grid;grid-template-columns:1.1fr 1fr 1.4fr;gap:2px 10px;padding:4px 6px}.kv{display:flex;gap:4px}.kv span:first-child{min-width:78px}'
+    +'.two{display:grid;grid-template-columns:1fr 1fr}.two>div{padding:4px 6px}.two>div+div{border-left:1px solid #555}.hd{background:#ccc;font-weight:700;padding:3px 6px;margin:-4px -6px 4px}'
+    +'.pn{font-size:15px;font-weight:700}table{width:100%;border-collapse:collapse}.it th{background:#ccc;border:1px solid #555;padding:3px;font-size:11px}'
+    +'.it td{border-left:1px solid #555;border-right:1px solid #555;padding:3px 4px;vertical-align:top}.it .c{text-align:center}.r{text-align:right}.sub{font-size:10.5px;margin-top:1px}'
+    +'.it tr.tot td{border:1px solid #555;font-weight:700;background:#eee}.it tr.fill td{height:'+Math.max(20,150-G.length*32)+'px}.it tr.pay td{border-top:1px solid #555}'
+    +'.sm td{padding:2px 6px}.sig{height:60px}@media print{body{padding:0}@page{size:A4;margin:8mm}}';
+  var h='<!DOCTYPE html><html><head><meta charset="utf-8"><title>Invoice '+H(b.billNo)+'</title><style>'+css+'</style></head><body><div class="pg">'
+    +'<div class="cap">'+H(S.companyName||"")+'</div>'
+    +'<div class="bx co"><h1>'+H(S.companyName||"")+'</h1><div>'+H(S.address||"")+'</div>'
+    +'<div>'+(S.email?"Email: "+H(S.email)+" ":"")+(S.phone?"(Ph): "+H(S.phone)+" ":"")+(S.billMobile?"(Mo): "+H(S.billMobile):"")+'</div>'
+    +'<div><b>'+(S.gstin?"GSTIN: "+H(S.gstin):"")+(S.billUdyam?" &nbsp;UDYAM: "+H(S.billUdyam):"")+'</b></div></div>'
+    +'<div class="bx"><div class="bar">TAX INVOICE</div><div class="g3">'
+    +'<div class="kv"><span>Invoice No</span><span>: <b style="font-size:14px">'+H(b.billNo)+'</b></span></div><div class="kv"><span>Invoice Date</span><span>: '+_d2(b.date)+'</span></div><div class="kv"><span>Broker</span><span>: <b>'+H(String(b.brkName||"").toUpperCase())+'</b></span></div>'
+    +'<div class="kv"><span>Chl. No</span><span>: '+H(b.billNo)+'</span></div><div class="kv"><span>Chl. Date</span><span>: '+_d2(b.date)+'</span></div><div class="kv"><span>Haste</span><span>: '+H(b.haste||"")+'</span></div>'
+    +'<div class="kv"><span>Ord. No</span><span>: '+H((o&&o.orderNo)||b.ordNo||"")+'</span></div><div class="kv"><span>Ord. Date</span><span>: '+(o?_d2(o.date):"")+'</span></div><div class="kv"><span>E-WayBill No</span><span>: '+H(b.ewayNo||"")+'</span></div>'
+    +'</div></div>'
+    +'<div class="bx two"><div><div class="hd">Billed To (Customer):</div><div class="pn">'+H(b.custName)+'</div><div>'+addr+'</div>'+(gst?'<div>State: '+H(_gstState(gst))+'</div><div><b>GSTIN : '+H(gst)+'</b></div>':'')+'</div>'
+    +'<div><div class="hd">Delivery Address:</div><div class="pn">'+H(b.custName)+'</div><div>'+addr+'</div>'+(gst?'<div>State: '+H(_gstState(gst))+'</div><div><b>GSTIN : '+H(gst)+'</b></div>':'')+'</div></div>'
+    +'<div class="bx"><div class="bar">TRANSPORT DETAILS</div><div class="two" style="border:none"><div style="border:none">'
+    +'<div class="kv"><span>Delivery Rec By</span><span>: <b>'+H(b.receiverName||"")+(b.receiverPhone?" ("+H(b.receiverPhone)+")":"")+'</b></span></div><div class="kv"><span>Party Chl No</span><span>: '+H(b.challanNo||"")+'</span></div></div>'
+    +'<div style="border:none"><div class="kv"><span>Transport</span><span>: '+H(b.lrNo||"")+'</span></div><div class="kv"><span>Booking To</span><span>: <b>'+H(S.billBookTo||"")+'</b></span></div></div></div></div>'
+    +'<table class="it"><tr><th style="width:24px">Sr</th><th>Particulars</th><th>HSN</th><th>Cut</th><th>Pcs</th><th>Meters</th><th>Unit</th><th>Rate</th><th>Amount</th></tr>'
+    +rows+'<tr class="fill"><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>'
+    +(days?'<tr class="pay"><td></td><td><b>Payment within: '+days+' days.'+(due?" (Due Date: "+due+")":"")+'</b></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>':'')
+    +(S.billNote?'<tr class="pay"><td></td><td><b>Note :</b> '+H(S.billNote)+'</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>':'')
+    +'<tr class="tot"><td></td><td>Total:</td><td></td><td></td><td class="r">'+tp+'</td><td class="r">'+_n2(tm)+'</td><td></td><td></td><td class="r">'+_n2(sub)+'</td></tr></table>'
+    +'<div class="bx" style="padding:3px 6px"><b>Remarks: '+(cs.length?"PARCHI- "+H(cs.join(", ")):"")+(b.notes?(cs.length?" \u00b7 ":"")+H(b.notes):"")+'</b></div>'
+    +'<div class="bx two"><div><table class="sm">'+bank.map(function(x){return'<tr><td>'+x[0]+'</td><td><b>: '+H(x[1])+'</b></td></tr>'}).join("")+'</table></div><div style="padding:0"><table class="sm">'+summ+'</table></div></div>'
+    +'<div class="bx two"><div><b>In Words:</b> '+_inWords(net)+'</div><div style="display:flex;justify-content:space-between"><b>Net Amt:</b><b>'+_n2(net)+'</b></div></div>'
+    +'<div class="bx two"><div><b>Terms and Conditions:</b><div style="font-size:10.5px;white-space:pre-line">'+H(terms)+'</div></div><div style="text-align:right"><b>For, '+H(S.companyName||"")+'</b><div class="sig"></div><b>Authorised Signature</b></div></div>'
+    +'</div></body></html>';
+  return h;
+}
+printBillPdf=function(id){
+  var b=(STATE.bills||[]).find(function(x){return x.id===id});if(!b)return;
+  try{_printWin(_billPrintHtml(b),"Invoice "+b.billNo)}catch(e){console.warn("bill print",e);toast("Print me galti: "+e.message,"er")}
+};
+/* Settings -> Bill ka print */
+function _blFmtCardHtml(){
+  if(!STATE.user||STATE.user.role!=="admin")return"";
+  var S=STATE.settings||{},f=function(id,l,v,ph){return'<div class="fg"><label>'+l+'</label><input class="inp" id="'+id+'" value="'+esc(v||"")+'" placeholder="'+esc(ph||"")+'"></div>'};
+  return'<div class="card mt12" style="padding:12px 14px"><div class="xs ct3" style="font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:7px">\uD83E\uDDFE Bill ka print (Simple Hisaab jaisa)</div>'
+    +'<div class="ir2">'+f("set-bl-mob","Mobile (bill par)",S.billMobile,"98xxxxxxxx")+f("set-bl-udyam","UDYAM no.",S.billUdyam,"UDYAM-GJ-..")+'</div>'
+    +'<div class="ir2">'+f("set-bl-bank","Bank ka naam",S.billBank,"")+f("set-bl-branch","Branch",S.billBranch,"")+'</div>'
+    +'<div class="ir2">'+f("set-bl-acc","Account no.",S.billAcc,"")+f("set-bl-ifsc","IFSC",S.billIfsc,"")+'</div>'
+    +'<div class="ir2">'+f("set-bl-hsn","HSN (item me na ho to)",S.billHsn,"540752")+f("set-bl-book","Booking To",S.billBookTo,"SURAT")+'</div>'
+    +'<div class="ir2">'+f("set-bl-days","Payment within (din, party me na ho to)",S.billPayDays,"45")+'</div>'
+    +f("set-bl-note","Note (har bill par)",S.billNote,"")
+    +'<div class="xs ct3" style="margin:-2px 0 8px">Terms &amp; Conditions wahi jo Settings me upar likhe hain. Company ka naam, pata, phone, email, GSTIN bhi Settings se.</div>'
+    +'<button class="btn bp bfl" onclick="_blFmtSave()">Save</button></div>';
+}
+function _blFmtSave(){
+  if(!STATE.user||STATE.user.role!=="admin"){toast("Sirf admin","er");return}
+  var S=STATE.settings,g=function(id){return String((el(id)||{}).value||"").trim()};
+  S.billMobile=g("set-bl-mob");S.billUdyam=g("set-bl-udyam");S.billBank=g("set-bl-bank");S.billBranch=g("set-bl-branch");
+  S.billAcc=g("set-bl-acc");S.billIfsc=g("set-bl-ifsc");S.billHsn=g("set-bl-hsn");S.billBookTo=g("set-bl-book");
+  S.billPayDays=g("set-bl-days");S.billNote=g("set-bl-note");
+  try{lsSave("vs_settings",S)}catch(e){}persist();try{autoSyncCloud()}catch(e){}
+  toast("Bill ka print sambhal liya","ok");
+}
+/* ══ 1.45.605: EXCEL -- har jagah Excel.
+   Bills: "Excel nikalo" (tareekh se tareekh) -- 3 sheet: Bills, Lines
+   (har lot ki line, Simple Hisaab jaisi), Colours. "Simple Hisaab Excel
+   milao" -- unki Excel daalo, har bill ERP se mila ke farq dikhata hai
+   (kuch badalta nahi). Settings -> Excel: Party, Order, Stock bhi. ══ */
+var XL_SRC="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js";
+function _xlLoad(){
+  if(window.XLSX)return Promise.resolve(window.XLSX);
+  if(window._xlP)return window._xlP;
+  window._xlP=new Promise(function(res,rej){
+    var sc=document.createElement("script");sc.src=XL_SRC;
+    sc.onload=function(){window.XLSX?res(window.XLSX):rej(new Error("Excel nahi khula"))};
+    sc.onerror=function(){window._xlP=null;rej(new Error("Excel ka tool load nahi hua \u2014 net check karo"))};
+    document.head.appendChild(sc);
+  });
+  return window._xlP;
+}
+async function _xlSave(sheets,fname){
+  try{
+    var X=await _xlLoad(),wb=X.utils.book_new();
+    sheets.forEach(function(sh){var ws=X.utils.json_to_sheet(sh.rows.length?sh.rows:[{"":"Kuch nahi"}]);
+      var keys=Object.keys(sh.rows[0]||{});ws["!cols"]=keys.map(function(k){var w=Math.max(String(k).length,...sh.rows.slice(0,200).map(function(r){return String(r[k]==null?"":r[k]).length}));return{wch:Math.min(45,Math.max(8,w+1))}});
+      X.utils.book_append_sheet(wb,ws,String(sh.name).slice(0,31))});
+    X.writeFile(wb,fname);toast("\uD83D\uDCE5 "+fname+" download ho gayi","ok");
+    return true;
+  }catch(e){toast(e.message||"Excel nahi bani","er");return false}
+}
+function _xlRs(n){return Math.round((Number(n)||0)*100)/100}
+function _billXlRows(bills){
+  var B=[],L=[],C=[];
+  bills.forEach(function(b){
+    var c=(STATE.customers||[]).find(function(x){return x&&x.id===b.custId})||{};
+    var G=[];try{G=_billGroups(b)}catch(e){G=[]}
+    var pcs=G.reduce(function(s,g){return s+g.pcs},0),mt=G.reduce(function(s,g){return s+g.mtrs},0);
+    var cs=[];G.forEach(function(g){g.cs.forEach(function(n){if(cs.indexOf(n)<0)cs.push(n)})});
+    var sub=_xlRs(b.subtotal),disc=_xlRs(b.discountAmt),brk=_xlRs(b.brokerageAmt),tax=_xlRs(sub-disc+brk),g=_xlRs(b.gstAmt);
+    var o=b.ordId?(STATE.orders||[]).find(function(x){return x&&x.id===b.ordId}):null;
+    B.push({"Invoice No":b.billNo,"Date":b.date,"Party":b.custName,"GSTIN":b.custGstin||c.gstin||"","Market":c.market||"",
+      "Order No":(o&&o.orderNo)||b.ordNo||"","Broker":b.brkName||"","Salesman":b.salesmanName||"",
+      "Pcs":pcs,"Meters":_xlRs(mt),"Subtotal":sub,"Discount %":b.discountPct||0,"Discount":disc,"Brokerage/Adj":brk,"Taxable":tax,
+      "SGST":b.gstType==="same"?_xlRs(g/2):0,"CGST":b.gstType==="same"?_xlRs(g/2):0,"IGST":b.gstType==="diff"?g:0,
+      "Net Amount":_xlRs(b.grandTotal),"Parchi":cs.join(", "),"Bundle":(function(){try{return _bdlLine(b)}catch(e){return""}})(),
+      "Delivery Rec By":(b.receiverName||"")+(b.receiverPhone?" ("+b.receiverPhone+")":""),"Party Chl No":b.challanNo||"","Transport":b.lrNo||"",
+      "Status":b.status||"","Paid":_xlRs((function(){try{return _billPaid(b)}catch(e){return 0}})())});
+    G.forEach(function(gr){
+      var it0=(STATE.items||[]).find(function(x){return x.id===gr.itemId})||{};
+      L.push({"Invoice No":b.billNo,"Date":b.date,"Party":b.custName,"Item":gr.itemName,"Range":gr.range,"HSN":it0.hsn||(STATE.settings||{}).billHsn||"",
+        "Cut":gr.cuts.join("/"),"Pcs":gr.pcs,"Meters":gr.mtrs,"Unit":gr.mix?"PCS":"MTR","Rate":gr.rates.join("/"),"Amount":_xlRs(gr.amount),
+        "Parchi":gr.cs.join(", "),"Bundle":gr.plan&&gr.plan.length?_bdlShort(gr.plan):"",
+        "Colours":gr.items.map(function(it){return liveColourName(it.itemId,it.colIdx,it.colourName,it.sku)+" "+(it.dispQty||it.pcs)}).join(", ")});
+      gr.items.forEach(function(it){
+        C.push({"Invoice No":b.billNo,"Date":b.date,"Party":b.custName,"Item":it.itemName||"","Range":it.range||"",
+          "Colour":liveColourName(it.itemId,it.colIdx,it.colourName,it.sku),"SKU":it.sku||"","Pcs":Number(it.dispQty||it.pcs)||0,
+          "Cut":it.cut||"","Meters":_xlRs(it.mtrs),"Rate":it.rate||0,"Amount":_xlRs(it.amount)});
+      });
+    });
+  });
+  return[{name:"Bills",rows:B},{name:"Lines",rows:L},{name:"Colours",rows:C}];
+}
+function _xlBillsInRange(f,t){
+  return liveBills().filter(function(b){if(!b||b._deleted)return false;var d=String(b.date||"").slice(0,10);return(!f||d>=f)&&(!t||d<=t)})
+    .sort(function(a,b){return String(a.date).localeCompare(String(b.date))||String(a.billNo).localeCompare(String(b.billNo),undefined,{numeric:true})});
+}
+function _xlMonthStart(){var t=today();return t.slice(0,8)+"01"}
+function openBillXl(){
+  rmEl("m-bxl");var d=document.createElement("div");d.className="ov";d.id="m-bxl";d.style.zIndex="3200";
+  d.innerHTML='<div class="sh" style="max-width:440px;padding:16px 16px 22px">'
+    +'<div style="font-size:15px;font-weight:900;margin-bottom:10px">\uD83D\uDCCA Bills \u2014 Excel</div>'
+    +'<div class="ir2"><div class="fg"><label>Se</label><input class="inp" type="date" id="bxl-f" value="'+_xlMonthStart()+'"></div><div class="fg"><label>Tak</label><input class="inp" type="date" id="bxl-t" value="'+today()+'"></div></div>'
+    +'<button class="btn bp bfl" style="margin-bottom:8px" onclick="billXlExport()">\uD83D\uDCE4 Excel nikalo (Bills + Lines + Colours)</button>'
+    +'<div style="border-top:1px solid var(--br);margin:10px 0;padding-top:10px;font-size:12px;font-weight:800">Simple Hisaab ki Excel se milao</div>'
+    +'<div class="xs ct3" style="margin-bottom:8px;line-height:1.5">Simple Hisaab se Sales / Bill register ki Excel nikalo aur yahan daalo. Har bill ERP se milega \u2014 pcs, rakam, tareekh, party. Kuch badlega nahi.</div>'
+    +'<input type="file" id="bxl-file" accept=".xlsx,.xls,.csv" style="display:none" onchange="billXlCompare(this)">'
+    +'<button class="btn bs bfl" onclick="el(\'bxl-file\').click()">\uD83D\uDCE5 Simple Hisaab Excel chuno</button>'
+    +'<div style="border-top:1px solid var(--br);margin:10px 0;padding-top:10px;font-size:12px;font-weight:800">Simple Hisaab ke bill ERP me banao (parchi se)</div>'
+    +'<input type="file" id="sh-file2" multiple accept=".pdf,.xlsx,.xls,.csv,application/pdf" style="display:none" onchange="rmEl(\'m-bxl\');shImport(this)">'
+    +'<button class="btn bp bfl" onclick="el(\'sh-file2\').click()">\uD83D\uDCE5 Simple Hisaab bill daalo (PDF / Excel)</button>'
+    +'<button class="btn bgh bfl" style="margin-top:8px" onclick="rmEl(\'m-bxl\')">Band</button></div>';
+  _ovOpen(d);
+}
+function billXlExport(){
+  var f=(el("bxl-f")||{}).value||"",t=(el("bxl-t")||{}).value||"";
+  var bs=_xlBillsInRange(f,t);if(!bs.length){toast("Is tareekh me koi bill nahi","warn");return}
+  _xlSave(_billXlRows(bs),"Bills_"+(f||"shuru")+"_"+(t||today())+".xlsx");
+}
+/* ── Simple Hisaab Excel milao ── */
+function _xlNorm(v){return String(v==null?"":v).toLowerCase().replace(/[^a-z0-9%]/g," ").replace(/\s+/g," ").trim()}
+function _xlDate(v){
+  if(v instanceof Date&&!isNaN(v))return v.getFullYear()+"-"+("0"+(v.getMonth()+1)).slice(-2)+"-"+("0"+v.getDate()).slice(-2);
+  if(typeof v==="number"&&v>20000&&v<80000){var d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10)}
+  var s=String(v||"").trim(),m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);
+  if(m){var y=m[3].length===2?"20"+m[3]:m[3];return y+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2)}
+  m=s.match(/^(\d{4})-(\d{2})-(\d{2})/);return m?m[0]:"";
+}
+function _xlNum(v){if(typeof v==="number")return v;var n=parseFloat(String(v||"").replace(/[,\u20B9\s]/g,""));return isNaN(n)?0:n}
+function _xlBillKey(no){var m=String(no||"").match(/(\d+)\s*$/);return m?String(parseInt(m[1],10)):String(no||"").trim().toUpperCase()}
+function _xlMapCols(hdr){
+  var H=hdr.map(_xlNorm),find=function(res,bad){for(var i=0;i<H.length;i++){if(!H[i])continue;if(bad&&bad.test(H[i]))continue;for(var k=0;k<res.length;k++)if(res[k].test(H[i]))return i}return-1};
+  return{no:find([/^(invoice|inv|bill|voucher|vch|vou)( no| number| num)?$/,/(invoice|bill|voucher|vch) ?(no|number)/,/^no$/],/date|amount|party|chl|challan|ord/),
+    date:find([/^(invoice |bill |vch |voucher )?date$/,/date/],/due|ord|chl|challan/),
+    party:find([/^(party|customer|buyer)( name)?$/,/party|customer|buyer|billed to|account|ledger/,/^name$/],/broker|agent|gst|address/),
+    pcs:find([/^(pcs|qty|quantity|pieces|nos)$/,/pcs|qty|quantity|pieces/],/rate|amount/),
+    net:find([/^net( amt| amount)?$/,/net amount|grand total|invoice amount|bill amount|invoice value|total amount|net amt/,/^total$/],/taxable|tax amt|gst/),
+    amt:find([/^amount$/,/taxable/],null)};
+}
+function _xlParseSH(rows){
+  var hi=-1,map=null;
+  for(var r=0;r<Math.min(rows.length,30);r++){var m=_xlMapCols(rows[r]||[]);if(m.no>=0&&(m.net>=0||m.amt>=0)){hi=r;map=m;break}}
+  if(hi<0)return null;
+  var by={},list=[],last=null;
+  for(var r2=hi+1;r2<rows.length;r2++){
+    var row=rows[r2]||[];var no=row[map.no];
+    if((no==null||no==="")&&last)no=last.raw;
+    if(no==null||no==="")continue;
+    var k=_xlBillKey(no);if(!k||/total/i.test(String(no)))continue;
+    if(!by[k]){by[k]={k:k,raw:no,date:"",party:"",pcs:0,net:0,amt:0,n:0};list.push(by[k])}
+    var b=by[k];last=b;b.n++;
+    if(map.date>=0&&!b.date)b.date=_xlDate(row[map.date]);
+    if(map.party>=0&&!b.party)b.party=String(row[map.party]||"").trim();
+    if(map.pcs>=0)b.pcs+=_xlNum(row[map.pcs]);
+    if(map.net>=0)b.net=Math.max(b.net,_xlNum(row[map.net]));
+    if(map.amt>=0)b.amt+=_xlNum(row[map.amt]);
+  }
+  return{list:list,map:map,hdr:rows[hi]};
+}
+async function billXlCompare(inp){
+  var f=inp&&inp.files&&inp.files[0];if(!f)return;inp.value="";
+  try{
+    var X=await _xlLoad(),buf=await f.arrayBuffer(),wb=X.read(buf,{type:"array",cellDates:true});
+    var P=null,sn="";
+    for(var i=0;i<wb.SheetNames.length&&!P;i++){var rows=X.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i]],{header:1,raw:true,defval:""});P=_xlParseSH(rows);sn=wb.SheetNames[i]}
+    if(!P||!P.list.length){toast("Is Excel me Invoice No aur Amount wale khane nahi mile \u2014 file mujhe bhejo","er");return}
+    _billXlShow(P,f.name);
+  }catch(e){toast(e.message||"Excel nahi padhi","er")}
+}
+function _billXlMatch(P){
+  var erp={};liveBills().forEach(function(b){if(b&&!b._deleted&&b.status!=="cancelled")erp[_xlBillKey(b.billNo)]=b});
+  var out=[],dmin="",dmax="",seen={};
+  P.list.forEach(function(x){
+    if(x.date){if(!dmin||x.date<dmin)dmin=x.date;if(!dmax||x.date>dmax)dmax=x.date}
+    var b=erp[x.k];seen[x.k]=1;
+    if(!b){out.push({st:"miss",x:x});return}
+    var pcs=(b.items||[]).reduce(function(s,it){return s+(Number(it&&(it.dispQty||it.pcs))||0)},0);
+    var diffs=[];
+    var shNet=x.net||0;
+    if(shNet&&Math.abs(shNet-(Number(b.grandTotal)||0))>2)diffs.push("Rakam: SH \u20B9"+fmtN(shNet)+" \u00b7 ERP \u20B9"+fmtN(b.grandTotal));
+    if(x.pcs&&Math.abs(x.pcs-pcs)>0)diffs.push("Pcs: SH "+x.pcs+" \u00b7 ERP "+pcs);
+    if(x.date&&String(b.date||"").slice(0,10)!==x.date)diffs.push("Tareekh: SH "+fmtDate(x.date)+" \u00b7 ERP "+fmtDate(b.date));
+    if(x.party&&_rcvNorm&&_rcvNorm(x.party)!==_rcvNorm(b.custName))diffs.push("Party: SH "+x.party+" \u00b7 ERP "+b.custName);
+    out.push({st:diffs.length?"diff":"ok",x:x,b:b,diffs:diffs,pcs:pcs});
+  });
+  var extra=dmin?liveBills().filter(function(b){var d=String(b&&b.date||"").slice(0,10);return b&&!b._deleted&&b.status!=="cancelled"&&d>=dmin&&d<=dmax&&!seen[_xlBillKey(b.billNo)]}):[];
+  return{rows:out,extra:extra,dmin:dmin,dmax:dmax};
+}
+function _billXlShow(P,fname){
+  var M=_billXlMatch(P);
+  var n=function(st){return M.rows.filter(function(r){return r.st===st}).length};
+  rmEl("m-bxl");rmEl("m-bxr");var d=document.createElement("div");d.className="ov";d.id="m-bxr";d.style.zIndex="3200";
+  var card=function(r){
+    var c=r.st==="ok"?["#ECFDF5","#059669","\u2705"]:r.st==="diff"?["#FFFBEB","#B45309","\u26A0\uFE0F"]:["#FEF2F2","#DC2626","\u274C"];
+    return'<div style="background:'+c[0]+';border:1.5px solid '+c[1]+'33;border-radius:10px;padding:8px 10px;margin-bottom:6px">'
+      +'<div style="font-weight:900;font-size:12.5px">'+c[2]+' '+esc(String(r.x.raw))+' \u00b7 '+esc(r.x.party||(r.b&&r.b.custName)||"")+(r.b?' <span style="color:var(--t3);font-weight:700">\u2192 ERP '+esc(r.b.billNo)+'</span>':'')+'</div>'
+      +(r.st==="miss"?'<div class="xs" style="font-weight:800;color:#DC2626">ERP me ye bill nahi hai'+(r.x.net?" \u00b7 \u20B9"+fmtN(r.x.net):"")+(r.x.date?" \u00b7 "+fmtDate(r.x.date):"")+'</div>':'')
+      +(r.diffs||[]).map(function(t){return'<div class="xs" style="font-weight:800;color:#92400E">'+esc(t)+'</div>'}).join("")
+      +(r.st==="ok"?'<div class="xs ct3" style="font-weight:700">'+r.pcs+' pcs \u00b7 \u20B9'+fmtN(r.b.grandTotal)+'</div>':'')+'</div>'};
+  var rows=M.rows.slice().sort(function(a,b){var o={miss:0,diff:1,ok:2};return o[a.st]-o[b.st]});
+  d.innerHTML='<div class="sh" style="max-width:520px;max-height:88vh;display:flex;flex-direction:column"><div style="padding:13px 15px 9px;border-bottom:1px solid var(--br)">'
+    +'<div style="font-weight:900;font-size:15px">\uD83D\uDCE5 Simple Hisaab se milao</div><div class="xs ct3" style="font-weight:700">'+esc(fname)+' \u00b7 '+P.list.length+' bill'+(M.dmin?' \u00b7 '+fmtDate(M.dmin)+' \u2013 '+fmtDate(M.dmax):'')+'</div>'
+    +'<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;font-size:12px;font-weight:900"><span style="color:#059669">\u2705 '+n("ok")+' barabar</span><span style="color:#B45309">\u26A0\uFE0F '+n("diff")+' me farq</span><span style="color:#DC2626">\u274C '+n("miss")+' ERP me nahi</span>'+(M.extra.length?'<span style="color:#6D28D9">\uD83D\uDD0E '+M.extra.length+' sirf ERP me</span>':'')+'</div></div>'
+    +'<div style="padding:10px 14px;overflow-y:auto;flex:1">'+rows.map(card).join("")
+    +(M.extra.length?'<div style="font-size:12px;font-weight:900;color:#6D28D9;margin:10px 0 5px">ERP me hai, Simple Hisaab ki Excel me nahi</div>'+M.extra.map(function(b){return'<div class="xs" style="font-weight:700;padding:4px 0;border-bottom:1px solid var(--br)">'+esc(b.billNo)+' \u00b7 '+esc(b.custName)+' \u00b7 '+fmtDate(b.date)+' \u00b7 \u20B9'+fmtN(b.grandTotal)+'</div>'}).join(""):'')
+    +'</div><div style="padding:10px 14px;border-top:1px solid var(--br);display:flex;gap:7px">'
+    +'<button class="btn bs" style="flex:1" onclick="_billXlExportCmp()">\uD83D\uDCE4 Ye list Excel me</button><button class="btn bgh" onclick="rmEl(\'m-bxr\')">Band</button></div></div>';
+  window._bxlLast=M;_ovOpen(d);
+}
+function _billXlExportCmp(){
+  var M=window._bxlLast;if(!M)return;
+  var rows=M.rows.map(function(r){return{"SH Invoice":String(r.x.raw),"ERP Bill":r.b?r.b.billNo:"","Party":r.x.party||(r.b&&r.b.custName)||"","Haal":r.st==="ok"?"Barabar":r.st==="diff"?"Farq":"ERP me nahi","Farq":(r.diffs||[]).join(" | "),"SH Pcs":r.x.pcs||"","ERP Pcs":r.pcs||"","SH Net":r.x.net||"","ERP Net":r.b?r.b.grandTotal:""}});
+  M.extra.forEach(function(b){rows.push({"SH Invoice":"","ERP Bill":b.billNo,"Party":b.custName,"Haal":"Sirf ERP me","Farq":"","SH Pcs":"","ERP Pcs":"","SH Net":"","ERP Net":b.grandTotal})});
+  _xlSave([{name:"Milan",rows:rows}],"SimpleHisaab_milan_"+today()+".xlsx");
+}
+/* ── Settings -> Excel: Party, Order, Stock ── */
+function xlParties(){
+  _xlSave([{name:"Parties",rows:(STATE.customers||[]).filter(function(c){return c&&!c._deleted}).sort(function(a,b){return String(a.name).localeCompare(String(b.name))}).map(function(c){
+    return{"Party":c.name,"Maalik":c.contact||"","Phone":c.phone||"","WhatsApp":c.whatsapp||"","GSTIN":c.gstin||"","Pata":c.address||"","Market":c.market||"",
+      "Salesman":c.defaultSalesmanName||"","Broker":c.defaultBrokerName||"","Discount %":c.discount==null?"":c.discount,"Discount din":c.discountDays==null?"":c.discountDays,"Nett din":c.nettDays==null?"":c.nettDays,"Email":c.email||""}})}],"Parties_"+today()+".xlsx");
+}
+function xlOrders(){
+  var rows=[];
+  (STATE.orders||[]).filter(function(o){return o&&!o._deleted&&o.status!=="deleted"}).forEach(function(o){
+    var pcs=o.type==="open"?(o.openItems||[]).reduce(function(s,x){return s+(Number(x.totalPcs)||0)},0):(o.items||[]).reduce(function(s,x){return s+(Number(x.pcs)||0)},0);
+    var pend="";try{if(o.type==="open"){pend=calcProgStats(o).remaining}else{pend=csOrderLots(o).reduce(function(s,L){return s+(L.cancelled?0:csGetLotPendingQty(o,L))},0)}}catch(e){}
+    rows.push({"Order No":o.orderNo,"Date":o.date,"Party":o.custName,"Type":o.type==="open"?"Open":"Fixed","Status":o.status||"","Salesman":o.salesmanName||"","Broker":o.brkName||"","Pcs":pcs,"Parchi baaki":pend,"Total \u20B9":_xlRs(o.total),"Note":o.notes||""});
+  });
+  rows.sort(function(a,b){return String(b.Date).localeCompare(String(a.Date))});
+  _xlSave([{name:"Orders",rows:rows}],"Orders_"+today()+".xlsx");
+}
+function xlStock(){
+  var rows=[];
+  (STATE.items||[]).filter(function(i){return i&&!i._deleted}).forEach(function(it){(it.colours||[]).forEach(function(c){if(!c||c._deleted)return;
+    rows.push({"Item":it.name,"HSN":it.hsn||"","Range":c.range||"","Colour":c.name,"SKU":c.sku||"","Stock (taka)":Number(c.stock_taka)||0,"Band (discontinued)":c.discontinued?"Haan":""})})});
+  _xlSave([{name:"Stock",rows:rows}],"Stock_"+today()+".xlsx");
+}
+function _xlCardHtml(){
+  if(!STATE.user||STATE.user.role!=="admin")return"";
+  return'<div class="card mt12" style="padding:12px 14px"><div class="xs ct3" style="font-weight:800;text-transform:uppercase;letter-spacing:.4px;margin-bottom:8px">\uD83D\uDCCA Excel nikalo</div>'
+    +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:7px">'
+    +'<button class="btn bs" onclick="openBillXl()">\uD83E\uDDFE Bills</button><button class="btn bs" onclick="xlOrders()">\uD83D\uDCCB Orders</button>'
+    +'<button class="btn bs" onclick="xlParties()">\uD83D\uDC65 Parties</button><button class="btn bs" onclick="xlStock()">\uD83D\uDCE6 Stock</button></div>'
+    +'<div class="xs ct3" style="margin-top:6px">Bills me hi "Simple Hisaab Excel se milao" bhi hai.</div></div>';
+}
+(function(){
+  var rb=renderBills;
+  renderBills=function(){
+    var r=rb.apply(this,arguments);
+    try{
+      var c=el("billst")||el("billlst");
+      var can=STATE.user&&(STATE.user.role==="admin"||(typeof hasPerm==="function"&&(hasPerm("edit_bill")||hasPerm("cancel_bill"))));
+      if(c&&can&&!el("bil-xl")){var d=document.createElement("div");d.id="bil-xl";d.style.cssText="padding:0 16px 8px;display:flex;gap:7px";
+        d.innerHTML='<button class="btn bs bxs" style="font-size:11.5px" onclick="openBillXl()">\uD83D\uDCCA Excel / Simple Hisaab milao</button>';
+        c.parentNode.insertBefore(d,c)}
+    }catch(e){}
+    return r;
+  };
+})();
+/* ══ 1.45.606: DISPATCH LIST + SIMPLE HISAAB SE BILL (PDF / Excel)
+   1) Packing ki parchi par "🚚 Dispatch" -- parchi Floor ke "Dispatch"
+      tab me jama. Kuldeep ko ERP me bill nahi banana.
+   2) Raat ko Simple Hisaab ke bill ki PDF (ek ya kai, ya ek badi PDF) ya
+      Excel daalo. Har bill ki har line ka parchi number dispatch list se
+      milta hai -> ERP me wahi bill ban jaata hai (Simple Hisaab ka number,
+      tareekh, rate, discount, GST, net; colour parchi se; stock katta hai;
+      parchi bill se judti hai aur list se hatti hai).
+   3) Aadhi parchi (720 me se 360) -- colour-wise ginti ek baar dekh ke
+      "theek hai". Jo bill ERP me pehle se hai -- chhod deta hai. ══ */
+function _dlCan(){return STATE.user&&(STATE.user.role==="admin"||csCan("floor_packing"))}
+function _dlImpCan(){return STATE.user&&(STATE.user.role==="admin"||(typeof hasPerm==="function"&&(hasPerm("edit_bill")||hasPerm("create_bill")||hasPerm("cancel_bill")))||csCan("floor_packing"))}
+function _dlRem(row){try{return Math.max(0,csSlipEffQty(row.slip)-csSlipDoneQty(row))}catch(e){return 0}}
+async function csMarkDispReady(csId,off){
+  if(!_dlCan())return csDeny("Dispatch mark karne ki permission nahi");
+  var r=await csFreshRow(csId);if(!r||!r.slip)return;
+  if(off){delete r.slip.csDispReady}
+  else{
+    if(r.slip.csCancelled){toast("Ye parchi cancel hai","er");return}
+    if(["packing","routed","partial"].indexOf(r.slip.csStatus)<0){toast("Pehle parchi Packing me lao","warn");return}
+    r.slip.csDispReady={at:Date.now(),by:(STATE.user&&STATE.user.name)||""};
+  }
+  r.order._ts=_bumpTs(r.order);try{csMirrorPut(r.order,r.lot.key,r.slip,false)}catch(e){}
+  try{csLogHist(r.slip,off?"dispatch_off":"dispatch_mark",{})}catch(e){}
+  persist();try{autoSyncCloud()}catch(e){}
+  toast(r.slip.csNo+(off?" dispatch list se hata di":" \u2014 dispatch list me \uD83D\uDE9A"),"ok");
+  try{csRefreshFlowViews()}catch(e){try{renderFloorTab()}catch(e2){}}
+}
+(function(){
+  var ft=csFloorTabs;
+  csFloorTabs=function(){var t=ft.apply(this,arguments);t.push({id:"dispatch",lbl:"\uD83D\uDE9A Dispatch"});return t};
+  var fr=csFloorRows;
+  csFloorRows=function(tab){
+    if(tab!=="dispatch")return fr.apply(this,arguments);
+    var rows=[];try{rows=csActiveSlips().filter(function(r){return r&&r.slip&&r.slip.csDispReady&&!r.slip.csCancelled&&_dlRem(r)>0})}catch(e){}
+    rows.sort(function(a,b){return(b.slip.csDispReady.at||0)-(a.slip.csDispReady.at||0)});
+    return rows;
+  };
+  var fc=csFlowCard;
+  csFlowCard=function(row,ctx){
+    var h=fc.apply(this,arguments);
+    try{
+      var sl=row&&row.slip;if(!sl||ctx==="uproc"||ctx==="inproc"||!_dlCan())return h;
+      var mark='<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">';
+      var b="";
+      if(sl.csDispReady)b='<span style="background:#ECFDF5;color:#047857;border:1.5px solid #6EE7B7;font-size:11px;font-weight:900;padding:6px 10px;border-radius:9px;white-space:nowrap">\uD83D\uDE9A Dispatch list me</span>'
+        +csFlowBtn("csMarkDispReady('"+sl.csId+"',1)","var(--bg)","var(--t2)","\u21A9");
+      else if(["packing","partial"].indexOf(sl.csStatus)>=0&&_dlRem(row)>0)b=csFlowBtn("csMarkDispReady('"+sl.csId+"')","#047857","#fff","\uD83D\uDE9A Dispatch");
+      if(b&&h.indexOf(mark)>=0)h=h.replace(mark,mark+b);
+    }catch(e){}
+    return h;
+  };
+  var rf=renderFloorTab;
+  renderFloorTab=function(){
+    var r=rf.apply(this,arguments);
+    try{
+      if(_csFloorTab!=="dispatch")return r;
+      var body=el("floor-body");if(!body)return r;
+      var n=csFloorRows("dispatch").length;
+      var bar=document.createElement("div");bar.style.cssText="padding:8px 12px 2px";
+      bar.innerHTML=(_dlImpCan()?'<input type="file" id="sh-file" multiple accept=".pdf,.xlsx,.xls,.csv,application/pdf" style="display:none" onchange="shImport(this)">'
+        +'<button class="btn bp bfl" onclick="el(\'sh-file\').click()" style="font-size:13.5px">\uD83D\uDCE5 Simple Hisaab ke bill daalo (PDF / Excel)</button>':'')
+        +'<div class="xs ct3" style="font-weight:700;margin-top:6px;line-height:1.5">'+n+' parchi dispatch hui, bill abhi ERP me nahi. Simple Hisaab ke bill daalte hi parchi number se jud ke yahan se hat jayengi.</div>';
+      body.parentNode.insertBefore(bar,body);
+      if(!n)body.innerHTML='<div style="text-align:center;padding:40px 24px;color:var(--t3)"><div style="font-size:38px">\uD83D\uDE9A</div><div style="font-weight:800;margin-top:8px;color:var(--tx)">Dispatch list khaali</div><div style="margin-top:6px;font-size:12px">Packing wali parchi par "\uD83D\uDE9A Dispatch" dabao.</div></div>';
+    }catch(e){}
+    return r;
+  };
+})();
+/* ── Simple Hisaab ki PDF padhna ── */
+var PDFJS_SRC="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",PDFJS_WK="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+function _pdfjsLoad(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(window._pdfjsP)return window._pdfjsP;
+  window._pdfjsP=new Promise(function(res,rej){
+    var sc=document.createElement("script");sc.src=PDFJS_SRC;
+    sc.onload=function(){var L=window.pdfjsLib;if(!L)return rej(new Error("PDF tool nahi khula"));try{L.GlobalWorkerOptions.workerSrc=PDFJS_WK}catch(e){}res(L)};
+    sc.onerror=function(){window._pdfjsP=null;rej(new Error("PDF padhne ka tool load nahi hua \u2014 net check karo"))};
+    document.head.appendChild(sc);
+  });
+  return window._pdfjsP;
+}
+async function _pdfPages(buf){
+  var L=await _pdfjsLoad(),doc=await L.getDocument({data:new Uint8Array(buf)}).promise,pages=[];
+  for(var p=1;p<=doc.numPages;p++){
+    var pg=await doc.getPage(p),tc=await pg.getTextContent();
+    var its=tc.items.filter(function(i){return i.str&&i.str.trim()}).map(function(i){return{s:i.str,x:i.transform[4],y:i.transform[5],w:i.width||0}});
+    its.sort(function(a,b){return b.y-a.y||a.x-b.x});
+    var lines=[],cur=null;
+    its.forEach(function(i){if(!cur||Math.abs(cur.y-i.y)>3){cur={y:i.y,it:[]};lines.push(cur)}cur.it.push(i)});
+    pages.push(lines.map(function(l){l.it.sort(function(a,b){return a.x-b.x});var t="",px=null;
+      l.it.forEach(function(i){if(px!=null)t+=(i.x-px>8?"  ":(i.x-px>0.5?" ":""));t+=i.s;px=i.x+i.w});return t.replace(/\s+$/,"")}));
+  }
+  return pages;
+}
+function _shN(v){var n=parseFloat(String(v||"").replace(/[,\s\u20B9]/g,""));return isNaN(n)?0:n}
+function _shBundle(t){
+  var s=String(t||"").replace(/\s+/g," ").trim();if(!s)return[];
+  var out=[];s.split("+").forEach(function(p,i){var m=p.trim().match(/^(\d+)\s*[Xx]\s*(\d+)$/);if(m)out.push({per:+m[1],n:+m[2]});else{var m2=p.trim().match(/^(\d+)$/);if(m2)out.push({per:+m2[1],n:1})}});
+  return out;
+}
+function _shParchiNos(t){var out=[];String(t||"").replace(/\d{3,6}/g,function(x){if(out.indexOf(x)<0)out.push(x)});return out}
+function _shParseInvoice(lines){
+  var T=lines.join("\n"),inv={src:"pdf",lines:[],remarks:[]};
+  var g=function(re,i){var m=T.match(re);return m?(m[i||1]||"").trim():""};
+  inv.no=g(/Invoice No\s*:\s*([A-Za-z0-9\/\\-]+)/);
+  inv.date=_xlDate(g(/Invoice Date\s*:\s*(\d{1,2}[-\/.]\d{1,2}[-\/.]\d{2,4})/));
+  inv.ordNo=g(/Ord\.?\s*No\s*:\s*([A-Za-z]+\s*\/\s*\d+)/).replace(/\s+/g,"");
+  inv.broker=g(/Broker\s*:\s*([^\n]*?)\s*$/m);
+  var bi=lines.findIndex(function(l){return/Billed To/i.test(l)});
+  if(bi>=0){
+    inv.party=String(lines[bi+1]||"").split(/\s{2,}/)[0].trim();
+    for(var k=bi+1;k<Math.min(lines.length,bi+9);k++){var m=String(lines[k]).match(/GSTIN\s*:\s*([0-9A-Z]{15})/);if(m){inv.gstin=m[1];break}}
+  }
+  inv.recv=g(/Delivery Rec By\s*:\s*(.*?)(?:\s{2,}Transport\b|$)/m);
+  var rp=T.match(/Delivery Rec By[^\n]*\n\s*\((\d{10})\)/);if(rp)inv.recvPh=rp[1];
+  inv.pchl=g(/Party Chl No\s*:\s*(.*?)(?:\s{2,}Export\b|$)/m);
+  inv.transport=g(/Transport\s*:\s*([^\n]*?)\s*$/m);
+  var dm=T.match(/Discount\s*@\s*([\d.]+)\s*%\s+-?\s*([\d,]+\.\d+)/);if(dm){inv.discPct=+dm[1];inv.discAmt=_shN(dm[2])}
+  inv.taxable=_shN(g(/Taxable Amt\s+([\d,]+\.\d+)/));
+  inv.sgst=_shN(g(/SGST\s*@\s*[\d.]+\s*%\s+([\d,]+\.\d+)/));inv.cgst=_shN(g(/CGST\s*@\s*[\d.]+\s*%\s+([\d,]+\.\d+)/));inv.igst=_shN(g(/IGST\s*@\s*[\d.]+\s*%\s+([\d,]+\.\d+)/));
+  inv.net=_shN(g(/Net Amt\s*:\s*([\d,]+\.\d+)/));
+  inv.remarks=_shParchiNos(g(/Remarks\s*:\s*PARCHI[-:\s]*([\d,\s]+)/i));
+  var IRE=/^\s*(\d{1,3})\s+(.+?)\s+(\d{4,8})\s+(\d+(?:\.\d+)?)\s+(\d[\d,]*)\s+([\d,]+\.\d+)\s+([A-Za-z]{2,5})\s+([\d,]+\.\d+)\s+([\d,]+\.\d+)\s*$/;
+  var STOP=/^\s*(Payment within|Note\s*:|Total\s*:|Remarks\s*:|Bank Name|In Words)/i;
+  var cur=null;
+  lines.forEach(function(l){
+    var m=String(l).match(IRE);
+    if(m){cur={desc:m[2].trim(),cont:[],hsn:m[3],cut:+m[4],pcs:_shN(m[5]),mtrs:_shN(m[6]),unit:m[7],rate:_shN(m[8]),amount:_shN(m[9])};inv.lines.push(cur);return}
+    if(STOP.test(l)){cur=null;return}
+    if(cur&&String(l).trim())cur.cont.push(String(l).trim());
+  });
+  inv.lines.forEach(function(L){
+    var c=L.cont.join(" ");
+    var pm=c.match(/\(([\d,\s]+)\)/);L.parchi=pm?_shParchiNos(pm[1]):[];
+    var bm=c.match(/--\s*([\d\sXx+]+?)\s*(?:-\s+(.*))?$/);L.bundle=bm?_shBundle(bm[1]):[];L.colours=bm&&bm[2]?bm[2].split(",").map(function(x){return x.trim()}).filter(Boolean):[];
+    var d=L.desc.replace(/^\s*[A-Z]{1,3}\s*-\s*/,"");var parts=d.split(/\s+-\s+/);
+    L.range=parts.length>1?parts.pop().trim():"";L.item=parts.join(" - ").trim();
+  });
+  return inv;
+}
+function _shFromPdfPages(pages){
+  var invs=[],by={};
+  pages.forEach(function(ls){
+    var no=((ls.join("\n").match(/Invoice No\s*:\s*([A-Za-z0-9\/\\-]+)/)||[])[1]||"").trim();
+    if(!no){if(invs.length)invs[invs.length-1]._ls=invs[invs.length-1]._ls.concat(ls);return}
+    if(by[no]){by[no]._ls=by[no]._ls.concat(ls);return}
+    by[no]={no:no,_ls:ls};invs.push(by[no]);
+  });
+  return invs.map(function(x){return _shParseInvoice(x._ls)});
+}
+/* ── Simple Hisaab ki Excel (khano ke naam se) ── */
+function _shFromExcelRows(rows){
+  var hi=-1,M=null;
+  for(var r=0;r<Math.min(rows.length,30);r++){var m=_xlMapCols(rows[r]||[]);if(m.no>=0&&m.pcs>=0){hi=r;M=m;break}}
+  if(hi<0)return[];
+  var H=(rows[hi]||[]).map(_xlNorm),col=function(res){for(var i=0;i<H.length;i++)for(var k=0;k<res.length;k++)if(res[k].test(H[i]))return i;return-1};
+  var C={item:col([/particular/,/item/,/product/,/description/]),range:col([/^range$/,/design/]),cut:col([/^cut/]),rate:col([/^rate/]),amount:col([/^amount$/,/^value$/]),mtrs:col([/meter|mtr/]),
+    disc:col([/^discount$/,/discount amt/,/disc amt/]),discp:col([/discount %|disc %|discount per/]),sgst:col([/sgst/]),cgst:col([/cgst/]),igst:col([/igst/]),broker:col([/broker|agent/]),ord:col([/ord/]),parchi:col([/parchi|remark|narration/])};
+  var invs=[],by={},last=null;
+  for(var r2=hi+1;r2<rows.length;r2++){
+    var row=rows[r2]||[],no=row[M.no];
+    if((no==null||no==="")&&last)no=last.no;
+    if(no==null||no===""||/total/i.test(String(no)))continue;
+    no=String(no).trim();
+    if(!by[no]){by[no]={src:"xl",no:no,lines:[],remarks:[]};invs.push(by[no])}
+    var inv=by[no];last=inv;
+    if(M.date>=0&&!inv.date)inv.date=_xlDate(row[M.date]);
+    if(M.party>=0&&!inv.party)inv.party=String(row[M.party]||"").trim();
+    if(M.net>=0)inv.net=Math.max(inv.net||0,_xlNum(row[M.net]));
+    if(C.disc>=0)inv.discAmt=Math.max(inv.discAmt||0,_xlNum(row[C.disc]));if(C.discp>=0)inv.discPct=inv.discPct||_xlNum(row[C.discp]);
+    ["sgst","cgst","igst"].forEach(function(k){if(C[k]>=0)inv[k]=Math.max(inv[k]||0,_xlNum(row[C[k]]))});
+    if(C.broker>=0&&!inv.broker)inv.broker=String(row[C.broker]||"").trim();
+    if(C.ord>=0&&!inv.ordNo)inv.ordNo=String(row[C.ord]||"").replace(/\s+/g,"");
+    var pcs=_xlNum(row[M.pcs]);if(!pcs)continue;
+    var txt=row.map(function(x){return String(x==null?"":x)}).join(" ");
+    var pm=(C.parchi>=0?String(row[C.parchi]||""):"").match(/\d{3,6}/g)||(txt.match(/\((\d{3,6})\)/)||[]).slice(1);
+    var desc=C.item>=0?String(row[C.item]||""):"";
+    var bm=txt.match(/--\s*([\d\sXx+]+?)(?:\s+-|\s*$)/);
+    inv.lines.push({desc:desc,item:desc.replace(/^\s*[A-Z]{1,3}\s*-\s*/,"").split(/\s+-\s+/)[0],range:C.range>=0?String(row[C.range]||""):(desc.split(/\s+-\s+/).slice(-1)[0]||""),
+      pcs:pcs,cut:C.cut>=0?_xlNum(row[C.cut]):0,rate:C.rate>=0?_xlNum(row[C.rate]):0,amount:C.amount>=0?_xlNum(row[C.amount]):0,mtrs:C.mtrs>=0?_xlNum(row[C.mtrs]):0,
+      parchi:(pm||[]).filter(function(x,i,a){return a.indexOf(x)===i}),bundle:bm?_shBundle(bm[1]):[],colours:[]});
+  }
+  return invs;
+}
+/* ── Milaan: SH bill -> parchi -> ERP bill ka plan ── */
+function _shSlipIdx(){
+  var m={};try{csGetAllSlips().forEach(function(r){if(!r||!r.slip||!r.slip.csNo)return;var k=String(parseInt(String(r.slip.csNo).replace(/\D/g,""),10));if(!m[k]||(!r.slip.csCancelled&&m[k].slip.csCancelled))m[k]=r})}catch(e){}
+  return m;
+}
+function _shColMatch(name,list){var n=String(name||"").toUpperCase().replace(/[^A-Z]/g,"");return list.some(function(x){var t=String(x).toUpperCase().replace(/[^A-Z]/g,"");return t&&(t===n||n.indexOf(t)===0||t.indexOf(n)===0||(t.length>=4&&n.length>=4&&t.slice(0,3)===n.slice(0,3)))})}
+function _shPlan(invs){
+  var idx=_shSlipIdx(),erp={};
+  liveBills().forEach(function(b){if(b&&!b._deleted&&b.status!=="cancelled")erp[_xlBillKey(b.billNo)]=b});
+  var used={};
+  return invs.map(function(inv){
+    var P={inv:inv,lines:[],errs:[],warns:[],ok:false};
+    var ex=erp[_xlBillKey(inv.no)];if(ex){P.exists=ex;return P}
+    if(!inv.lines.length){P.errs.push("Bill me koi line nahi padhi gayi");return P}
+    inv.lines.forEach(function(L,li){
+      var nos=L.parchi&&L.parchi.length?L.parchi:(inv.lines.length===1?inv.remarks:[]);
+      var PL={L:L,slips:[],need:false,err:"",cols:[]};P.lines.push(PL);
+      if(!nos.length){PL.err="Is line me parchi number nahi";return}
+      var rem=0;
+      nos.forEach(function(no){
+        var r=idx[String(parseInt(no,10))];
+        if(!r){PL.err="Parchi "+no+" ERP me nahi mili";return}
+        if(r.slip.csCancelled){PL.err="Parchi "+no+" cancel hai";return}
+        if(["generated","cutting"].indexOf(r.slip.csStatus)>=0){PL.err="Parchi "+no+" abhi "+csSL(r.slip.csStatus)+" me hai";return}
+        var billed={};try{billed=csSlipBilledMap(r.order,r.lot,r.slip)}catch(e){}
+        csSlipEffLines(r.slip).forEach(function(l){
+          var k=r.slip.csId+"|"+l.sku,u=used[k]||0;
+          var q=Math.max(0,(Number(l.pcs)||0)-(billed[l.sku]||0)-u);if(q<=0)return;
+          PL.cols.push({r:r,l:l,max:q,qty:0,name:liveColourName(l.itemId,l.colIdx,l.colourName,l.sku)});rem+=q;
+        });
+        PL.slips.push(r);
+      });
+      if(PL.err)return;
+      if(!PL.cols.length){PL.err="Parchi "+nos.join(", ")+" ka maal pehle hi bill ho chuka";return}
+      if(L.pcs>rem){PL.err="Bill me "+L.pcs+" pcs, parchi me sirf "+rem+" baaki";return}
+      if(L.pcs===rem){PL.cols.forEach(function(c){c.qty=c.max})}
+      else{
+        PL.need=true;
+        var pick=L.colours&&L.colours.length?PL.cols.filter(function(c){return _shColMatch(c.name,L.colours)}):[];
+        if(!pick.length||(L.colours&&L.colours.length===PL.cols.length))pick=PL.cols;
+        var each=Math.floor(L.pcs/pick.length),left=L.pcs-each*pick.length;
+        pick.forEach(function(c){c.qty=Math.min(c.max,each)});
+        var _g=0;while(left>0&&_g++<10000){var moved=false;pick.forEach(function(c){if(left>0&&c.qty<c.max){c.qty++;left--;moved=true}});if(!moved)break}
+        PL.cols.forEach(function(c){if(left>0&&pick.indexOf(c)<0){var add=Math.min(left,c.max);c.qty+=add;left-=add}});
+      }
+      PL.cols.forEach(function(c){var k=c.r.slip.csId+"|"+c.l.sku;used[k]=(used[k]||0)+c.qty});
+    });
+    P.lines.forEach(function(PL){if(PL.err)P.errs.push(PL.err)});
+    var o=P.lines.length&&P.lines[0].slips[0]&&P.lines[0].slips[0].order;
+    if(o){
+      P.order=o;
+      if(inv.ordNo&&String(o.orderNo||"").replace(/\s+/g,"").toUpperCase()!==inv.ordNo.toUpperCase())P.warns.push("Order: Simple Hisaab "+inv.ordNo+", parchi "+o.orderNo+" ki");
+      if(inv.party&&typeof _rcvNorm==="function"&&_rcvNorm(inv.party)!==_rcvNorm(o.custName))P.warns.push("Party: Simple Hisaab "+inv.party+", ERP "+o.custName);
+    }
+    P.need=P.lines.some(function(x){return x.need});
+    P.ok=!P.errs.length&&!!o;
+    return P;
+  });
+}
+/* ── ERP me bill banana ── */
+function _shBillPrefix(){
+  var p=(STATE.settings||{}).billPrefix;if(p)return p;
+  var b=liveBills().filter(function(x){return x&&/\d+\s*$/.test(x.billNo||"")}).slice(-1)[0];
+  return b?String(b.billNo).replace(/\d+\s*$/,""):"";
+}
+function _shMakeBill(P){
+  var inv=P.inv,o=P.order,cust=(STATE.customers||[]).find(function(c){return c.id===o.custId})||{};
+  var billNo=_shBillPrefix()+String(inv.no).replace(/^\D+/,"");
+  if(liveBills().some(function(b){return b&&!b._deleted&&_xlBillKey(b.billNo)===_xlBillKey(billNo)}))return null;
+  var items=[],csIds=[],ords=[o],avg=(STATE.settings&&STATE.settings.avgMtrPerTaka)||100;
+  P.lines.forEach(function(PL){
+    var L=PL.L;
+    PL.cols.forEach(function(c){
+      var q=parseInt(c.qty,10)||0;if(q<=0)return;
+      var r=c.r,l=c.l,ro=r.order;if(ords.indexOf(ro)<0)ords.push(ro);
+      if(csIds.indexOf(r.slip.csId)<0)csIds.push(r.slip.csId);
+      var li=(r.lot.items||[]).find(function(x){return x&&x.sku===l.sku})||{};
+      var cut=Number(L.cut)||Number(l.cut)||Number(li.cut)||Number(r.lot.cut)||6,rate=Number(L.rate)||Number(li.rate)||0;
+      var mtrs=Math.round(q*cut*100)/100,amt=Math.round(q*cut*rate*100)/100,taka=Math.floor(Math.round(q*cut*10)/10/avg);
+      var base=ro.type==="open"?{itemId:li.itemId||l.itemId,colIdx:li.colIdx!=null?li.colIdx:l.colIdx,sku:l.sku,itemName:li.itemName||r.lot.itemName,colourName:li.colourName||l.colourName,range:li.range||r.lot.range||"",_progId:li._progId}
+        :Object.assign({},(ro.items||[]).find(function(x){return x&&x.sku===l.sku&&(!li.lotUid||x.lotUid===li.lotUid)})||li);
+      var it=Object.assign(base,{pcs:q,dispQty:q,cut:cut,rate:rate,mtrs:mtrs,taka:taka,amount:amt,srcOrdId:ro.id,csId:r.slip.csId});
+      var ci=it.colIdx;if(ci==null||ci<0){var itm=(STATE.items||[]).find(function(x){return x.id===it.itemId});ci=itm?(itm.colours||[]).findIndex(function(z){return z.sku===l.sku}):-1;it.colIdx=ci}
+      if(ci!=null&&ci>=0)deductStock(it.itemId,ci,taka,"sale",ro.custName,billNo);
+      items.push(it);
+    });
+  });
+  if(!items.length)return null;
+  var sub=Math.round(items.reduce(function(s,i){return s+i.amount},0)*100)/100;
+  var dAmt=inv.discAmt||(inv.discPct?Math.round(sub*inv.discPct)/100:0);
+  var g=(inv.sgst||0)+(inv.cgst||0)+(inv.igst||0);
+  var net=inv.net||Math.round(sub-dAmt+g);
+  var bill={id:uid(),billNo:billNo,csIds:csIds,salesmanId:o.salesmanId||"",salesmanName:o.salesmanName||"",ordId:o.id,ordNo:o.orderNo,ordIds:ords.map(function(x){return x.id}),ordNos:ords.map(function(x){return x.orderNo}),
+    date:inv.date||today(),custId:o.custId,custName:o.custName,custGstin:inv.gstin||cust.gstin||"",brkId:o.brkId,brkName:o.brkName||inv.broker||"",
+    receiverName:inv.recv||"",receiverPhone:inv.recvPh||"",challanNo:inv.pchl||"",lrNo:inv.transport||"",items:items,subtotal:sub,discountPct:inv.discPct||0,discountAmt:dAmt,afterDiscount:sub-dAmt,
+    brokeragePct:0,brokerageFlat:0,brokerageLabel:"",brokerageAmt:0,netTaxable:Math.round((sub-dAmt)*100)/100,gstAmt:Math.round(g*100)/100,gstType:inv.igst?"diff":(g?"same":"none"),grandTotal:net,
+    notes:"",payStatus:"unpaid",amtPaid:0,status:"active",by:(STATE.user&&STATE.user.name)||"",fy:STATE.settings.currentFY||getCurrentFY(),src:"simplehisaab",shNo:String(inv.no)};
+  ords.forEach(function(x){if(!x.bills)x.bills=[];x.bills.push(bill)});
+  STATE.bills.push(bill);
+  /* bundle har line (lot) ka */
+  try{var G=_billGroups(bill);bill.bdl=[];
+    P.lines.forEach(function(PL){if(!PL.L.bundle||!PL.L.bundle.length)return;var ids=PL.slips.map(function(r){return r.slip.csNo});
+      var gr=G.find(function(g2){return g2.cs.some(function(n){return ids.indexOf(n)>=0})});if(gr&&!bill.bdl.some(function(x){return x.k===gr.k}))bill.bdl.push({k:gr.k,label:(gr.itemName+" "+gr.range).trim(),pcs:gr.pcs,plan:PL.L.bundle})});
+    if(!bill.bdl.length)delete bill.bdl;else{var fl=[];bill.bdl.forEach(function(x){fl=fl.concat(x.plan)});bill.bundles=fl}
+  }catch(e){}
+  try{stamp(bill)}catch(e){bill._ts=Date.now()}
+  ords.forEach(function(x){try{_restateOrderFromBills(x)}catch(e){x._ts=_bumpTs(x)}});
+  try{csAfterBill(ords.map(function(x){return x.id}),{})}catch(e){console.warn("csAfterBill",e)}
+  csIds.forEach(function(id){try{var r=csFindSlip(id);if(r&&r.slip&&_dlRem(r)<=0){delete r.slip.csDispReady;r.order._ts=_bumpTs(r.order);csMirrorPut(r.order,r.lot.key,r.slip,false)}}catch(e){}});
+  try{actPush({act:"sh_bill",col:"bills",rec:bill.id,label:billNo+" \u2014 Simple Hisaab se",note:o.custName+" \u00b7 "+items.length+" colour"})}catch(e){}
+  return bill;
+}
+/* ── Daalo aur dikhao ── */
+async function shImport(inp){
+  var files=inp&&inp.files?[].slice.call(inp.files):[];if(inp)inp.value="";if(!files.length)return;
+  if(!_dlImpCan()){toast("Permission nahi","er");return}
+  toast("Padh raha hoon\u2026 "+files.length+" file","ok");
+  var invs=[],bad=[];
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    try{
+      var buf=await f.arrayBuffer();
+      if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){invs=invs.concat(_shFromPdfPages(await _pdfPages(buf)))}
+      else{var X=await _xlLoad(),wb=X.read(buf,{type:"array",cellDates:true}),got=[];
+        wb.SheetNames.forEach(function(sn){if(!got.length)got=_shFromExcelRows(X.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:""}))});
+        if(!got.length)bad.push(f.name+" (Invoice No / Pcs ke khane nahi mile)");invs=invs.concat(got)}
+    }catch(e){bad.push(f.name+" ("+(e.message||"padhi nahi gayi")+")")}
+  }
+  var seen={};invs=invs.filter(function(x){if(!x.no||seen[x.no])return false;seen[x.no]=1;return true});
+  if(!invs.length){toast("Koi bill nahi mila"+(bad.length?" \u2014 "+bad.join(", "):""),"er");return}
+  window._shP=_shPlan(invs);window._shBad=bad;_shShow();
+}
+function _shShow(){
+  var PP=window._shP||[];rmEl("m-sh");
+  var d=document.createElement("div");d.className="ov";d.id="m-sh";d.style.zIndex="3200";
+  var nOk=PP.filter(function(P){return P.ok}).length,nEx=PP.filter(function(P){return P.exists}).length,nErr=PP.filter(function(P){return!P.ok&&!P.exists}).length;
+  var card=function(P,pi){
+    var inv=P.inv,c=P.exists?["#F3F4F6","#6B7280","\u23ED"]:P.ok?(P.need?["#FFFBEB","#B45309","\u26A0\uFE0F"]:["#ECFDF5","#059669","\u2705"]):["#FEF2F2","#DC2626","\u274C"];
+    var h='<div style="background:'+c[0]+';border:1.5px solid '+c[1]+'44;border-radius:11px;padding:9px 11px;margin-bottom:8px">'
+      +'<div style="display:flex;gap:8px;align-items:center">'+(P.ok?'<input type="checkbox" id="sh-ck-'+pi+'"'+(P.need?"":" checked")+' style="width:19px;height:19px;accent-color:#059669">':'')
+      +'<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:13px">'+c[2]+' '+esc(String(inv.no))+' \u00b7 '+esc(inv.party||(P.order&&P.order.custName)||"")+'</div>'
+      +'<div class="xs ct3" style="font-weight:700">'+(inv.date?fmtDate(inv.date)+' \u00b7 ':'')+(inv.ordNo?esc(inv.ordNo)+' \u00b7 ':'')+(inv.net?'\u20B9'+fmtN(inv.net):'')+'</div></div></div>';
+    if(P.exists)h+='<div class="xs" style="font-weight:800;color:#6B7280;margin-top:3px">ERP me pehle se hai: '+esc(P.exists.billNo)+' \u2014 chhod diya</div>';
+    P.errs.forEach(function(e){h+='<div class="xs" style="font-weight:800;color:#DC2626;margin-top:3px">'+esc(e)+'</div>'});
+    P.warns.forEach(function(e){h+='<div class="xs" style="font-weight:800;color:#B45309;margin-top:3px">\u26A0 '+esc(e)+'</div>'});
+    if(!P.exists)P.lines.forEach(function(PL,li){
+      var L=PL.L;
+      h+='<div style="margin-top:6px;background:#fff;border-radius:8px;padding:6px 8px;border:1px solid var(--br)">'
+        +'<div style="font-size:12px;font-weight:800">'+esc((L.item||L.desc||"")+(L.range?" - "+L.range:""))+' \u00b7 '+L.pcs+' pcs \u00b7 \u20B9'+L.rate+(L.bundle&&L.bundle.length?' \u00b7 \uD83D\uDCE6 '+_bdlShort(L.bundle):'')+'</div>'
+        +'<div class="xs ct3" style="font-weight:700">Parchi: '+esc(PL.slips.map(function(r){return r.slip.csNo}).join(", ")||((L.parchi||[]).join(", ")||"\u2014"))+'</div>';
+      if(PL.need&&!PL.err){
+        h+='<div class="xs" style="font-weight:800;color:#B45309;margin:4px 0 3px">Parchi poori nahi gayi \u2014 colour-wise ginti dekho (kul '+L.pcs+' honi chahiye)</div><div style="display:flex;flex-wrap:wrap;gap:5px">'
+          +PL.cols.map(function(cc,ci){return'<label style="display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;background:#F9FAFB;border:1px solid var(--br);border-radius:6px;padding:3px 5px">'+esc(cc.name)
+            +'<input type="number" min="0" max="'+cc.max+'" value="'+cc.qty+'" oninput="_shSetQ('+pi+','+li+','+ci+',this.value)" style="width:52px;padding:2px 4px;font-size:11.5px;text-align:center;border:1px solid var(--br);border-radius:5px"><span class="ct3">/'+cc.max+'</span></label>'}).join("")
+          +'</div><div id="sh-sum-'+pi+'-'+li+'" class="xs" style="font-weight:900;margin-top:3px"></div>';
+      }else if(!PL.err)h+='<div class="xs" style="color:#059669;font-weight:700">'+esc(PL.cols.map(function(cc){return cc.name+" "+cc.qty}).join(", "))+'</div>';
+      h+='</div>';
+    });
+    return h+'</div>';
+  };
+  var order=PP.map(function(P,i){return i}).sort(function(a,b){var s=function(P){return P.exists?3:!P.ok?0:P.need?1:2};return s(PP[a])-s(PP[b])});
+  d.innerHTML='<div class="sh" style="max-width:560px;max-height:90vh;display:flex;flex-direction:column"><div style="padding:13px 15px 9px;border-bottom:1px solid var(--br)">'
+    +'<div style="font-weight:900;font-size:15px">\uD83D\uDCE5 Simple Hisaab ke bill \u2192 ERP</div>'
+    +'<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;font-size:12px;font-weight:900"><span style="color:#059669">\u2705 '+nOk+' ban sakte</span><span style="color:#DC2626">\u274C '+nErr+' ruke</span><span style="color:#6B7280">\u23ED '+nEx+' pehle se</span></div>'
+    +((window._shBad||[]).length?'<div class="xs" style="color:#DC2626;font-weight:700;margin-top:4px">Nahi padhi: '+esc(window._shBad.join(", "))+'</div>':'')+'</div>'
+    +'<div style="padding:10px 14px;overflow-y:auto;flex:1">'+order.map(function(i){return card(PP[i],i)}).join("")+'</div>'
+    +'<div style="padding:10px 14px;border-top:1px solid var(--br);display:flex;gap:7px">'
+    +'<button class="btn bp" style="flex:1" id="sh-go" onclick="shCreate()">\u2705 Tick wale bill ERP me banao</button><button class="btn bgh" onclick="rmEl(\'m-sh\')">Band</button></div></div>';
+  _ovOpen(d);
+  PP.forEach(function(P,pi){P.lines.forEach(function(PL,li){if(PL.need)_shSum(pi,li)})});
+}
+function _shSum(pi,li){var PL=window._shP[pi].lines[li],t=PL.cols.reduce(function(s,c){return s+(parseInt(c.qty,10)||0)},0),b=el("sh-sum-"+pi+"-"+li);
+  if(b){b.style.color=t===PL.L.pcs?"#059669":"#DC2626";b.textContent=(t===PL.L.pcs?"\u2713 ":"\u26A0 ")+t+" / "+PL.L.pcs}return t===PL.L.pcs}
+function _shSetQ(pi,li,ci,v){var c=window._shP[pi].lines[li].cols[ci];c.qty=Math.max(0,Math.min(c.max,parseInt(v,10)||0));_shSum(pi,li)}
+function shCreate(){
+  var PP=window._shP||[],made=[],skip=[];
+  PP.forEach(function(P,pi){
+    var ck=el("sh-ck-"+pi);if(!P.ok||!ck||!ck.checked)return;
+    var bad=P.lines.some(function(PL,li){return PL.need&&!_shSum(pi,li)});
+    if(bad){skip.push(P.inv.no+" (colour ginti barabar nahi)");return}
+    try{var b=_shMakeBill(P);if(b)made.push(b.billNo);else skip.push(P.inv.no)}catch(e){console.warn("sh bill",e);skip.push(P.inv.no+" ("+e.message+")")}
+  });
+  if(!made.length&&!skip.length){toast("Koi bill tick nahi hai","warn");return}
+  persist();try{lsSave("vs_bills",STATE.bills);lsSave("vs_orders",STATE.orders)}catch(e){}try{autoSyncCloud()}catch(e){}
+  rmEl("m-sh");
+  try{renderBills()}catch(e){}try{renderOrders()}catch(e){}try{csRefreshFlowViews()}catch(e){}
+  toast(made.length+" bill ERP me bane"+(made.length?" ("+made.slice(0,6).join(", ")+(made.length>6?"\u2026":"")+")":"")+(skip.length?" \u00b7 "+skip.length+" ruke: "+skip.slice(0,3).join(", "):""),made.length?"ok":"warn");
+  return made;
 }
 function renderNewParty(){
   var c=el("np-body");if(!c)return;
