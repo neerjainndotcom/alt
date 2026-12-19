@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.611-->
+<!DOCTYPE html><!--ALTV:1.45.613-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.611";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.613";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -20990,6 +20990,7 @@ function _bdlMount(px,bill){
 /* Bill ki lines lot-war -- bundle, print, Simple Hisaab, sab isi se */
 function _billLotKey(it,gm){
   if(!it)return"";
+  if(it._shLine)return"h:"+it._shLine;
   if(it.lotUid)return"u:"+it.lotUid;
   if(it._progId&&gm&&gm[it._progId])return"g:"+gm[it._progId];
   if(it.csId)return"c:"+it.csId;
@@ -21813,7 +21814,7 @@ function _shParseInvoice(lines){
   inv.taxable=_shN(g(/Taxable Amt\s+([\d,]+\.\d+)/));
   inv.sgst=_shN(g(/SGST\s*@\s*[\d.]+\s*%\s+([\d,]+\.\d+)/));inv.cgst=_shN(g(/CGST\s*@\s*[\d.]+\s*%\s+([\d,]+\.\d+)/));inv.igst=_shN(g(/IGST\s*@\s*[\d.]+\s*%\s+([\d,]+\.\d+)/));
   inv.net=_shN(g(/Net Amt\s*:\s*([\d,]+\.\d+)/));
-  inv.remarks=_shParchiNos(g(/Remarks\s*:\s*PARCHI[-:\s]*([\d,\s]+)/i));
+  inv.remarks=_shParchiNos(g(/Remarks\s*:\s*PARCHI[-:\s]*([\d,\s()\/]+)/i));
   var IRE=/^\s*(\d{1,3})\s+(.+?)\s+(\d{4,8})\s+(\d+(?:\.\d+)?)\s+(\d[\d,]*)\s+([\d,]+\.\d+)\s+([A-Za-z]{2,5})\s+([\d,]+\.\d+)\s+([\d,]+\.\d+)\s*$/;
   var STOP=/^\s*(Payment within|Note\s*:|Total\s*:|Remarks\s*:|Bank Name|In Words)/i;
   var cur=null;
@@ -21827,6 +21828,14 @@ function _shParseInvoice(lines){
     var c=L.cont.join(" ");
     var pm=c.match(/\(([\d,\s]+)\)/);L.parchi=pm?_shParchiNos(pm[1]):[];
     var bm=c.match(/--\s*([\d\sXx+]+?)\s*(?:-\s+(.*))?$/);L.bundle=bm?_shBundle(bm[1]):[];L.colours=bm&&bm[2]?bm[2].split(",").map(function(x){return x.trim()}).filter(Boolean):[];
+    /* 1.45.613: "--" na ho tab bhi "24 X 40", "24x40", "24*40" pakdo -- par sirf jab
+       bundle ki kul saree line ki pcs ke barabar ho, taaki koi aur number na pakde. */
+    if(!L.bundle.length){
+      var c2=c.replace(/\([^)]*\)/g," ").replace(/[\u00D7*]/g,"X");
+      var re=/(\d{1,3})\s*[Xx]\s*(\d{1,4})((?:\s*\+\s*\d{1,3})*)/g,mm;
+      while((mm=re.exec(c2))){var bb=_shBundle(mm[0]);var t=bb.reduce(function(a,x){return a+x.per*x.n},0);if(bb.length&&t===L.pcs){L.bundle=bb;L.desc=L.desc.replace(mm[0],"").replace(/\s{2,}/g," ").trim();
+        if(!L.colours.length){var cm2=c2.slice(mm.index+mm[0].length).match(/^\s*-\s+([^\n]*)$/);if(cm2)L.colours=cm2[1].split(",").map(function(x){return x.trim()}).filter(Boolean)}break}}
+    }
     var d=L.desc.replace(/^\s*[A-Z]{1,3}\s*-\s*/,"");var parts=d.split(/\s+-\s+/);
     L.range=parts.length>1?parts.pop().trim():"";L.item=parts.join(" - ").trim();
   });
@@ -21955,7 +21964,7 @@ function _shPlanOne(inv,idx,erp,used){
       PL.cands=_shCands(inv,L,used);
       if(!hasPick){
         var pk=_shAutoPick(PL.cands,L.pcs);
-        if(pk){nos=pk.map(function(c){return c.no});PL.guess=true}
+        if(pk){nos=pk.map(function(c){return c.no});PL.guess=true;PL.pkSure=Number(L.cut)>0&&(inv.remarks||[]).length>0&&pk.every(function(c){return c.ir&&c.cm&&c.rm})}
         else{PL.err=PL.cands.length?"Line me parchi number nahi \u2014 neeche se parchi tick karo":"Line me parchi number nahi, aur order "+(inv.ordNo||"")+" ki koi parchi Packing/Dispatch me nahi mili";return}
       }else{PL.guess=true;if(!nos.length){PL.err="Is line ki parchi tick karo";return}}
     }
@@ -21982,7 +21991,7 @@ function _shPlanOne(inv,idx,erp,used){
       PL.cols.forEach(function(c){c.qty=c.max});PL.cols[0].qty+=PL.over;
     }else if(L.pcs===rem){PL.cols.forEach(function(c){c.qty=c.max})}
     else{
-      PL.need=true;
+      PL.need=true;PL.partial=true;
       var pick=L.colours&&L.colours.length?PL.cols.filter(function(c){return _shColMatch(c.name,L.colours)}):[];
       if(!pick.length||(L.colours&&L.colours.length===PL.cols.length))pick=PL.cols;
       var each=Math.floor(L.pcs/pick.length),left=L.pcs-each*pick.length;
@@ -21990,7 +21999,8 @@ function _shPlanOne(inv,idx,erp,used){
       var _g=0;while(left>0&&_g++<10000){var moved=false;pick.forEach(function(c){if(left>0&&c.qty<c.max){c.qty++;left--;moved=true}});if(!moved)break}
       PL.cols.forEach(function(c){if(left>0&&pick.indexOf(c)<0){var add=Math.min(left,c.max);c.qty+=add;left-=add}});
     }
-    if(PL.guess)PL.need=true;
+    PL.sure=!!PL.pkSure&&!PL.over&&!PL.partial;
+    if(PL.guess&&!PL.sure)PL.need=true;
     PL.cols.forEach(function(c){var k=c.r.slip.csId+"|"+c.l.sku;used[k]=(used[k]||0)+c.qty});
   });
   P.lines.forEach(function(PL){if(PL.err)P.errs.push(PL.err)});
@@ -22037,7 +22047,7 @@ function _shMakeBill(P){
   var billNo=_shBillPrefix()+String(inv.no).replace(/^\D+/,"");
   if(liveBills().some(function(b){return b&&!b._deleted&&_xlBillKey(b.billNo)===_xlBillKey(billNo)}))return null;
   var items=[],csIds=[],ords=[o],avg=(STATE.settings&&STATE.settings.avgMtrPerTaka)||100;
-  P.lines.forEach(function(PL){
+  P.lines.forEach(function(PL,shLi){
     var L=PL.L;
     PL.cols.forEach(function(c){
       var q=parseInt(c.qty,10)||0;if(q<=0)return;
@@ -22048,7 +22058,7 @@ function _shMakeBill(P){
       var mtrs=Math.round(q*cut*100)/100,amt=Math.round(q*cut*rate*100)/100,taka=Math.floor(Math.round(q*cut*10)/10/avg);
       var base=ro.type==="open"?{itemId:li.itemId||l.itemId,colIdx:li.colIdx!=null?li.colIdx:l.colIdx,sku:l.sku,itemName:li.itemName||r.lot.itemName,colourName:li.colourName||l.colourName,range:li.range||r.lot.range||"",_progId:li._progId}
         :Object.assign({},(ro.items||[]).find(function(x){return x&&x.sku===l.sku&&(!li.lotUid||x.lotUid===li.lotUid)})||li);
-      var it=Object.assign(base,{pcs:q,dispQty:q,cut:cut,rate:rate,mtrs:mtrs,taka:taka,amount:amt,srcOrdId:ro.id,csId:r.slip.csId});
+      var it=Object.assign(base,{pcs:q,dispQty:q,cut:cut,rate:rate,mtrs:mtrs,taka:taka,amount:amt,srcOrdId:ro.id,csId:r.slip.csId,_shLine:String(inv.no)+"#"+shLi});
       var ci=it.colIdx;if(ci==null||ci<0){var itm=(STATE.items||[]).find(function(x){return x.id===it.itemId});ci=itm?(itm.colours||[]).findIndex(function(z){return z.sku===l.sku}):-1;it.colIdx=ci}
       if(ci!=null&&ci>=0)deductStock(it.itemId,ci,taka,"sale",ro.custName,billNo);
       items.push(it);
@@ -22116,14 +22126,15 @@ function _shShow(){
       var L=PL.L;
       h+='<div style="margin-top:6px;background:#fff;border-radius:8px;padding:6px 8px;border:1px solid var(--br)">'
         +'<div style="font-size:12px;font-weight:800">'+esc((L.item||L.desc||"")+(L.range?" - "+L.range:""))+' \u00b7 '+L.pcs+' pcs \u00b7 \u20B9'+L.rate+(L.bundle&&L.bundle.length?' \u00b7 \uD83D\uDCE6 '+_bdlShort(L.bundle):'')+'</div>'
-        +(PL.cands&&PL.cands.length?_shCandHtml(pi,li,PL)
+        +(PL.cands&&PL.cands.length?_shCandHtml(pi,li,PL,P)
           :'<div class="xs ct3" style="font-weight:700">Parchi: '+esc(PL.slips.map(function(r){return r.slip.csNo}).join(", ")||((L.parchi||[]).join(", ")||"\u2014"))+'</div>');
-      if(PL.need&&!PL.err){
+      var _ck=pi+"-"+li,_colOpen=(window._shCol||{})[_ck];
+      if(!PL.err&&(PL.over||PL.partial||_colOpen)){
         h+='<div class="xs" style="font-weight:800;color:#B45309;margin:4px 0 3px">'+(PL.over?('Simple Hisaab me '+PL.over+' pcs parchi se zyada \u2014 kis colour me gaye, dekh ke bharo'):PL.guess?'Parchi app ne chuni \u2014 dekh lo':'Parchi poori nahi gayi \u2014 colour-wise ginti dekho')+' (kul '+L.pcs+' honi chahiye)</div><div style="display:flex;flex-wrap:wrap;gap:5px">'
           +PL.cols.map(function(cc,ci){return'<label style="display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;background:#F9FAFB;border:1px solid var(--br);border-radius:6px;padding:3px 5px">'+esc(cc.name)
             +'<input type="number" min="0"'+(PL.over?'':' max="'+cc.max+'"')+' value="'+cc.qty+'" oninput="_shSetQ('+pi+','+li+','+ci+',this.value)" style="width:52px;padding:2px 4px;font-size:11.5px;text-align:center;border:1px solid var(--br);border-radius:5px"><span class="ct3">/'+cc.max+'</span></label>'}).join("")
           +'</div><div id="sh-sum-'+pi+'-'+li+'" class="xs" style="font-weight:900;margin-top:3px"></div>';
-      }else if(!PL.err)h+='<div class="xs" style="color:#059669;font-weight:700">'+esc(PL.cols.map(function(cc){return cc.name+" "+cc.qty}).join(", "))+'</div>';
+      }else if(!PL.err)h+='<div class="xs" style="color:#059669;font-weight:800;margin-top:3px">\u2713 '+PL.cols.length+' colour \u00b7 '+PL.cols.reduce(function(t,c){return t+c.qty},0)+' pcs \u2014 parchi poori <a href="javascript:void 0" onclick="_shColToggle(\''+_ck+'\')" style="color:#2563EB">colour dekho</a></div>';
       h+='</div>';
     });
     return h+'</div>';
@@ -22139,19 +22150,31 @@ function _shShow(){
   _ovOpen(d);
   PP.forEach(function(P,pi){P.lines.forEach(function(PL,li){if(PL.need)_shSum(pi,li)})});
 }
-function _shCandHtml(pi,li,PL){
-  var sel={};(PL.slips||[]).forEach(function(r){sel[r.slip.csId]=1});
-  var all=(window._shAll||{})[pi+"-"+li];
-  var main=PL.cands.filter(function(c){return c.ir}),rest=PL.cands.filter(function(c){return!c.ir});
+function _shColToggle(k){window._shCol=window._shCol||{};window._shCol[k]=!window._shCol[k];_shShow()}
+function _shOpenToggle(k){window._shOpen=window._shOpen||{};window._shOpen[k]=!window._shOpen[k];_shShow()}
+/* 1.45.612: saaf dikhana. Pakka mila (Remarks + cut + item barabar) to ek line
+   me parchi number; "badlo" se hi tick wali list. List me sirf usi cut ki parchi,
+   aur jo parchi isi bill ki doosri line me lag chuki hai woh dikhti hi nahi. */
+function _shCandHtml(pi,li,PL,P){
+  var k=pi+"-"+li,sel={};(PL.slips||[]).forEach(function(r){sel[r.slip.csId]=1});
+  var tot=(PL.slips||[]).length?PL.cols.reduce(function(t,c){return t+c.max},0):0,okc=tot===PL.L.pcs?'#059669':'#DC2626';
+  var nos=(PL.slips||[]).map(function(r){return String(r.slip.csNo||"").replace(/^CS\//,"")});
+  var lc=Number(PL.L.cut)||0;
+  if(PL.sure&&!(window._shOpen||{})[k])
+    return'<div class="xs" style="font-weight:800;margin:4px 0 2px;color:#059669">\u2705 Parchi: CS/'+esc(nos.join(", "))+(lc?' \u00b7 cut '+lc:'')+' \u00b7 '+tot+' / '+PL.L.pcs+' pcs <a href="javascript:void 0" onclick="_shOpenToggle(\''+k+'\')" style="color:#2563EB;margin-left:4px">badlo</a></div>';
+  var other={};((P&&P.lines)||[]).forEach(function(Q,qi){if(qi!==li)(Q.slips||[]).forEach(function(r){other[r.slip.csId]=1})});
+  var vis=PL.cands.filter(function(c){return sel[c.r.slip.csId]||!other[c.r.slip.csId]});
+  var all=(window._shAll||{})[k];
+  var main=vis.filter(function(c){return c.ir&&c.cm||sel[c.r.slip.csId]}),rest=vis.filter(function(c){return main.indexOf(c)<0});
   if(!main.length){main=rest;rest=[]}
-  var tot=(PL.slips||[]).length?PL.cols.reduce(function(t,c){return t+c.max},0):0;
   var chip=function(c){var on=!!sel[c.r.slip.csId],lt=c.r.lot||{};
-    return'<label style="display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;padding:4px 7px;border-radius:7px;cursor:pointer;border:1.5px solid '+(on?'#059669':'var(--br)')+';background:'+(on?'#ECFDF5':'#fff')+(c.cm&&c.rm?'':';opacity:.75')+'">'
+    return'<label style="display:flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;padding:4px 7px;border-radius:7px;cursor:pointer;border:1.5px solid '+(on?'#059669':'var(--br)')+';background:'+(on?'#ECFDF5':'#fff')+'">'
       +'<input type="checkbox"'+(on?' checked':'')+' onchange="_shTog('+pi+','+li+',\''+esc(c.no)+'\',this.checked)" style="width:16px;height:16px;accent-color:#059669">'
-      +esc(c.r.slip.csNo)+'<span class="ct3" style="font-weight:700">'+(c.ir?'':' \u00b7 '+esc((lt.itemName||"")+" "+(lt.range||"")))+(c.cut?' \u00b7 cut '+c.cut:'')+' \u00b7 '+c.rem+' baaki'+(c.r.slip.csDispReady?' \u00b7 \uD83D\uDE9A':'')+'</span></label>'};
-  return'<div class="xs" style="font-weight:800;margin:4px 0 2px;color:#B45309">'+(PL.guess?'Parchi app ne chuni \u2014 sahi hai? Tick badal sakte ho':'Is line ki parchi tick karo')+' \u00b7 <span style="color:'+(tot===PL.L.pcs?'#059669':'#DC2626')+'">chuni: '+tot+' / '+PL.L.pcs+' pcs</span></div>'
+      +esc(c.r.slip.csNo)+'<span class="ct3" style="font-weight:700">'+(c.ir?'':' \u00b7 '+esc((lt.itemName||"")+" "+(lt.range||"")))+(c.cut&&!c.cm?' \u00b7 <b style="color:#DC2626">cut '+c.cut+'</b>':'')+' \u00b7 '+c.rem+'</span></label>'};
+  return'<div class="xs" style="font-weight:800;margin:4px 0 2px;color:#B45309">'+(PL.sure?'':PL.guess?'Parchi app ne chuni \u2014 dekh lo. ':'Is line ki parchi tick karo. ')+(lc?'Cut '+lc+' \u00b7 ':'')+'<span style="color:'+okc+'">chuni: '+tot+' / '+PL.L.pcs+' pcs</span>'
+    +(PL.sure?' <a href="javascript:void 0" onclick="_shOpenToggle(\''+k+'\')" style="color:#2563EB">band karo</a>':'')+'</div>'
     +'<div style="display:flex;flex-wrap:wrap;gap:5px">'+main.map(chip).join("")+(all?rest.map(chip).join(""):'')+'</div>'
-    +(rest.length?'<div class="xs" style="margin-top:3px"><a href="javascript:void 0" onclick="_shAllToggle('+pi+','+li+')" style="font-weight:800;color:#2563EB">'+(all?'Sirf isi item ki parchi':'Order ki baaki '+rest.length+' parchi bhi dikhao')+'</a></div>':'');
+    +(rest.length?'<div class="xs" style="margin-top:3px"><a href="javascript:void 0" onclick="_shAllToggle('+pi+','+li+')" style="font-weight:800;color:#2563EB">'+(all?'Sirf is line jaisi parchi':'Order ki baaki '+rest.length+' parchi bhi dikhao (alag cut/item)')+'</a></div>':'');
 }
 function _shSum(pi,li){var PL=window._shP[pi].lines[li],t=PL.cols.reduce(function(s,c){return s+(parseInt(c.qty,10)||0)},0),b=el("sh-sum-"+pi+"-"+li);
   if(b){b.style.color=t===PL.L.pcs?"#059669":"#DC2626";b.textContent=(t===PL.L.pcs?"\u2713 ":"\u26A0 ")+t+" / "+PL.L.pcs}return t===PL.L.pcs}
