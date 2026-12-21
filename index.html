@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.613-->
+<!DOCTYPE html><!--ALTV:1.45.630-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.613";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.630";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -21004,6 +21004,8 @@ function _billProgGidMap(b){
   return m;
 }
 function _billGroups(b){
+  /* 1.45.614: purane Simple Hisaab bill (613 se pehle) -- cut+rate+range se ek line */
+  if(b&&b.src==="simplehisaab")(b.items||[]).forEach(function(it){if(it&&!it._shLine)it._shLine=String(b.shNo||b.billNo)+"#"+(it.range||"")+"|"+(it.cut||"")+"|"+(it.rate||"")});
   var gm=_billProgGidMap(b),G=[],by={};
   (b.items||[]).forEach(function(it){
     if(!it)return;var k=_billLotKey(it,gm);
@@ -21705,16 +21707,18 @@ function _dlRem(row){try{return Math.max(0,csSlipEffQty(row.slip)-csSlipDoneQty(
 async function csMarkDispReady(csId,off){
   if(!_dlCan())return csDeny("Dispatch mark karne ki permission nahi");
   var r=await csFreshRow(csId);if(!r||!r.slip)return;
-  if(off){delete r.slip.csDispReady}
+  if(off){delete r.slip.csDispReady;delete r.slip.csDispAt;delete r.slip.csDispPcs}
   else{
     if(r.slip.csCancelled){toast("Ye parchi cancel hai","er");return}
     if(["packing","routed","partial"].indexOf(r.slip.csStatus)<0){toast("Pehle parchi Packing me lao","warn");return}
     r.slip.csDispReady={at:Date.now(),by:(STATE.user&&STATE.user.name)||""};
+    r.slip.csDispAt=r.slip.csDispReady.at;r.slip.csDispPcs=_dlRem(r);
   }
   r.order._ts=_bumpTs(r.order);try{csMirrorPut(r.order,r.lot.key,r.slip,false)}catch(e){}
   try{csLogHist(r.slip,off?"dispatch_off":"dispatch_mark",{})}catch(e){}
   persist();try{autoSyncCloud()}catch(e){}
   toast(r.slip.csNo+(off?" dispatch list se hata di":" \u2014 dispatch list me \uD83D\uDE9A"),"ok");
+  if(!off)setTimeout(function(){try{_dspAskWa(csId)}catch(e){}},200);
   try{csRefreshFlowViews()}catch(e){try{renderFloorTab()}catch(e2){}}
 }
 (function(){
@@ -21754,6 +21758,7 @@ async function csMarkDispReady(csId,off){
       var bar=document.createElement("div");bar.style.cssText="padding:8px 12px 2px";
       bar.innerHTML=(_dlImpCan()?'<input type="file" id="sh-file" multiple accept=".pdf,.xlsx,.xls,.csv,application/pdf" style="display:none" onchange="shImport(this)">'
         +'<button class="btn bp bfl" onclick="el(\'sh-file\').click()" style="font-size:13.5px">\uD83D\uDCE5 Simple Hisaab ke bill daalo (PDF / Excel)</button>':'')
+        +_dspBar()
         +'<div class="xs ct3" style="font-weight:700;margin-top:6px;line-height:1.5">'+n+' parchi dispatch hui, bill abhi ERP me nahi. Simple Hisaab ke bill daalte hi parchi number se jud ke yahan se hat jayengi.</div>';
       body.parentNode.insertBefore(bar,body);
       if(!n)body.innerHTML='<div style="text-align:center;padding:40px 24px;color:var(--t3)"><div style="font-size:38px">\uD83D\uDE9A</div><div style="font-weight:800;margin-top:8px;color:var(--tx)">Dispatch list khaali</div><div style="margin-top:6px;font-size:12px">Packing wali parchi par "\uD83D\uDE9A Dispatch" dabao.</div></div>';
@@ -21824,6 +21829,7 @@ function _shParseInvoice(lines){
     if(STOP.test(l)){cur=null;return}
     if(cur&&String(l).trim())cur.cont.push(String(l).trim());
   });
+  inv.lines.forEach(function(L){try{_shPerPc(L)}catch(e){}});
   inv.lines.forEach(function(L){
     var c=L.cont.join(" ");
     var pm=c.match(/\(([\d,\s]+)\)/);L.parchi=pm?_shParchiNos(pm[1]):[];
@@ -22194,6 +22200,727 @@ function shCreate(){
   toast(made.length+" bill ERP me bane"+(made.length?" ("+made.slice(0,6).join(", ")+(made.length>6?"\u2026":"")+")":"")+(skip.length?" \u00b7 "+skip.length+" ruke: "+skip.slice(0,3).join(", "):""),made.length?"ok":"warn");
   return made;
 }
+/* ══ 1.45.614: Bill kholne par har line (lot) alag -- cut, pcs, metre, rate,
+   BUNDLE aur parchi. Bundle nahi daala ho to saaf likha aata hai. ══ */
+var _billLotBlockOld=billLotBlock;
+billLotBlock=function(b){
+  var G=[];try{G=_billGroups(b)}catch(e){}
+  if(!G.length)return _billLotBlockOld(b);
+  var totB=0,anyB=false,can=b.status!=="cancelled"&&((STATE.user&&STATE.user.role==="admin")||hasPerm("edit_bill"));
+  var h='<div style="background:var(--Pl);border-radius:10px;padding:10px 12px;margin-bottom:12px">'
+    +'<div class="xs" style="font-weight:800;color:var(--Pd);text-transform:uppercase;letter-spacing:.4px;margin-bottom:6px">'+(_hindi?"लॉट, बंडल और पर्ची":"Lot, bundle aur parchi")+'</div>';
+  G.forEach(function(g,i){
+    var cols=[];g.items.forEach(function(it){var n=liveColourName(it.itemId,it.colIdx,it.colourName,it.sku);if(cols.indexOf(n)<0)cols.push(n)});
+    var bp=g.plan&&g.plan.length?g.plan:null,bn=bp?_bdlCount(bp):0,bq=bp?_bdlSum(bp):0;
+    if(bp){anyB=true;totB+=bn}
+    h+='<div style="background:#fff;border-radius:8px;padding:7px 9px;margin-bottom:6px;border:1px solid var(--Ps)">'
+      +'<div style="font-size:12.5px;font-weight:800;color:var(--t1)">'+(G.length>1?'<span style="background:var(--P);color:#fff;border-radius:5px;padding:1px 6px;font-size:10px;font-weight:900;margin-right:6px">'+(i+1)+'</span>':'')
+      +esc(g.itemName)+(g.range?' <span style="color:var(--t3)">/ '+esc(g.range)+'</span>':'')+'</div>'
+      +'<div class="xs" style="font-weight:700;color:var(--t2);margin-top:2px">'
+      +(g.cuts.length?'Cut '+g.cuts.join(" / ")+' \u00b7 ':'')+'<b class="mono" style="color:var(--Pd)">'+fmtN(g.pcs)+' pcs</b> \u00b7 '+fmtN(g.mtrs)+' m'+(g.rates.length?' \u00b7 \u20B9'+g.rates.join(" / "):'')+' \u00b7 \u20B9'+fmtN(Math.round(g.amount))+'</div>'
+      +(bp?'<div style="font-size:12px;font-weight:800;color:#0369A1;margin-top:3px">\uD83D\uDCE6 '+esc(_bdlShort(bp))+' = '+fmtN(bq)+' saree \u00b7 '+bn+' bundle'+(bq!==g.pcs?' <span style="color:#DC2626">(\u26A0 pcs '+fmtN(g.pcs)+')</span>':' \u2713')+'</div>'
+        :'<div class="xs" style="font-weight:800;color:#B45309;margin-top:3px">\uD83D\uDCE6 Bundle nahi daala</div>')
+      +(can?'<div id="bvb-'+i+'" style="margin-top:4px"><a href="javascript:void 0" onclick="_bvBdlOpen(\''+b.id+'\','+i+')" class="xs" style="font-weight:800;color:#2563EB">'+(bp?'\u270E Bundle badlo':'+ Bundle daalo')+'</a></div>':'')
+      +(g.cs.length?'<div class="xs" style="font-weight:800;color:var(--Gd);margin-top:2px">\uD83E\uDDFE '+esc(g.cs.join(", "))+'</div>':'')
+      +(cols.length?'<div class="xs ct3" style="margin-top:2px">'+esc(cols.join(", "))+'</div>':'')
+      +'</div>';
+  });
+  var tp=G.reduce(function(s,g){return s+g.pcs},0);
+  h+='<div class="xs" style="font-weight:900;color:var(--Pd);margin-top:2px">Kul: '+fmtN(tp)+' pcs'+(anyB?' \u00b7 '+totB+' bundle':'')+'</div>';
+  return h+'</div>';
+};
+/* Bill view se seedha ek line ka bundle */
+function _bvG(id,i){var b=(STATE.bills||[]).find(function(x){return x.id===id});if(!b)return null;var G=_billGroups(b);return{b:b,g:G[i]}}
+function _bvBdlOpen(id,i){
+  var X=_bvG(id,i);if(!X||!X.g)return;var g=X.g,box=el("bvb-"+i);if(!box)return;
+  var per=g.plan&&g.plan[0]?g.plan[0].per:(parseInt((function(){try{return localStorage.getItem("vs_bdl_per")}catch(e){return""}})())||20);
+  var n=g.plan&&g.plan.length===1?g.plan[0].n:"";
+  box.innerHTML='<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;background:#EEF2FF;border-radius:7px;padding:6px 7px">'
+    +'<label class="xs" style="font-weight:800">Ek bundle me saree <input id="bvb-per-'+i+'" type="number" inputmode="numeric" min="1" value="'+per+'" oninput="_bvBdlPrev('+i+','+g.pcs+')" style="width:56px;padding:3px 5px;font-size:12px;font-weight:800;text-align:center;border:1px solid #C7D2FE;border-radius:5px"></label>'
+    +'<label class="xs" style="font-weight:800">Kitne bundle <input id="bvb-n-'+i+'" type="number" inputmode="numeric" min="0" value="'+n+'" placeholder="auto" oninput="_bvBdlPrev('+i+','+g.pcs+')" style="width:56px;padding:3px 5px;font-size:12px;font-weight:800;text-align:center;border:1px solid #C7D2FE;border-radius:5px"></label>'
+    +'<span id="bvb-pv-'+i+'" class="xs" style="font-weight:900"></span>'
+    +'<button class="btn bp" style="padding:5px 10px;font-size:12px" onclick="_bvBdlSave(\''+id+'\','+i+')">Save</button>'
+    +(g.plan?'<button class="btn bgh" style="padding:5px 8px;font-size:12px;color:#DC2626" onclick="_bvBdlSave(\''+id+'\','+i+',true)">Hatao</button>':'')
+    +'</div>';
+  _bvBdlPrev(i,g.pcs);
+}
+function _bvBdlPrev(i,pcs){
+  var pl=_bdlPlan(pcs,(el("bvb-per-"+i)||{}).value,(el("bvb-n-"+i)||{}).value),pv=el("bvb-pv-"+i);if(!pv)return;
+  if(!pl.length){pv.textContent="";return}
+  var t=_bdlSum(pl);pv.style.color=t===pcs?"#059669":"#DC2626";
+  pv.textContent=_bdlShort(pl)+" = "+t+(t===pcs?" \u2713":" (bill "+pcs+")");
+}
+async function _bvBdlSave(id,i,del){
+  var X=_bvG(id,i);if(!X||!X.g)return;var b=X.b,g=X.g;
+  if(!(b.status!=="cancelled"&&((STATE.user&&STATE.user.role==="admin")||hasPerm("edit_bill")))){toast("Permission nahi","er");return}
+  var G=_billGroups(b);
+  var list=G.map(function(gg){var old=(b.bdl||[]).find(function(x){return x.k===gg.k});return old||(gg.plan?{k:gg.k,label:(gg.itemName+" "+gg.range).trim(),pcs:gg.pcs,plan:gg.plan}:null)}).filter(Boolean);
+  list=list.filter(function(x){return x.k!==g.k});
+  if(!del){
+    var per=parseInt((el("bvb-per-"+i)||{}).value)||0;if(per<=0){toast("Ek bundle me kitni saree, likho","warn");return}
+    var pl=_bdlPlan(g.pcs,per,(el("bvb-n-"+i)||{}).value);
+    if(_bdlSum(pl)!==g.pcs&&!(await appConfirm("Bundle aur bill alag","Bundle me "+_bdlSum(pl)+" saree, bill me "+g.pcs+". Phir bhi save karein?","\u26A0\uFE0F","Haan, save")))return;
+    list.push({k:g.k,label:(g.itemName+" "+g.range).trim(),pcs:g.pcs,plan:pl});
+    try{localStorage.setItem("vs_bdl_per",String(per))}catch(e){}
+  }
+  var ord={};G.forEach(function(gg,gi){ord[gg.k]=gi});list.sort(function(a,c){return(ord[a.k]||0)-(ord[c.k]||0)});
+  if(list.length){b.bdl=list;var fl=[];list.forEach(function(x){fl=fl.concat(x.plan)});b.bundles=fl}else{delete b.bdl;delete b.bundles}
+  b._ts=_bumpTs(b);try{lsSave("vs_bills",STATE.bills)}catch(e){}try{persist()}catch(e){}try{autoSyncCloud()}catch(e){}
+  try{actPush({act:"bill_bundle",col:"bills",rec:b.id,label:b.billNo+" \u2014 bundle",note:del?"hataya":_bdlShort(list.find(function(x){return x.k===g.k}).plan)})}catch(e){}
+  toast(del?"Bundle hataya":"Bundle save \u2713","ok");
+  rmEl("m-bill-view");showBillDetailView(b.id);
+}
+/* ══ 1.45.615: DISPATCH KA WHATSAPP ══
+   Parchi par Dispatch dabate hi poochhta hai: broker ko WhatsApp bhejein?
+   Dispatch tab me do button: "Aaj ka dispatch" aur "Dispatch list" -- har
+   broker ka ek message, uski saari party aur lot. Number nahi to poochhta hai
+   aur broker me save. */
+function _dspPcs(r){var p=Number(r&&r.slip&&r.slip.csDispPcs)||0;if(p>0)return p;p=_kwPcs(r);if(p>0)return p;try{return csSlipEffQty(r.slip)}catch(e){return 0}}
+function _dspAt(sl){return Number(sl&&(sl.csDispAt||(sl.csDispReady&&sl.csDispReady.at)))||0}
+function _dspDay(ms){if(!ms)return"";var d=new Date(ms);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function _dspToday(){var t=today();return csGetAllSlips().filter(function(r){return r&&r.slip&&!r.slip.csCancelled&&_dspDay(_dspAt(r.slip))===t})}
+function _dspGroups(rows){
+  /* 1.45.616: bina broker wale order ek saath nahi -- har party ka alag, apne number par */
+  var G=[],NP=[];kwByBroker(rows).forEach(function(g){
+    if(g.key!=="__none__"){G.push(g);return}
+    g.order.forEach(function(p){
+      var rs=g.parties[p],o=(rs[0]&&rs[0].order)||{},c=null;try{c=(STATE.customers||[]).find(function(x){return x.id===o.custId})}catch(e){}
+      var one={key:"__p__"+p,name:"",party:p,phone:o.receiverPhone||(c&&(c.whatsapp||c.phone))||"",parties:{},order:[p],lots:rs.length,pcs:0};
+      one.parties[p]=rs;NP.push(one);
+    });
+  });
+  G=G.concat(NP);
+  G.forEach(function(g){g.pcs=0;g.order.forEach(function(p){g.parties[p].forEach(function(r){g.pcs+=_dspPcs(r)})});
+    if(!g.phone){try{var b=(STATE.brokers||[]).find(function(x){return x.id===g.key});if(b)g.phone=b.phone||b.whatsapp||""}catch(e){}}});
+  return G;
+}
+function dspBrokerMsg(G,today1){
+  var t=waTpl("brk"),n=0,body="",B=_waBase();
+  G.order.forEach(function(p){
+    n++;body+=_tplFill(t.party,Object.assign(_waBase(),{n:n,party:String(p).toUpperCase(),broker:G.name||""}))+"\n";
+    G.parties[p].forEach(function(r){var v=_kwLotVars(r);v.pcs=fmtN(_dspPcs(r));body+=_tplFill(t.lot,v)+"\n"});
+  });
+  var head="*"+B.company+"*"+(B.address?"\n_"+B.address+"_":"")+"\n"+WA_LINE+"\n\uD83D\uDE9A *MAAL DISPATCH HO GAYA*\n\uD83D\uDDD3 "+B.date+"\n\n"
+    +(G.name?"Namaste "+G.name+" ji,\n":"")+(today1?"Aaj neeche likha maal dispatch ho gaya hai \uD83D\uDE4F":"Neeche likha maal dispatch ho gaya hai \uD83D\uDE4F");
+  var foot="\n"+WA_LINE+"\n*Kul: "+G.order.length+" party \u00b7 "+G.lots+" lot \u00b7 "+fmtN(G.pcs)+" saree*\n\n_"+B.company+"_"+(B.phone?"\n\uD83D\uDCDE "+B.phone:"");
+  return(head+"\n"+body+foot).replace(/\n{3,}/g,"\n\n").trim();
+}
+function _dspBar(){
+  if(!kwCanSend())return"";
+  var nT=_dspToday().length,nL=csFloorRows("dispatch").length;
+  return'<div style="display:flex;gap:7px;margin-top:8px">'
+    +'<button onclick="dspOpen(\'today\')" style="flex:1;background:#075E54;color:#fff;border:none;padding:10px 8px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.35">\uD83E\uDD1D Broker ko: aaj ka dispatch'
+    +'<div style="font-size:9.5px;font-weight:600;opacity:.85">'+nT+' parchi aaj dispatch hui</div></button>'
+    +'<button onclick="dspOpen(\'list\')" style="flex:1;background:#25D366;color:#fff;border:none;padding:10px 8px;border-radius:10px;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;line-height:1.35">\uD83D\uDCF2 Broker ko: dispatch list'
+    +'<div style="font-size:9.5px;font-weight:600;opacity:.85">'+nL+' parchi list me (bill baaki)</div></button></div>';
+}
+function dspOpen(kind){
+  if(!kwCanSend())return toast("Permission nahi hai","warn");
+  var rows=kind==="today"?_dspToday():csFloorRows("dispatch");
+  var G=_dspGroups(rows);window._dspG=G;window._dspK=kind;_kwSent={};
+  if(!G.length)return toast(kind==="today"?"Aaj abhi kuch dispatch nahi hua":"Dispatch list khaali hai","warn");
+  _kwSheet("m-dsp-wa","\uD83D\uDE9A "+(kind==="today"?"Aaj ka dispatch \u2014 broker ko":"Dispatch list \u2014 broker ko"),
+    G.length>1?(G.length+" broker \u2014 har ek ko alag message, ek-ek karke bhejo"):"Message dekh lo, phir bhejo",_dspBody());
+}
+function _dspBody(){
+  return(window._dspG||[]).map(function(G,i){
+    return _kwCard(i,G.name||(G.party?G.party+" (broker nahi)":"Bina broker"),G.order.length+" party \u00b7 "+G.lots+" lot \u00b7 "+fmtN(G.pcs)+" saree",G.phone,dspBrokerMsg(G,window._dspK==="today"),"dspSend",
+      G.name?null:"Is order par broker nahi \u2014 party ka number nahi, bhejte waqt poochhega");
+  }).join("");
+}
+function _dspSaveNum(G,num){try{var brk=(STATE.brokers||[]).find(function(x){return x.id===G.key});if(brk&&!brk.phone){brk.phone=num;brk._ts=_bumpTs(brk);persist();G.phone=num}}catch(e){}}
+function dspSend(i){
+  var G=(window._dspG||[])[i];if(!G)return;
+  _kwSent["dspSend"+i]=true;
+  try{actPush({act:"wa_dispatch",col:"csSlips",rec:G.key,label:(G.name||"Bina broker")+" \u2014 dispatch",note:G.order.length+" party \u00b7 "+G.lots+" lot \u00b7 "+G.pcs+" saree"})}catch(e){}
+  var b=document.getElementById("m-dsp-wa-body");if(b)b.innerHTML=_dspBody();
+  openWA(G.phone,dspBrokerMsg(G,window._dspK==="today"),function(num){_dspSaveNum(G,num)});
+}
+async function _dspAskWa(csId){
+  if(!kwCanSend())return;
+  var r=null;try{r=csFindSlip(csId)}catch(e){}if(!r||!r.slip||!r.slip.csDispReady)return;
+  var G=_dspGroups([r])[0];if(!G)return;
+  var who=G.name?G.name:"broker";
+  var ok=await appConfirm("Broker ko WhatsApp?",(r.slip.csNo||"")+" ("+(r.custName||(r.order&&r.order.custName)||"")+", "+fmtN(_dspPcs(r))+" saree) dispatch ho gayi.\n\n"+who+" ko WhatsApp bhejein?","\uD83D\uDCF2","Haan, bhejo","","Nahi");
+  if(!ok)return;
+  try{actPush({act:"wa_dispatch",col:"csSlips",rec:r.slip.csId,label:(G.name||"Bina broker")+" \u2014 "+(r.slip.csNo||""),note:fmtN(_dspPcs(r))+" saree"})}catch(e){}
+  openWA(G.phone,dspBrokerMsg(G,false),function(num){_dspSaveNum(G,num)});
+}
+/* All Slips: dispatch hui parchi par saaf likha */
+function _dspSlipChip(row){
+  var sl=row&&row.slip;if(!sl)return"";var at=_dspAt(sl);if(!at)return"";
+  var d=new Date(at),t=fmtDate(_dspDay(at))+", "+d.toLocaleTimeString("en-IN",{hour:"numeric",minute:"2-digit"});
+  var by=(sl.csDispReady&&sl.csDispReady.by)||"";
+  if(sl.csDispReady)return'<div style="margin-top:5px;display:inline-block;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800">\uD83D\uDE9A Dispatch ho gayi \u00b7 '+esc(t)+(by?' \u00b7 '+esc(by):'')+' \u2014 bill baaki</div>';
+  return'<div style="margin-top:5px;display:inline-block;background:#ECFDF5;color:#047857;border:1px solid #A7F3D0;border-radius:7px;padding:3px 8px;font-size:11px;font-weight:800">\uD83D\uDE9A Dispatch '+esc(t)+'</div>';
+}
+/* ══ 1.45.617: SIMPLE HISAAB SE ORDER (PDF) ══
+   Kuldeep order sirf Simple Hisaab me likhe. Uski PDF (ek ya kai) Orders me
+   daalo -> wahi order number (D/531, B/.., S/..) se ERP me order + lot ban
+   jaate hain, aur aage Pending Lots -> parchi -> cutting -> packing ->
+   dispatch -> Simple Hisaab bill, sab wahi raasta.
+   Line: "FS-FRENDY CHIFFON (SAIYARA RANGE) - P--80 X 6 (RAMA X)"
+     item (range) - P(=parchi baaki) / parchi no -- 80 pcs X 6 colour, (RAMA X)= RAMA nahi
+   Agli line "HASTE: UMESH BHAI - 98.." -> lot ka remark, aur khatawala number. */
+function _soCan(){try{return!!(STATE.user&&(STATE.user.role==="admin"||hasPerm("sales_order")||_dlImpCan()))}catch(e){return false}}
+function _soDate(t){var m=String(t||"").match(/(\d{1,2})-(\d{1,2})-(\d{4})/);return m?m[3]+"-"+("0"+m[2]).slice(-2)+"-"+("0"+m[1]).slice(-2):""}
+/* 1.45.628: Unit PCS = rate ek saree ka. ERP me rate metre ka hota hai, isliye
+   rate / cut (₹180/pc, cut 6 -> ₹30/m). Rakam wahi rehti hai. */
+function _shPerPc(L){
+  if(!L||!/^(PCS?|NOS|PIECES?)$/i.test(String(L.unit||""))||!(Number(L.cut)>0)||L.ratePc)return;
+  L.ratePc=Number(L.rate)||0;L.rate=Math.round(L.ratePc/Number(L.cut)*10000)/10000;
+  if(L.remark!==undefined)L.remark=[L.remark,"Rate \u20B9"+L.ratePc+"/pc"].filter(Boolean).join(" \u00b7 ");
+}
+function _soParse(lines){
+  var T=lines.join("\n"),o={lines:[]};
+  var g=function(re){var m=T.match(re);return m?String(m[1]).trim():""};
+  o.ordNo=g(/Order No\s*:\s*([A-Za-z]{1,4}\s*\/\s*\d+)/).replace(/\s+/g,"").toUpperCase();
+  o.date=_soDate(g(/Order Date\s*:\s*([\d-]+)/));
+  var si=-1;for(var q=0;q<lines.length;q++)if(/SALES ORDER/i.test(lines[q])){si=q;break}
+  var pl=si>=0?(lines[si+1]||""):"";
+  o.party=pl.split(/\s{2,}Order No/i)[0].trim();
+  var addr=[];for(var k=si+2;si>=0&&k<lines.length&&k<si+8;k++){var L0=lines[k];if(/GSTIN|Broker\s*:/i.test(L0))break;addr.push(L0.split(/\s{2,}Order Date/i)[0].trim())}
+  o.address=addr.filter(Boolean).join(", ");
+  var after=si>=0?lines.slice(si).join("\n"):T,gm=after.match(/GSTIN\s*:\s*([0-9A-Z]{15})/);o.gstin=gm?gm[1]:"";
+  var br=g(/Broker\s*:\s*(.*?)(?:\s{2,}Transport\b|$)/m),bm=br.match(/^(.*?)[\s-]*0?(\d{10})\s*$/);
+  o.broker=(bm?bm[1]:br).replace(/[\s-]+$/,"").trim();o.brokerPh=bm?bm[2]:"";
+  if(/^\*?\s*DIRECT$/i.test(o.broker)){o.broker="";o.brokerPh="";o.direct=true}
+  o.haste=g(/Haste\s*:(.*?)(?:Booking To\b|$)/m);
+  o.transport=g(/Transport\s*:\s*(.*?)\s*$/m);o.bookTo=g(/Booking To\s*:\s*(.*?)\s*$/m);
+  o.discPct=+(g(/Discount\s*@\s*([\d.]+)\s*%/)||0);
+  o.net=_shN(g(/Net Amt\s*:\s*([\d,]+\.\d+)/));
+  /* 1.45.629: Remarks me "OC" = order cancel */
+  o.remarks=g(/Remarks\s*:[ \t]*([^\n]*)/);o.oc=/\bO\.?\s?C\b|ORDER\s*CANCEL/i.test(o.remarks);
+  var IRE=/^\s*(\d{1,3})\s+(.+?)\s+(\d{4,8})\s+(\d+(?:\.\d+)?)\s+(\d[\d,]*)\s+([\d,]+\.\d+)\s+([A-Za-z]{2,5})\s+([\d,]+\.\d+)\s+([\d,]+\.\d+)\s*$/;
+  var STOP=/^\s*(Discount\s*@|Payment within|Note\s*:|Total\s*:|Remarks\s*:|Bank Name|In Words)/i,cur=null;
+  lines.forEach(function(l){
+    var m=String(l).match(IRE);
+    if(m){cur={sr:+m[1],desc:m[2].trim(),cont:[],cut:+m[4],pcs:_shN(m[5]),mtrs:_shN(m[6]),unit:String(m[7]).toUpperCase(),rate:_shN(m[8]),amount:_shN(m[9])};o.lines.push(cur);return}
+    if(STOP.test(l)){cur=null;return}
+    if(cur&&String(l).trim())cur.cont.push(String(l).trim());
+  });
+  o.lines.forEach(_soLineParse);
+  o.lines.forEach(_shPerPc);
+  return o;
+}
+/* 1.45.619: Simple Hisaab ke order ki line, jitne roop dekhe:
+   "FRENDY CHIFFON (SAIYARA RANGE) - P--80 X 6 (RAMA X)"
+   "FRENDY CHIFFON (SAIYARA RANGE) - P--RAMA(100)(A, B, C)80 X 3"
+   "FRENDY CHIFFON (DARK) - (4694)--80X6 - PETROL, GOLD, RED, RAMA, CHEERY, NEWWINE - LOT-6"
+   "FRENDY CHIFFON (SAIYARA RANGE) - (4845)--60X6 - RAMA-X - LOT-8"
+   "FRENDY CHIFFON (-) - PRG--11000 SAREES"   (open order; Pcs khaane me bacha hua)
+   Agli line(ein) colour list ka hi hissa ho sakti hain; "HASTE: .." alag. */
+function _soLineParse(L){
+  var hasteL=[],tail=[];(L.cont||[]).forEach(function(c){if(/^\s*HASTE\b/i.test(c))hasteL.push(c);else tail.push(c)});
+  var d=(L.desc+" "+tail.join(" ")).replace(/^\s*[A-Z]{1,3}\s*-\s*/,"").replace(/\s+/g," ").trim(),rest="";
+  L.pending=false;L.prg=false;L.parchi=[];L.qty=[];L.excl=[];L.fixed=[];L.spec=[];L.lot="";L.prgTotal=0;
+  var rp=d.match(/^([^(]*?)\s*\(([^)]*)\)(.*)$/);
+  if(rp&&!/^\s*\d[\d,\s]*$/.test(rp[2])){L.item=rp[1].replace(/[\s-]+$/,"").trim();L.range=rp[2].replace(/\bRANGE?\b|\bRANG\b/ig,"").trim();if(/^-*$/.test(L.range))L.range="";rest=rp[3]}
+  else{var di=d.search(/\s-\s*(PRG|P\b|\(?\d{3,6})/i);var pre=di>=0?d.slice(0,di):d;rest=di>=0?d.slice(di):"";
+    var parts=pre.split(/\s+-\s+/);L.range=parts.length>1?parts.pop().trim():"";L.item=parts.join(" - ").trim()}
+  rest=rest.replace(/^\s*-\s*/,"");
+  /* 1.45.622: "SR--(4837)" -- parchi se pehle chhota sa nishaan */
+  var tg=rest.match(/^([A-Z]{1,4})\s*-+\s*(?=\(?\s*\d{3,6}|P\b)/i);if(tg&&!/^(PRG|P)$/i.test(tg[1])){L.tag=tg[1].toUpperCase();rest=rest.slice(tg[0].length)}
+  var st=rest.match(/^(PRG\b|P\b|\(?\s*\d{3,6}(?:\s*[,\/&]\s*\d{3,6})*\s*\)?)/i);
+  if(st){if(/^PRG$/i.test(st[1]))L.prg=true;else if(/^P$/i.test(st[1]))L.pending=true;else L.parchi=_shParchiNos(st[1]);rest=rest.slice(st[0].length)}
+  rest=rest.replace(/^\s*-+\s*/,"");
+  if(L.prg){var pt=rest.match(/(\d[\d,]*)/);L.prgTotal=pt?_shN(pt[1]):0;rest=""}
+  var lm=rest.match(/\bLOT\s*-?\s*(\d+)\b/i);if(lm){L.lot="LOT-"+lm[1];rest=rest.replace(lm[0]," ")}
+  var hi=rest.match(/\bHASTE\s*[-:]\s*([A-Za-z][A-Za-z .]*?)(?=\s*-|\s*\(|\s*$)/i);L.hasteIn="";if(hi){L.hasteIn=hi[1].trim();rest=rest.replace(hi[0]," ")}
+  L.lumpWord=/\bLUMP\b/i.test(rest);rest=rest.replace(/\bLUMP\b/ig," ");
+  var tp=rest.match(/(\d+(?:\.\d+)?)\s*MTR\s*X\s*(\d+)\s*T\.?\s*P\b\.?/i);L.tp=null;if(tp){L.tp={mtr:+tp[1],n:+tp[2]};rest=rest.replace(tp[0]," ")}
+  rest=rest.replace(/\(\s*L\s*-?\s*\.?\d[\d.]*\s*\)/ig," ");
+  /* bahar ka cancel: "RAMA-X", "RAMA X" */
+  var out="",depth=0;for(var q=0;q<rest.length;q++){var ch=rest[q];if(ch==="(")depth++;if(ch===")")depth=Math.max(0,depth-1);out+=depth?ch:ch}
+  rest=rest.replace(/(^|[,\-\s])([A-Za-z][A-Za-z.&']*(?:\s+[A-Za-z][A-Za-z.&']*)*?)\s*-?\s*X\b(?!\s*\d)(?![^(]*\))/g,function(all,pre,nm){L.excl.push(nm.trim());return pre+" "});
+  var re=/\(([^)]*)\)|(\d{1,4})\s*[Xx]\s*(\d{1,3})\b|([A-Za-z][A-Za-z.&']*(?:\s+[A-Za-z][A-Za-z.&']*)*)|(-+)/g,m,wl=[],grp=null;
+  var flush=function(){if(!wl.length)return;var lastS=L.spec[L.spec.length-1];
+    if(lastS&&!lastS.names)lastS.names=wl.slice();else grp=wl.slice();wl=[]};
+  while((m=re.exec(rest))){
+    if(m[1]!=null){
+      var inner=m[1].trim();
+      if(/^\d+$/.test(inner)){if(wl.length){L.fixed.push({name:wl.pop(),qty:+inner})}continue}
+      flush();
+      var nm=[];inner.split(/[,\/]/).forEach(function(t){t=t.trim();if(!t)return;var x=t.match(/^(.+?)\s*-?\s*(X|CANCEL(?:LED)?|NAHI|NO)$/i);if(x)L.excl.push(x[1].trim());else nm.push(t)});
+      if(nm.length)grp=nm;continue;
+    }
+    if(m[2]!=null){var nmz=grp||(wl.length?wl.slice():null);L.spec.push({names:nmz,per:+m[2],n:+m[3]});L.qty.push({per:+m[2],n:+m[3]});grp=null;wl=[];continue}
+    if(m[4]!=null){var w=m[4].trim();if(/^(SAREES?|PCS|BAKI|REST|ALL|MTR|X|T\.?P|TP)$/i.test(w))continue;wl.push(w);continue}
+    if(m[5]!=null){flush()}
+  }
+  flush();
+  if(grp&&L.spec.length&&!L.spec[L.spec.length-1].names)L.spec[L.spec.length-1].names=grp;
+  L.names=!L.spec.length&&grp?grp:null;
+  L.extra=Number(L.cut)>0&&Number(L.cut)<2;
+  var c=hasteL.join(" ");
+  var hm=c.match(/HASTE\s*:?\s*(.+?)\s*$/i);
+  L.haste=hm?hm[1].trim():"";
+  var hp=L.haste.match(/(\d{10})/);L.hastePh=hp?hp[1]:"";L.hasteName=L.haste.replace(/[\s-]*\d{10}.*$/,"").trim();
+  if(!L.haste&&L.hasteIn){L.haste=L.hasteIn;L.hasteName=L.hasteIn}
+  L.remark=[L.lot,L.lumpWord?"LUMP \u2014 maal cut nahi karna":"",L.tp?(L.tp.mtr+" MTR X "+L.tp.n+" T.P"):"",L.hasteIn&&!c?"HASTE: "+L.hasteIn:"",c.trim()].filter(Boolean).join(" \u00b7 ");
+}
+function _soFindItem(name){
+  var n=_shIn(name),its=(STATE.items||[]).filter(function(x){return x&&!x._deleted});
+  var ex=its.filter(function(x){return _shIn(x.name)===n});if(ex.length)return ex[0];
+  var ct=its.filter(function(x){var a=_shIn(x.name);return a&&n&&(a.indexOf(n)>=0||n.indexOf(a)>=0)});
+  return ct.length===1?ct[0]:null;
+}
+function _soPlanLine(L){
+  var PL={L:L,err:"",need:false,cols:[],item:null,why:[]};
+  var it=_soFindItem(L.item);if(!it){PL.err="Item \""+L.item+"\" ERP me nahi mila";return PL}
+  PL.item=it;
+  if(L.prg){PL.prg=true;return PL}
+  /* 1.45.630: METALIC / METALLIC jaisi spelling -- dohre akshar ek maano */
+  var rn1=function(x){return _shRn(x).replace(/(.)\1+/g,"$1")};
+  var rc=[];(it.colours||[]).forEach(function(c,idx){if(c&&!c._deleted&&!c.discontinued&&_shRn(c.range)===_shRn(L.range))rc.push({idx:idx,c:c})});
+  if(!rc.length)(it.colours||[]).forEach(function(c,idx){if(c&&!c._deleted&&!c.discontinued&&rn1(c.range)===rn1(L.range))rc.push({idx:idx,c:c})});
+  if(!rc.length){PL.err=it.name+" me range \""+L.range+"\" nahi mili";return PL}
+  PL.range=rc[0].c.range||"";
+  PL.cols=rc.map(function(x){return{idx:x.idx,sku:x.c.sku,name:x.c.name,on:false,qty:0}});
+  var nz=function(x){return String(x||"").toUpperCase().replace(/[^A-Z0-9]/g,"")};
+  var find=function(n){var t=nz(n);return PL.cols.filter(function(c){return nz(c.name)===t})[0]||PL.cols.filter(function(c){return _shColMatch(c.name,[n])})[0]};
+  var used={},miss=[];
+  L.excl.forEach(function(n){var c=find(n);if(c)used[c.sku]="x";else miss.push(n)});
+  L.fixed.forEach(function(f){var c=find(f.name);if(!c){miss.push(f.name);return}c.on=true;c.qty=f.qty;used[c.sku]=1});
+  var free=function(){return PL.cols.filter(function(c){return!used[c.sku]})};
+  L.spec.forEach(function(sp){
+    /* 1.45.623: ek colour do baar likha = us colour me do lot (40 + 40) */
+    if(sp.names){var got=0,seen={};sp.names.forEach(function(n){var c=find(n);if(!c){miss.push(n);return}c.on=true;c.qty=seen[c.sku]?c.qty+sp.per:sp.per;seen[c.sku]=1;used[c.sku]=1;got++});
+      if(got!==sp.n){PL.need=true;PL.why.push(sp.per+" X "+sp.n+": "+got+" colour mile")}}
+    else{var fr=free();
+      if(fr.length===sp.n)fr.forEach(function(c){c.on=true;c.qty=sp.per;used[c.sku]=1});
+      else{PL.need=true;PL.why.push("PDF me "+sp.n+" colour, range me "+fr.length+" bache");fr.slice(0,sp.n).forEach(function(c){c.on=true;c.qty=sp.per;used[c.sku]=1})}}
+  });
+  if(!L.spec.length&&!L.fixed.length&&L.names&&L.names.length){
+    var nc=[];L.names.forEach(function(n){var c=find(n);if(c&&nc.indexOf(c)<0)nc.push(c);else if(!c)miss.push(n)});
+    if(nc.length&&L.pcs%nc.length===0){nc.forEach(function(c){c.on=true;c.qty=L.pcs/nc.length})}else{PL.need=true;PL.why.push("Colour ki ginti likhi nahi")}
+  }else if(!L.spec.length&&!L.fixed.length){PL.need=true;PL.why.push("Line me ginti (80 X 6) nahi");var fr2=free(),ea=fr2.length?Math.floor(L.pcs/fr2.length):0;fr2.forEach(function(c){c.on=true;c.qty=ea})}
+  if(miss.length){PL.need=true;PL.why.push("Range "+PL.range+" me nahi mile: "+miss.join(", "))}
+  var sum=PL.cols.reduce(function(s,c){return s+(c.on?c.qty:0)},0);
+  if(sum!==L.pcs){PL.need=true;PL.why.push("Colour ki ginti "+sum+", PDF me "+L.pcs)}
+  return PL;
+}
+function _soLotSig(itemId,range,cut,rate,pcs){return[itemId,_shRn(range),Number(cut)||0,Number(rate)||0,Number(pcs)||0].join("|")}
+function _soPlan(o){
+  var P={o:o,lines:[],errs:[],warns:[],ok:false,need:false};
+  if(!o.ordNo){P.errs.push("Order No nahi padha gaya");return P}
+  if(!o.lines.length){P.errs.push("Order me koi line nahi padhi gayi");return P}
+  var ex=(STATE.orders||[]).find(function(x){return x&&!x._deleted&&x.status!=="deleted"&&String(x.orderNo||"").replace(/\s+/g,"").toUpperCase()===o.ordNo});
+  P.exists=ex||null;
+  if(o.oc){
+    if(!ex){P.skip=true;P.skipWhy="OC (order cancel) \u2014 ERP me ye order hai hi nahi";return P}
+    if(/^(fulfilled|cleared|cancelled|deleted)$/.test(String(ex.status||""))){P.skip=true;P.skipWhy="OC \u2014 ERP me pehle se band hai";return P}
+    P.oc=true;P.ok=true;P.need=true;P.add=[];P.changes=[];P.dels=[];P.cust={id:ex.custId,name:ex.custName};P.smId=ex.salesmanId||"x";return P;
+  }
+  var cust=null;
+  if(o.gstin)cust=(STATE.customers||[]).find(function(c){return c&&!c._deleted&&String(c.gstin||"").toUpperCase()===o.gstin});
+  if(!cust&&o.party)cust=(STATE.customers||[]).find(function(c){return c&&!c._deleted&&_rcvNorm(c.name)===_rcvNorm(o.party)});
+  P.cust=cust||null;P.newCust=!cust;
+  if(ex&&cust&&ex.custId&&ex.custId!==cust.id)P.errs.push("ERP me "+o.ordNo+" kisi aur party ("+ex.custName+") ka hai");
+  var brk=null,bph=_rcvDig(o.brokerPh);
+  if(o.broker||bph){
+    if(bph)brk=(STATE.brokers||[]).find(function(b){return b&&!b._deleted&&(_rcvDig(b.phone)===bph||_rcvDig(b.whatsapp)===bph)});
+    if(!brk&&o.broker)brk=(STATE.brokers||[]).find(function(b){return b&&!b._deleted&&_rcvNorm(b.name)===_rcvNorm(o.broker)});
+  }
+  P.brk=brk||null;P.newBrk=!brk&&!!o.broker;
+  var pfx=(o.ordNo.match(/^[A-Z]+\//)||[""])[0];
+  var pl=pfx.replace(/[^A-Z]/g,"");
+  var sm=(STATE.users||[]).filter(function(u){return u&&!u._deleted&&u.active!==false&&pl&&String(u.orderPrefix||"").toUpperCase().replace(/[^A-Z]/g,"")===pl});
+  P.smId=ex&&ex.salesmanId?ex.salesmanId:(sm[0]?sm[0].id:"");
+  if(!P.smId)P.warns.push(pfx+" series kisi salesman ki nahi \u2014 salesman chuno");
+  var hasPrg=o.lines.some(function(L){return L.prg});
+  P.open=hasPrg||!!(ex&&ex.type==="open");
+  if(ex&&ex.type!=="open"&&hasPrg)P.errs.push("PDF me PRG (open order) hai, par ERP me "+o.ordNo+" fixed order hai");
+  var used={},have=[];
+  if(ex){
+    var by={};
+    if(ex.type==="open")(ex.programmes||[]).forEach(function(p){if(!p||p._deleted)return;var k=p.lotGroupId||p.id;if(!by[k]){by[k]={itemId:p.itemId,range:p.range,cut:p.cut,rate:p.rate,pcs:0};have.push(by[k])}by[k].pcs+=Number(p.pcs)||0});
+    else(ex.items||[]).forEach(function(it){var k=it.lotUid||("i"+it.lotIndex);if(!by[k]){by[k]={itemId:it.itemId,range:it.range,cut:it.cut,rate:it.rate,pcs:0};have.push(by[k])}by[k].pcs+=Number(it.pcs)||0});
+  }
+  o.lines.forEach(function(L){
+    var PL=_soPlanLine(L);P.lines.push(PL);
+    if(PL.err||PL.prg)return;
+    if(ex&&L.parchi.length){var idx0=_shSlipIdx(),allIn=L.parchi.every(function(n){var r=idx0[String(parseInt(n,10))];return r&&r.order&&r.order.id===ex.id});if(allIn){PL.have=true;return}}
+    if(ex){var sg=_soLotSig(PL.item.id,L.range,L.cut,L.rate,L.pcs);
+      var hi=have.findIndex(function(h,ix){return!used[ix]&&_soLotSig(h.itemId,h.range,h.cut,h.rate,h.pcs)===sg});
+      if(hi>=0){used[hi]=1;PL.have=true}}
+    if(!PL.have&&!L.pending&&L.parchi.length)(P._pw=P._pw||[]).push(L.parchi.join("+"));
+  });
+  if(P._pw)P.warns.push("Parchi "+P._pw.join(", ")+" likhi hai par ERP me ye lot nahi \u2014 naye lot banenge");
+  P.lines.forEach(function(PL){if(PL.err)P.errs.push(PL.err)});
+  /* 1.45.621: open order ka programme ERP me hi banta hai (Programme Lot -> parchi ->
+     Simple Hisaab). Isliye PDF se sirf PRG (kul) aata hai, programme line nahi. */
+  if(P.open){P.progSkip=P.lines.filter(function(PL){return!PL.prg}).length;P.lines.forEach(function(PL){if(!PL.prg){PL.err="";PL.skipProg=true}});P.errs=P.errs.filter(function(e){return!/ERP me nahi mila|range ".*" nahi mili/.test(e)});P.warns=P.warns.filter(function(w){return!/likhi hai par ERP/.test(w)})}
+  if(ex&&ex.type!=="open"&&!P.errs.length)_soDiffFixed(P,ex);
+  P.add=P.lines.filter(function(PL){return!PL.err&&!PL.have&&!PL.prg&&!PL.skipProg});
+  /* Open order: kul = PRG me bacha + saare programme ki line (extra nahi) */
+  P.openItems=[];
+  if(P.open)P.lines.forEach(function(PL){
+    if(!PL.prg||PL.err)return;
+    var prog=P.lines.filter(function(Q){return!Q.prg&&!Q.err&&Q.item&&Q.item.id===PL.item.id}).reduce(function(s,Q){return s+(Number(Q.L.pcs)||0)},0);
+    var tot=Number(PL.L.prgTotal)||((Number(PL.L.pcs)||0)+prog);PL.total=tot;PL.prog=prog;
+    if(PL.L.prgTotal&&PL.L.prgTotal!==(Number(PL.L.pcs)||0)+prog)P.warns.push(PL.item.name+": PRG kul "+PL.L.prgTotal+", par programme "+prog+" + baaki "+PL.L.pcs+" = "+((Number(PL.L.pcs)||0)+prog));
+    P.openItems.push({itemId:PL.item.id,itemName:PL.item.name,totalPcs:tot,rate:Number(PL.L.rate)||0});
+    if(ex&&ex.type==="open"){var oi=(ex.openItems||[]).find(function(x){return x.itemId===PL.item.id});
+      if(!oi)P.warns.push(PL.item.name+": ERP ke open order me ye item nahi \u2014 jud jayega");
+      else if(Number(oi.totalPcs)!==tot)P.warns.push(PL.item.name+": Simple Hisaab ke hisaab se kul "+tot+", ERP me "+oi.totalPcs+" \u2014 ERP me "+tot+" ho jayega");}
+  });
+  if(P.open&&!hasPrg&&!ex)P.errs.push("Open order ki PRG line nahi mili");
+  var totChange=P.warns.some(function(w){return/ho jayega|jud jayega/.test(w)});
+  var nCh=(P.changes||[]).length+(P.dels||[]).length;
+  if(ex&&!P.add.length&&!P.errs.length&&!totChange&&!nCh){P.skip=true;return P}
+  P.need=P.add.some(function(PL){return PL.need})||P.newCust||P.newBrk||!P.smId||nCh>0;
+  P.ok=!P.errs.length;
+  return P;
+}
+async function soImport(inp){
+  var files=inp&&inp.files?[].slice.call(inp.files):[];if(inp)inp.value="";if(!files.length)return;
+  if(!_soCan()){toast("Permission nahi","er");return}
+  toast("Padh raha hoon\u2026 "+files.length+" file","ok");
+  var os=[],bad=[];
+  for(var i=0;i<files.length;i++){
+    var f=files[i];
+    try{
+      var pages=await _pdfPages(await f.arrayBuffer()),cur=null,got=0;
+      pages.forEach(function(ls){
+        var no=((ls.join("\n").match(/Order No\s*:\s*([A-Za-z]{1,4}\s*\/\s*\d+)/)||[])[1]||"").replace(/\s+/g,"").toUpperCase();
+        if(!no){if(cur)cur.ls=cur.ls.concat(ls);return}
+        if(cur&&cur.no===no){cur.ls=cur.ls.concat(ls);return}
+        cur={no:no,ls:ls};os.push(cur);got++;
+      });
+      if(!got)bad.push(f.name+(pages.join("\n").indexOf("Invoice No")>=0?" (ye bill hai \u2014 Dispatch/Sales me daalo)":" (Order No nahi mila)"));
+    }catch(e){bad.push(f.name+" ("+(e.message||"padhi nahi gayi")+")")}
+  }
+  var seen={},list=[];os.forEach(function(x){if(seen[x.no])return;seen[x.no]=1;list.push(_soParse(x.ls))});
+  if(!list.length){toast("Koi order nahi mila"+(bad.length?" \u2014 "+bad.join(", "):""),"er");return}
+  window._soP=list.map(_soPlan);window._soBad=bad;_soShow();
+}
+function _soSmOpts(sel){
+  return(STATE.users||[]).filter(function(u){return u&&!u._deleted&&u.active!==false}).map(function(u){return'<option value="'+u.id+'"'+(u.id===sel?" selected":"")+'>'+esc(u.name||"")+(u.orderPrefix?" ("+esc(u.orderPrefix)+")":"")+'</option>'}).join("");
+}
+function _soShow(){
+  var PP=window._soP||[];rmEl("m-so");
+  var d=document.createElement("div");d.className="ov";d.id="m-so";d.style.zIndex="3200";
+  var nOk=PP.filter(function(P){return P.ok&&!P.skip}).length,nSk=PP.filter(function(P){return P.skip}).length,nErr=PP.filter(function(P){return!P.ok}).length;
+  var card=function(P,pi){
+    if(P.done)return'<div style="background:#ECFDF5;border:1.5px solid #05966944;border-radius:11px;padding:9px 11px;margin-bottom:8px;font-weight:900;font-size:13px">\u2705 '+esc(P.o.ordNo)+' \u00b7 '+esc(P.o.party||"")+' <span class="xs" style="color:#059669">\u2014 ERP me ban gaya</span></div>';
+    var o=P.o,c=P.skip?["#F3F4F6","#6B7280","\u23ED"]:P.ok?(P.need?["#FFFBEB","#B45309","\u26A0\uFE0F"]:["#ECFDF5","#059669","\u2705"]):["#FEF2F2","#DC2626","\u274C"];
+    var h='<div style="background:'+c[0]+';border:1.5px solid '+c[1]+'44;border-radius:11px;padding:9px 11px;margin-bottom:8px">'
+      +'<div style="display:flex;gap:8px;align-items:center">'+(P.ok&&!P.skip&&!P.newCust?'<input type="checkbox" id="so-ck-'+pi+'"'+(P.need?"":" checked")+' style="width:19px;height:19px;accent-color:#059669">':'')
+      +'<div style="flex:1;min-width:0"><div style="font-weight:900;font-size:13px">'+c[2]+' '+esc(o.ordNo)+' \u00b7 '+esc(o.party||"")+'</div>'
+      +'<div class="xs ct3" style="font-weight:700">'+(o.date?fmtDate(o.date)+' \u00b7 ':'')+(o.broker?'\uD83E\uDD1D '+esc(o.broker)+' \u00b7 ':'')+(o.net?'\u20B9'+fmtN(o.net):'')+'</div></div></div>';
+    if(P.skip){h+='<div class="xs" style="font-weight:800;color:#6B7280;margin-top:3px">'+esc(P.skipWhy||"ERP me pehle se hai, saari line bhi \u2014 chhod diya")+'</div></div>';return h}
+    if(P.oc){h+='<div style="margin-top:6px;background:#FEF2F2;border:1.5px solid #FCA5A5;border-radius:9px;padding:7px 9px"><div style="font-size:12.5px;font-weight:900;color:#B91C1C">\uD83D\uDEAB OC \u2014 order cancel</div>'
+      +'<div class="xs" style="font-weight:800;color:#7F1D1D">Simple Hisaab me Remarks: '+esc(o.remarks||"OC")+'. Tick lagao to ERP me bhi order clear hoga \u2014 jo maal baaki hai woh nahi jayega, sirf bani hui parchi cancel hogi.</div></div></div>';return h}
+    P.errs.forEach(function(e){h+='<div class="xs" style="font-weight:800;color:#DC2626;margin-top:3px">'+esc(e)+'</div>'});
+    P.warns.forEach(function(e){h+='<div class="xs" style="font-weight:800;color:#B45309;margin-top:3px">\u26A0 '+esc(e)+'</div>'});
+    if(P.progSkip)h+='<div class="xs" style="font-weight:700;color:#6B7280;margin-top:3px">'+P.progSkip+' programme line chhodi \u2014 programme ERP ke Programme Lot se hi banta hai</div>';
+    if(P.exists&&P.add.length)h+='<div class="xs" style="font-weight:800;color:#2563EB;margin-top:3px">\u2795 '+esc(o.ordNo)+' ERP me hai \u2014 sirf '+P.add.length+(P.open?' naya programme':' nayi line')+' judega</div>';
+    if(P.ok){
+      h+='<div class="xs" style="font-weight:700;margin-top:4px;line-height:1.6">'
+        +(P.newCust?'<div style="background:#F5F3FF;border:1.5px solid #C4B5FD;border-radius:9px;padding:7px 9px;margin:4px 0"><div style="color:#6D28D9;font-weight:900">\u2728 Nayi party: '+esc(o.party)+(o.gstin?' ('+esc(o.gstin)+')':'')+'</div>'
+          +'<button class="btn" style="margin-top:5px;background:#7C3AED;color:#fff;border:none;padding:7px 12px;font-size:12px;font-weight:800;border-radius:8px" onclick="_soNewParty('+pi+')">\uD83D\uDC64 Party ki detail bharo &amp; order banao</button>'
+          +'<div class="xs ct3" style="font-weight:700;margin-top:3px">Naam, GSTIN, pata, broker pehle se bhare'+(_soMktGuess(o.address)?', market: '+esc(_soMktGuess(o.address)):'')+' \u2014 bas dekh ke Save</div></div>':'')
+        +(P.newBrk?'<span style="color:#7C3AED;font-weight:900">\u2728 Naya broker banega: '+esc(o.broker)+(o.brokerPh?' \u00b7 '+esc(o.brokerPh):'')+'</span><br>':'')
+        +(P.exists?'':'Salesman: <select onchange="_soSm('+pi+',this.value)" style="font-size:12px;font-weight:800;padding:2px 5px;border-radius:6px;border:1.5px solid '+(P.smId?'var(--br)':'#F59E0B')+'"><option value="">\u2014 chuno \u2014</option>'+_soSmOpts(P.smId)+'</select>')+'</div>';
+    }
+    if((P.changes||[]).length||(P.dels||[]).length){
+      h+='<div style="margin-top:6px;background:#FFF7ED;border:1.5px solid #FDBA74;border-radius:9px;padding:7px 9px"><div style="font-size:12px;font-weight:900;color:#C2410C">\uD83D\uDD04 Simple Hisaab me badla \u2014 ERP me ye badlega</div>'
+        +(P.changes||[]).map(function(C){var PL=C.PL;return'<div style="margin-top:5px;font-size:12px"><b>'+esc(PL.item.name)+' / '+esc(PL.range)+'</b>'+(C.slipNote?' <span class="xs ct3">\u00b7 '+esc(C.slipNote)+'</span>':'')
+          +(C.d.length?'<div class="xs" style="font-weight:800;color:#9A3412">'+esc(C.d.join(" \u00b7 "))+'</div>':'')
+          +(C.blk.length?'<div class="xs" style="font-weight:800;color:#DC2626">\u26D4 '+esc(C.blk.join(" \u00b7 "))+'</div>':'')+'</div>'}).join("")
+        +(P.dels||[]).map(function(D,di){return'<div style="margin-top:5px;font-size:12px">'+(D.can?'<label style="display:flex;gap:5px;align-items:center"><input type="checkbox" onchange="_soDelTog('+pi+','+di+',this.checked)"'+(D.on?' checked':'')+' style="width:16px;height:16px;accent-color:#DC2626"><span><b style="color:#DC2626">Hatao:</b> '+esc(D.name)+' <span class="xs ct3">(Simple Hisaab me nahi)</span></span></label>'
+          :'<b style="color:#DC2626">Simple Hisaab me nahi:</b> '+esc(D.name)+' <span class="xs" style="color:#DC2626;font-weight:800">\u2014 '+esc(D.why)+', haath se dekho</span>')+'</div>'}).join("")
+        +'</div>';
+    }
+    P.lines.forEach(function(PL,li){
+      var L=PL.L;if(PL.err||PL.skipProg)return;
+      if(PL.prg){h+='<div style="margin-top:6px;background:#EEF2FF;border-radius:8px;padding:6px 8px;border:1px solid #C7D2FE"><div style="font-size:12px;font-weight:900;color:#3730A3">\uD83D\uDCE6 OPEN ORDER \u00b7 '+esc(PL.item.name)+'</div>'
+        +'<div class="xs" style="font-weight:800;color:#3730A3">Kul '+fmtN(PL.total||L.pcs)+' saree \u00b7 programme baaki '+fmtN(L.pcs)+' \u00b7 \u20B9'+L.rate+'</div></div>';return}
+      var onC=PL.cols.filter(function(x){return x.on}),sum=onC.reduce(function(s,x){return s+(parseInt(x.qty,10)||0)},0);
+      h+='<div style="margin-top:6px;background:#fff;border-radius:8px;padding:6px 8px;border:1px solid var(--br)'+(PL.have?';opacity:.55':'')+'">'
+        +'<div style="font-size:12px;font-weight:800">'+(L.extra?'<span style="background:#FDE68A;color:#92400E;border-radius:5px;padding:0 5px;margin-right:4px">Blouse/Lump</span>':'')+(L.tag==="SR"?'<span style="background:#D1FAE5;color:#065F46;border-radius:5px;padding:0 5px;margin-right:4px">SR \u00b7 dukaan par ready</span>':'')+esc(PL.item.name)+' / '+esc(PL.range)+' \u00b7 '+L.pcs+' pcs'+(L.fixed.length||L.qty.length?' ('+esc(L.fixed.map(function(f){return f.name+" "+f.qty}).concat(L.qty.map(function(q){return q.per+" X "+q.n})).join(" + "))+')':'')+' \u00b7 cut '+L.cut+' \u00b7 \u20B9'+(L.ratePc?L.ratePc+'/pc (\u20B9'+L.rate+'/m)':L.rate)+'</div>'
+        +(PL.have?'<div class="xs ct3" style="font-weight:800">'+((P.changes||[]).some(function(C){return C.PL===PL})?'ERP me hai \u2014 badlav upar':'ERP me pehle se, koi badlav nahi')+'</div>':'')
+        +(L.remark?'<div class="xs" style="font-weight:800;color:#0369A1">\uD83D\uDCDD '+esc(L.remark)+'</div>':'')
+        +(PL.why.length&&!PL.have?'<div class="xs" style="font-weight:800;color:#B45309">'+esc(PL.why.join(" \u00b7 "))+'</div>':'');
+      if(!PL.have){
+        if(PL.need)h+='<div style="display:flex;flex-wrap:wrap;gap:5px;margin-top:4px">'+PL.cols.map(function(cc,ci){
+            return'<label style="display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;background:'+(cc.on?'#ECFDF5':'#F9FAFB')+';border:1px solid var(--br);border-radius:6px;padding:3px 5px">'
+              +'<input type="checkbox"'+(cc.on?' checked':'')+' onchange="_soTog('+pi+','+li+','+ci+',this.checked)" style="width:15px;height:15px;accent-color:#059669">'+esc(cc.name)
+              +'<input type="number" min="0" value="'+(cc.on?cc.qty:'')+'" oninput="_soSetQ('+pi+','+li+','+ci+',this.value)"'+(cc.on?'':' disabled')+' style="width:48px;padding:2px 4px;font-size:11.5px;text-align:center;border:1px solid var(--br);border-radius:5px"></label>'}).join("")
+          +'</div><div id="so-sum-'+pi+'-'+li+'" class="xs" style="font-weight:900;margin-top:3px;color:'+(sum===L.pcs?'#059669':'#DC2626')+'">'+(sum===L.pcs?'\u2713 ':'\u26A0 ')+sum+' / '+L.pcs+'</div>';
+        else h+='<div class="xs" style="color:#059669;font-weight:800;margin-top:2px">\u2713 '+esc(onC.map(function(x){return x.name+" "+x.qty}).join(", "))+'</div>'
+          +(PL.cols.length>onC.length?'<div class="xs ct3" style="font-weight:700">Nahi: '+esc(PL.cols.filter(function(x){return!x.on}).map(function(x){return x.name}).join(", "))+'</div>':'');
+      }
+      h+='</div>';
+    });
+    return h+'</div>';
+  };
+  var order=PP.map(function(P,i){return i}).sort(function(a,b){var s=function(P){return P.skip?3:!P.ok?0:P.need?1:2};return s(PP[a])-s(PP[b])});
+  d.innerHTML='<div class="sh" style="max-width:560px;max-height:90vh;display:flex;flex-direction:column"><div style="padding:13px 15px 9px;border-bottom:1px solid var(--br)">'
+    +'<div style="font-weight:900;font-size:15px">\uD83D\uDCE5 Simple Hisaab ke order \u2192 ERP</div>'
+    +'<div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;font-size:12px;font-weight:900"><span style="color:#059669">\u2705 '+nOk+' ban sakte</span><span style="color:#DC2626">\u274C '+nErr+' ruke</span><span style="color:#6B7280">\u23ED '+nSk+' pehle se</span></div>'
+    +((window._soBad||[]).length?'<div class="xs" style="color:#DC2626;font-weight:700;margin-top:4px">Nahi padhi: '+esc(window._soBad.join(", "))+'</div>':'')+'</div>'
+    +'<div style="padding:10px 14px;overflow-y:auto;flex:1">'+order.map(function(i){return card(PP[i],i)}).join("")+'</div>'
+    +'<div style="padding:10px 14px;border-top:1px solid var(--br);display:flex;gap:7px">'
+    +'<button class="btn bp" style="flex:1" onclick="soCreate()">\u2705 Tick wale order ERP me banao</button><button class="btn bgh" onclick="rmEl(\'m-so\')">Band</button></div></div>';
+  _ovOpen(d);
+}
+function _soSm(pi,v){var P=(window._soP||[])[pi];if(!P)return;P.smId=v;var ck=el("so-ck-"+pi);if(ck&&v)ck.checked=true}
+function _soSum(PL){return PL.cols.reduce(function(s,c){return s+(c.on?(parseInt(c.qty,10)||0):0)},0)}
+function _soSetQ(pi,li,ci,v){var PL=window._soP[pi].lines[li];PL.cols[ci].qty=parseInt(v,10)||0;var t=_soSum(PL),b=el("so-sum-"+pi+"-"+li);if(b){b.style.color=t===PL.L.pcs?"#059669":"#DC2626";b.textContent=(t===PL.L.pcs?"\u2713 ":"\u26A0 ")+t+" / "+PL.L.pcs}}
+function _soTog(pi,li,ci,on){var PL=window._soP[pi].lines[li],c=PL.cols[ci];c.on=on;if(on&&!c.qty)c.qty=PL.L.qty[0]?PL.L.qty[0].per:0;_soShow()}
+function _soMake(P){
+  var o=P.o,u=STATE.user||{},now=Date.now();
+  var cust=P.cust;
+  var brk=P.brk;
+  if(!brk&&P.newBrk){brk=stamp({id:uid(),name:o.broker,phone:o.brokerPh||"",commission:0});STATE.brokers.push(brk);P.brk=brk;P.newBrk=false}
+  if(!cust){cust=stamp({id:uid(),name:o.party,gstin:o.gstin||"",state:o.gstin?detState(o.gstin):"",address:o.address||"",phone:"",defaultBrokerId:brk?brk.id:undefined,defaultBrokerName:brk?brk.name:undefined});STATE.customers.push(cust);P.cust=cust;P.newCust=false}
+  var sm=(STATE.users||[]).find(function(x){return x.id===P.smId})||{};
+  var avg=(STATE.settings&&STATE.settings.avgMtrPerTaka)||100;
+  var ex=P.exists,base=0;
+  if(ex&&!P.open&&((P.changes||[]).length||(P.dels||[]).length)){var AC=_soApplyChanges(P);P._chN=AC.n;P._chNotes=AC.notes}
+  if(ex)(ex.items||[]).forEach(function(it){base=Math.max(base,(Number(it.lotIndex)||0)+1)});
+  var items=[],hPh="",hNm="";
+  P.add.forEach(function(PL,k){
+    var L=PL.L,lu=uid();if(!hPh&&L.hastePh){hPh=L.hastePh;hNm=L.hasteName}
+    PL.cols.forEach(function(c){
+      var q=parseInt(c.qty,10)||0;if(!c.on||q<=0)return;
+      var cut=Number(L.cut)||6,rate=Number(L.rate)||0,mtrs=Math.round(q*cut*10)/10;
+      items.push({itemId:PL.item.id,colIdx:c.idx,sku:c.sku,itemName:PL.item.name,colourName:c.name,range:PL.range,pcs:q,cut:cut,rate:rate,mtrs:mtrs,taka:Math.floor(mtrs/avg),amount:Math.round(mtrs*rate),remark:L.remark||"",isExtra:!!L.extra,lotUid:lu,lotIndex:base+k});
+    });
+  });
+  var oh=o.haste?o.haste.match(/(\d{10})/):null;
+  if(P.open)return _soMakeOpen(P,cust,brk,sm,hPh,hNm,oh);
+  if(!items.length)return ex&&P._chN?ex:null;
+  if(ex){
+    ex.items=(ex.items||[]).concat(items);ex.total=ex.items.reduce(function(s,i){return s+(i.amount||0)},0);
+    if(!ex.receiverPhone&&(hPh||(oh&&oh[1])))ex.receiverPhone=hPh||oh[1];
+    stamp(ex);
+    try{actPush({act:"so_lines",col:"orders",rec:ex.id,label:ex.orderNo+" \u2014 Simple Hisaab se "+P.add.length+" line",note:ex.custName})}catch(e){}
+    return ex;
+  }
+  var ord={id:uid(),orderNo:o.ordNo,salesmanId:sm.id||"",salesmanName:sm.name||"",date:o.date||today(),custId:cust.id,custName:cust.name,brkId:brk?brk.id:"",brkName:brk?brk.name:"",
+    receiverPhone:hPh||(oh?oh[1]:""),deliveryPerson:hNm||(o.haste||"").replace(/[\s-]*\d{10}.*$/,"").trim(),
+    notes:["Simple Hisaab se",o.transport?"Transport: "+o.transport:"",o.bookTo?"Booking: "+o.bookTo:"",o.discPct?"Disc "+o.discPct+"%":""].filter(Boolean).join(" \u00b7 "),
+    billingFirm:"",billingTerms:"",deliveryDate:"",deliveryDays:"",deliveryType:"",by:u.name||"",fy:STATE.settings.currentFY||getCurrentFY(),
+    items:items,total:items.reduce(function(s,i){return s+i.amount},0),status:"pending",src:"simplehisaab",type:"fixed"};
+  STATE.orders.push(stamp(ord));
+  try{starCloseOnOrder(cust.id,ord.orderNo)}catch(e){}
+  try{actPush({act:"so_order",col:"orders",rec:ord.id,label:ord.orderNo+" \u2014 Simple Hisaab se",note:cust.name+" \u00b7 "+P.add.length+" lot"})}catch(e){}
+  return ord;
+}
+/* Open order: PRG line = item ka kul (open), baaki line = programme (lot) */
+function _soMakeOpen(P,cust,brk,sm,hPh,hNm,oh){
+  var o=P.o,u=STATE.user||{},ex=P.exists;
+  var progs=[],bmap={},dt=ex?today():(o.date||today());
+  var maxLn=0;if(ex)(ex.programmes||[]).forEach(function(p){maxLn=Math.max(maxLn,Number(p.lotNum)||0)});
+  P.add.forEach(function(PL,k){
+    var L=PL.L,gid=uid(),ln=maxLn+k+1,batch=bmap[L.lot||"_"]||(bmap[L.lot||"_"]=uid());
+    PL.cols.forEach(function(c){
+      var q=parseInt(c.qty,10)||0;if(!c.on||q<=0)return;
+      var cut=Number(L.cut)||6,rate=Number(L.rate)||0;
+      progs.push({id:uid(),lotGroupId:gid,lotNum:ln,date:dt,progBatch:batch,itemId:PL.item.id,itemName:PL.item.name,range:PL.range,colIdx:c.idx,sku:c.sku,colourName:c.name,
+        pcs:q,cut:cut,rate:rate,amount:rate>0?Math.round(q*cut*rate):0,remark:L.remark||"",isExtra:!!L.extra,status:"pending",billId:null,billedPcs:0,bills:[]});
+    });
+  });
+  var setStatus=function(x){try{var st=calcProgStats(x);if(st.remaining<=0&&x.status==="open")x.status="programmed";else if(st.remaining>0&&x.status==="programmed")x.status="open"}catch(e){}};
+  if(ex){
+    if(!ex.programmes)ex.programmes=[];ex.programmes=ex.programmes.concat(progs);
+    P.openItems.forEach(function(n){var oi=(ex.openItems||[]).find(function(x){return x.itemId===n.itemId});if(oi)oi.totalPcs=n.totalPcs;else{ex.openItems=(ex.openItems||[]).concat([n])}});
+    ex.total=ex.programmes.reduce(function(s,p){return s+(p.amount||0)},0);
+    if(!ex.receiverPhone&&(hPh||(oh&&oh[1])))ex.receiverPhone=hPh||oh[1];
+    setStatus(ex);stamp(ex);
+    try{actPush({act:"so_prog",col:"orders",rec:ex.id,label:ex.orderNo+" \u2014 Simple Hisaab se "+P.add.length+" programme",note:ex.custName})}catch(e){}
+    return ex;
+  }
+  var ord={id:uid(),orderNo:o.ordNo,salesmanId:sm.id||"",salesmanName:sm.name||"",date:o.date||today(),custId:cust.id,custName:cust.name,brkId:brk?brk.id:"",brkName:brk?brk.name:"",
+    receiverPhone:hPh||(oh?oh[1]:""),deliveryPerson:hNm||(o.haste||"").replace(/[\s-]*\d{10}.*$/,"").trim(),
+    notes:["Simple Hisaab se",o.transport?"Transport: "+o.transport:"",o.bookTo?"Booking: "+o.bookTo:"",o.discPct?"Disc "+o.discPct+"%":""].filter(Boolean).join(" \u00b7 "),
+    billingFirm:"",billingTerms:"",deliveryDate:"",deliveryDays:"",deliveryType:"",by:u.name||"",fy:STATE.settings.currentFY||getCurrentFY(),
+    type:"open",openItems:P.openItems,items:[],programmes:progs,total:progs.reduce(function(s,p){return s+p.amount},0),status:"open",src:"simplehisaab"};
+  setStatus(ord);
+  STATE.orders.push(stamp(ord));
+  try{starCloseOnOrder(cust.id,ord.orderNo)}catch(e){}
+  try{actPush({act:"so_order",col:"orders",rec:ord.id,label:ord.orderNo+" \u2014 Simple Hisaab se (open)",note:cust.name+" \u00b7 "+P.add.length+" programme"})}catch(e){}
+  return ord;
+}
+/* ══ 1.45.626: Nayi party -- usi waqt party ka form, sab bhara hua (naam, GSTIN,
+   pata, broker, market pate se). Aap market/salesman dekh ke Save karo -> party
+   bhi ban gayi aur order bhi ERP me ban gaya. ══ */
+function _soTok(s){
+  var t=String(s||"").toUpperCase().replace(/[^A-Z0-9]+/g," ").trim().split(" ").filter(Boolean);
+  var stop={TEXTILE:1,TEXTILES:1,MARKET:1,MKT:1,SHOP:1,NO:1,THE:1,ROAD:1,RING:1,SURAT:1,GUJARAT:1,FLOOR:1,BLOCK:1};
+  var out=[],buf="";
+  var cl=function(x){return x.replace(/(.)\1+/g,"$1")};
+  t.forEach(function(w){if(w.length===1&&/[A-Z]/.test(w)){buf+=w;return}if(buf){out.push(cl(buf));buf=""}if(stop[w])return;
+    if(/^\d+$/.test(w))out.push(String(parseInt(w,10)));else out.push(w.replace(/(.)\1+/g,"$1"))});
+  if(buf)out.push(cl(buf));
+  return out;
+}
+function _soMktGuess(addr){
+  var at=_soTok(addr),best="",bn=0;
+  (STATE.markets||[]).forEach(function(m){if(!m||m._deleted||!m.name)return;var mt=_soTok(m.name);if(!mt.length)return;
+    if(mt.every(function(x){return at.indexOf(x)>=0})&&mt.length>bn){best=m.name;bn=mt.length}});
+  return best;
+}
+function _soNewParty(pi){
+  var P=(window._soP||[])[pi];if(!P)return;var o=P.o;
+  if(P.newBrk&&!P.brk){var b=stamp({id:uid(),name:o.broker,phone:o.brokerPh||"",commission:0});STATE.brokers.push(b);P.brk=b;P.newBrk=false;try{lsSave("vs_brokers",STATE.brokers)}catch(e){}}
+  window._soPartyFor=pi;rmEl("m-so");
+  openCust();
+  el("cst-name").value=o.party||"";el("cst-gst").value=o.gstin||"";try{detCstState()}catch(e){}
+  el("cst-addr").value=o.address||"";
+  try{populateCstBrkSel(P.brk?P.brk.id:"")}catch(e){}
+  var mk=_soMktGuess(o.address);
+  try{populateCstMarketSel(mk);if(mk)mktAutoSalesman("cst")}catch(e){}
+  toast(mk?("Market pate se: "+mk+" \u2014 dekh ke Save karo"):"Market chuno, phir Save karo","ok");
+}
+(function(){
+  var sc=saveCust;
+  saveCust=function(){
+    var r=sc.apply(this,arguments);
+    try{
+      var pi=window._soPartyFor;if(pi==null)return r;
+      var P=(window._soP||[])[pi];if(!P)return r;var o=P.o;
+      var c=(STATE.customers||[]).find(function(x){return x&&!x._deleted&&((o.gstin&&String(x.gstin||"").toUpperCase()===o.gstin)||_rcvNorm(x.name)===_rcvNorm(o.party))});
+      if(!c)return r;
+      window._soPartyFor=null;P.cust=c;P.newCust=false;
+      try{hideMod("m-cst")}catch(e){}
+      var bad=P.add.find(function(PL){return _soSum(PL)!==PL.L.pcs});
+      if(P.ok&&(P.exists||P.smId)&&!bad){
+        var made=_soMake(P);
+        if(made){P.done=made.orderNo;persist();try{lsSave("vs_orders",STATE.orders)}catch(e){}try{autoSyncCloud()}catch(e){}try{renderOrders()}catch(e){}
+          toast("\u2705 Party "+c.name+" add ho gayi aur order "+made.orderNo+" ERP me ban gaya","ok")}
+      }else{P.need=true;toast("Party "+c.name+" add ho gayi \u2014 order me kuch dekhna baaki hai","warn")}
+      if((window._soP||[]).some(function(Q){return!Q.done&&!Q.skip&&Q.ok}))setTimeout(_soShow,350);
+    }catch(e){console.warn("so party",e)}
+    return r;
+  };
+})();
+/* ══ 1.45.627: Simple Hisaab me order badla -> wahi PDF dobara daalo.
+   App ERP ke order se milata hai aur farq dikhata hai (pcs, colour, cut, rate,
+   remark, nayi line, hati hui line). Kuldeep dekh ke tick kare to ERP me badlav.
+   Jis colour ka bill ban chuka uski ginti bill se kam nahi hoti; jis lot ki parchi
+   ban chuki use hataya nahi jaata. ══ */
+function _soLotBilled(o,lu){
+  var m={};liveBills().forEach(function(b){if(!b||b._deleted||b.status==="cancelled")return;
+    (b.items||[]).forEach(function(it){if(it&&it.lotUid===lu&&(it.srcOrdId===o.id||b.ordId===o.id||(b.ordIds||[]).indexOf(o.id)>=0))m[it.sku]=(m[it.sku]||0)+(Number(it.dispQty||it.pcs)||0)})});
+  return m;
+}
+function _soDiffFixed(P,ex){
+  var lots=[];try{lots=csOrderLots(ex)}catch(e){}
+  var E=lots.filter(function(l){return!l.cancelled}).map(function(l){
+    var lu=(l.items[0]&&l.items[0].lotUid)||"",sl=[];try{sl=csGetLotSlips(ex,l.key).filter(function(s){return s&&!s.csCancelled})}catch(e){}
+    return{lot:l,lu:lu,its:(ex.items||[]).filter(function(it){return it&&it.lotUid===lu}),slips:sl,nos:sl.map(function(s){return String(parseInt(String(s.csNo||"").replace(/\D/g,""),10))}),used:false};
+  }).filter(function(x){return x.lu&&x.its.length});
+  P.changes=[];P.dels=[];
+  var pick=function(PL,f){return E.find(function(x){return!x.used&&x.its[0].itemId===PL.item.id&&_shRn(x.its[0].range)===_shRn(PL.range)&&f(x)})};
+  P.lines.forEach(function(PL){
+    if(PL.err||PL.prg||PL.skipProg||!PL.item)return;PL.have=false;
+    var L=PL.L,x=null;
+    if(L.parchi.length)x=E.find(function(y){return!y.used&&L.parchi.some(function(n){return y.nos.indexOf(String(parseInt(n,10)))>=0})});
+    var sumE=function(y){return y.its.reduce(function(s,i){return s+(Number(i.pcs)||0)},0)};
+    if(!x)x=pick(PL,function(y){return Number(y.its[0].cut)===Number(L.cut)&&Number(y.its[0].rate)===Number(L.rate)&&sumE(y)===L.pcs});
+    if(!x)x=pick(PL,function(y){return Number(y.its[0].cut)===Number(L.cut)&&Number(y.its[0].rate)===Number(L.rate)});
+    if(!x)x=pick(PL,function(y){return Number(y.its[0].cut)===Number(L.cut)});
+    if(!x)x=pick(PL,function(){return true});
+    if(!x)return;
+    x.used=true;
+    var billed=_soLotBilled(ex,x.lu),d=[],ops=[],blk=[];
+    var bySku={};x.its.forEach(function(i){bySku[i.sku]=i});
+    PL.cols.forEach(function(c){var it=bySku[c.sku],q=c.on?(parseInt(c.qty,10)||0):0,was=it?(Number(it.pcs)||0):0;
+      if(q===was)return;
+      var b=billed[c.sku]||0;
+      if(q<b){blk.push(c.name+": bill "+b+" ho chuka, "+q+" nahi kar sakte");return}
+      d.push(c.name+" "+was+" \u2192 "+q);ops.push({sku:c.sku,col:c,q:q,it:it});});
+    x.its.forEach(function(it){if(!PL.cols.some(function(c){return c.sku===it.sku})){var b=billed[it.sku]||0;
+      if(b>0){blk.push((it.colourName||"")+": bill ho chuka, hata nahi sakte");return}d.push((it.colourName||"")+" "+it.pcs+" \u2192 0");ops.push({sku:it.sku,q:0,it:it})}});
+    var i0=x.its[0];
+    var cutCh=Number(i0.cut)!==Number(L.cut),rateCh=Number(i0.rate)!==Number(L.rate),remCh=(L.remark||"")&&String(i0.remark||"")!==String(L.remark||"");
+    if(cutCh)d.push("Cut "+i0.cut+" \u2192 "+L.cut);
+    if(rateCh)d.push("Rate \u20B9"+i0.rate+" \u2192 \u20B9"+L.rate);
+    if(remCh)d.push("Remark: "+(L.remark||""));
+    if(!d.length&&!blk.length){PL.have=true;return}
+    PL.have=true;
+    var live=x.slips.filter(function(s){return!/^(billed)$/.test(String(s.csStatus||""))});
+    P.changes.push({PL:PL,x:x,d:d,ops:ops,blk:blk,cut:cutCh?Number(L.cut):null,rate:rateCh?Number(L.rate):null,rem:remCh?L.remark:null,
+      slipNote:live.length?("Parchi "+live.map(function(s){return s.csNo}).join(", ")+" ("+live.map(function(s){return csSL(s.csStatus)}).join(", ")+")"):""});
+  });
+  E.forEach(function(x){if(x.used)return;
+    var b=_soLotBilled(ex,x.lu),hasB=Object.keys(b).some(function(k){return b[k]>0}),live=x.slips.length;
+    var i0=x.its[0],nm=(i0.itemName||"")+" / "+(i0.range||"")+" \u00b7 "+x.its.reduce(function(s,i){return s+(Number(i.pcs)||0)},0)+" pcs";
+    P.dels.push({x:x,name:nm,can:!hasB&&!live,why:hasB?"bill ban chuka":(live?"parchi "+x.slips.map(function(s){return s.csNo}).join(", ")+" bani hai":"")});
+  });
+}
+function _soApplyChanges(P){
+  var ex=P.exists,avg=(STATE.settings&&STATE.settings.avgMtrPerTaka)||100,n=0,notes=[];
+  (P.changes||[]).forEach(function(C){
+    var L=C.PL.L,lu=C.x.lu,i0=C.x.its[0];
+    C.ops.forEach(function(op){
+      var it=op.it;
+      if(!it){if(op.q<=0)return;it={itemId:i0.itemId,colIdx:op.col.idx,sku:op.sku,itemName:i0.itemName,colourName:op.col.name,range:i0.range,pcs:0,cut:i0.cut,rate:i0.rate,remark:i0.remark||"",isExtra:!!i0.isExtra,lotUid:lu,lotIndex:i0.lotIndex};ex.items.push(it)}
+      if(op.q<=0){ex.items=ex.items.filter(function(z){return z!==it});return}
+      it.pcs=op.q;
+    });
+    ex.items.forEach(function(it){if(it.lotUid!==lu)return;
+      if(C.cut!=null)it.cut=C.cut;if(C.rate!=null)it.rate=C.rate;if(C.rem!=null)it.remark=C.rem;
+      var c=Number(it.cut)||6;it.mtrs=Math.round((Number(it.pcs)||0)*c*10)/10;it.taka=Math.floor(it.mtrs/avg);it.amount=Math.round(it.mtrs*(Number(it.rate)||0));});
+    /* parchi abhi bani hi hai (cutting shuru nahi) to uski ginti bhi naye order jaisi */
+    C.x.slips.forEach(function(sl){
+      if(String(sl.csStatus||"generated")!=="generated"){if(C.ops.length)notes.push((sl.csNo||"")+" "+csSL(sl.csStatus)+" me hai \u2014 parchi khud dekho");return}
+      var ch=false;C.ops.forEach(function(op){var ln=(sl.lines||[]).find(function(l){return l.sku===op.sku});
+        if(ln&&op.q>0&&Number(ln.pcs)!==op.q){ln.pcs=op.q;ch=true}
+        else if(ln&&op.q<=0){sl.lines=sl.lines.filter(function(l){return l!==ln});ch=true}
+        else if(!ln&&op.q>0){sl.lines.push({sku:op.sku,colourName:op.col.name,pcs:op.q,itemId:i0.itemId,colIdx:op.col.idx,cut:C.cut!=null?C.cut:i0.cut});ch=true}});
+      if(C.cut!=null)(sl.lines||[]).forEach(function(l){l.cut=C.cut;ch=true});
+      if(ch){sl._ts=_bumpTs(sl);try{csMirrorPut(ex,C.x.lot.key,sl,false)}catch(e){}notes.push((sl.csNo||"")+" bhi badli")}
+    });
+    n++;
+  });
+  (P.dels||[]).forEach(function(D){if(!D.can||!D.on)return;ex.items=ex.items.filter(function(it){return it.lotUid!==D.x.lu});n++});
+  if(n){ex.total=ex.items.reduce(function(s,i){return s+(i.amount||0)},0);stamp(ex);
+    try{csSlipSkuFix(ex)}catch(e){}try{csResyncSlips([ex.id])}catch(e){}
+    try{actPush({act:"so_change",col:"orders",rec:ex.id,label:ex.orderNo+" \u2014 Simple Hisaab se badlav",note:(P.changes||[]).map(function(C){return C.d.join(", ")}).join(" | ")})}catch(e){}}
+  return{n:n,notes:notes};
+}
+function _soDelTog(pi,di,on){var D=((window._soP||[])[pi]||{}).dels[di];if(D)D.on=on}
+async function soCreate(){
+  var PP=window._soP||[],made=[],skip=[],ocIds=[];
+  PP.forEach(function(P,pi){
+    var ck=el("so-ck-"+pi);if(!P.ok||P.skip||!ck||!ck.checked)return;
+    if(P.done)return;
+    if(P.oc){ocIds.push(P.exists.id);P.done=P.exists.orderNo;return}
+    if(P.newCust){skip.push(P.o.ordNo+" (pehle nayi party banao)");return}
+    if(!P.exists&&!P.smId){skip.push(P.o.ordNo+" (salesman chuno)");return}
+    var bad=P.add.find(function(PL){return _soSum(PL)!==PL.L.pcs});
+    if(bad){skip.push(P.o.ordNo+" (colour ginti "+_soSum(bad)+" / "+bad.L.pcs+")");return}
+    try{var r=_soMake(P);if(r){made.push(r.orderNo+(P._chN?" (badla)":""));if(P._chNotes&&P._chNotes.length)skip.push(P._chNotes.join(", "))}else skip.push(P.o.ordNo)}catch(e){console.warn("so",e);skip.push(P.o.ordNo+" ("+e.message+")")}
+  });
+  if(ocIds.length){rmEl("m-so");for(var oi=0;oi<ocIds.length;oi++){try{await clearOrder(ocIds[oi])}catch(e){console.warn("oc",e)}}
+    var cl=ocIds.map(function(id){return(STATE.orders||[]).find(function(x){return x.id===id})}).filter(function(x){return x&&x.status==="fulfilled"});
+    if(cl.length)made=made.concat(cl.map(function(x){return x.orderNo+" (OC clear)"}));
+    if(cl.length<ocIds.length)skip.push((ocIds.length-cl.length)+" OC order clear nahi hue");}
+  if(!made.length&&!skip.length){toast("Koi order tick nahi hai","warn");return}
+  persist();try{lsSave("vs_orders",STATE.orders);lsSave("vs_customers",STATE.customers);lsSave("vs_brokers",STATE.brokers)}catch(e){}try{autoSyncCloud()}catch(e){}
+  if(!skip.length)rmEl("m-so");
+  try{renderOrders()}catch(e){}try{csRefreshFlowViews()}catch(e){}
+  toast(made.length+" order ERP me bane/badle"+(made.length?" ("+made.slice(0,6).join(", ")+")":"")+(skip.length?" \u00b7 ruke: "+skip.join(", "):""),skip.length?"warn":"ok");
+}
+(function(){
+  var ro=renderOrders;
+  renderOrders=function(){
+    var r=ro.apply(this,arguments);
+    try{
+      var c=el("ordlst");
+      if(c&&_soCan()&&!el("ord-so")){var d=document.createElement("div");d.id="ord-so";d.style.cssText="padding:0 16px 8px";
+        d.innerHTML='<input type="file" id="so-file" multiple accept=".pdf,application/pdf" style="display:none" onchange="soImport(this)">'
+          +'<button class="btn bp bxs" style="font-size:11.5px" onclick="el(\'so-file\').click()">\uD83D\uDCE5 Simple Hisaab ke order daalo (PDF)</button>';
+        c.parentNode.insertBefore(d,c)}
+    }catch(e){}
+    return r;
+  };
+})();
 function renderNewParty(){
   var c=el("np-body");if(!c)return;
   try{npCheckTasks()}catch(e){}
@@ -28991,6 +29718,10 @@ function csSlipBills(row){
   return out;
 }
 function csSlipBillLine(row){
+  var _dh="";try{_dh=_dspSlipChip(row)}catch(e){}
+  return _dh+_csSlipBillLine0(row);
+}
+function _csSlipBillLine0(row){
   var r=csSlipBills(row);
   if(!r.sure.length&&!r.guess.length)return"";
   var h='<div style="margin-top:6px;display:flex;align-items:center;gap:5px;flex-wrap:wrap">'
