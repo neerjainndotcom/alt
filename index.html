@@ -1,4 +1,4 @@
-<!DOCTYPE html><!--ALTV:1.45.682-->
+<!DOCTYPE html><!--ALTV:1.45.688-->
 <html lang="en">
 <head>
 <meta charset="UTF-8"/>
@@ -137,7 +137,7 @@
 <div class="ov" id="m-mixed-inv" onclick="ovc(event,this)"><div class="sh" style="max-height:96vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📦 Mixed Sarees Inventory</h3><p class="sub">All conversion batches</p></div><button class="btn bgh bsm" onclick="hideMod('m-mixed-inv')">✕</button></div></div><div class="shb" id="mixed-inv-body"></div><div class="shf"><button class="btn bp bfl" onclick="hideMod('m-mixed-inv')">Close</button></div></div></div><div class="ov" id="m-adj" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>Stock Adjustment</h3><p class="sub">Correct variances</p></div><button class="btn bgh bsm" onclick="hideMod('m-adj')">✕</button></div></div><div class="shb" id="adjbod"><div class="fg"><label>Select Item</label><select class="sel" id="adj-itm" onchange="renderAdjRows()"><option value="">Select item...</option></select></div><div id="adj-rows"></div><div class="fg mt12"><label>Reason</label><input class="inp" id="adj-rsn" placeholder="e.g. Taka size variance — actual 85m vs 90m avg"/></div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-adj')">Cancel</button><button class="btn bp bfl" onclick="saveAdj()">Save Adjustments</button></div>
 </div></div>
 <div class="ov" id="m-scan" onclick="ovc(event,this)"><div class="sh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>📷 Scan Order Form</h3><p class="sub">AI reads handwritten orders</p></div><button class="btn bgh bsm" onclick="hideMod('m-scan')">✕</button></div></div><div class="shb" id="scanbod"><div style="text-align:center;padding:16px 0"><div style="font-size:48px;margin-bottom:10px">📸</div><p class="ct2 sm" style="margin-bottom:18px;line-height:1.5">Take photo of handwritten order.<br>Claude AI will extract all details.</p><input type="file" id="scanfile" accept="image/*" style="display:none" onchange="processScan(this)"/><button class="btn bp bfl" onclick="el('scanfile').click()">📷 Take Photo / Upload</button></div><div id="scanres"></div></div>
-</div></div><script>const APP_VERSION="1.45.682";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
+</div></div><script>const APP_VERSION="1.45.688";const APP_BUILD_DATE="2026-10-30";const DATA_VERSION=4;(function checkVersion(){try{const params=new URLSearchParams(window.location.search);
 /* ?nopull=1 ka nishan sabse pehle -- neeche wala reload query gira deta
    hai, isliye yahin yaad rakh lo aur naye url me bhi le chalo. */
 var _np=params.get("nopull")==="1";
@@ -2298,7 +2298,7 @@ async function _bkUngz(b64){
 }
 function bkKeyFor(tag){
   var d=new Date(),k=d.toISOString().slice(0,10);
-  return tag?(k+"_"+String(tag).replace(/[^0-9A-Za-z._-]/g,"")):k;
+  return tag?(k+"_"+String(tag).replace(/\./g,"_").replace(/[^0-9A-Za-z_-]/g,"")):k;
 }
 async function bkIndex(){
   if(_noPullMode())return{};       // cloud band hai
@@ -24830,6 +24830,7 @@ function _ajRows(){
     if(P("mil_atka")){L=I.C.filter(_mchPart);add(L.length,3,"Mill me taka atka hai",_ajN(L,function(x){return x.r.chl+" ("+x.bal+")"}),"_ajMil('pend')")}
     if(P("mpg_new")){L=I.C.filter(function(x){return x.pgLeft>0});add(L.length,2,"Mill ka programme dena",_ajN(L,function(x){return x.r.mill}),"_ajMil('prog')")}
     if(P("mpg_wa")){L=I.P.filter(function(p){return p.due});add(L.length,2,"Mill master se poochhna",_ajN(L,function(p){return p.r.code}),"_ajMil('pprog')")}});
+  T(function(){if(!A)return;var L=_spLate();add(L.length,3,"Order bola, form nahi bana",_ajN(L,function(c){return c.name+" ("+(c.spOrd.by||"")+")"},2),"_spLateGo()")});
   /* cutting aur floor: jo ye kaam karta hai use, malik ko nahi */
   T(function(){if(A||!csCan("cs_generate")||!csCanSeeCutTab())return;var p=window._ajP;if(p&&p.u===u.id)add(p.n,1,"Parchi banana",p.s,"setNav('cutting')");_ajPend()});
   T(function(){if(A||!csCan("floor_view"))return;var F=_floorWidgetRows()||[],g=function(id){return F.find(function(f){return f.id===id})||{n:0}},s=function(f){return fmtN(f.p||0)+" saree"},f;
@@ -24843,6 +24844,7 @@ function _ajRows(){
   if(A){
     T(function(){add(_lvPend(),2,"Chhutti ki arzi","","setNav('att')")});
     T(function(){var F=(STATE.flaggedEntries||[]).filter(function(f){return f.status==="pending"});add(F.length,2,"Galat batayi entry dekhna","","setNav('admin');setTimeout(function(){var b=el('admin-flag-tab');if(b)b.click()},80)")});
+    T(function(){var U=_spTeam();if(!U.length)return;var td=today(),V=_spVis(td);add(V.length||"0",V.length?1:0,"Salesman aaj kitni party se mile",U.map(function(u){return u.name+" "+V.filter(function(v){return v.l.byId===u.id}).length+"/"+_spGoal()}).join(", "),"_spTeamGo()")});
     T(function(){var W=_wkDiff();add(W.length,2,"Parchi se saree kam-zyada nikli",_ajN(W,function(r){var c=r.slip.csCnt;return r.slip.csNo+" "+c.n+"/"+c.q}),"_wkDiffGo()")});
     T(function(){var B=_stkNew(),E=[];B.forEach(function(b){b.ents.forEach(function(e){E.push(e)})});add(E.length,2,"Ginti se stock badla, dekh lo",B.length?B[0].by+": "+_ajN(E,function(e){return(e.colourName||e.sku||"")+" "+e.cntFrom+"→"+e.cntTo+"T"},3):"","_stkLogGo()")});
     T(function(){var N=_findNegativeStock();add(N.length,2,"Stock minus me",_ajN(N,function(x){return x.itemName+" "+x.colourName},2),"stkOpen()")});
@@ -24854,7 +24856,7 @@ function _ajRows(){
 /* parchi ki ginti bhaari hai: dashboard pehle khule, ginti uske baad */
 function _ajPend(){
   clearTimeout(window._ajPt);window._ajPt=setTimeout(function(){
-    if(!STATE.user||window._currentNav!=="dash"&&window._currentNav)return;var d=new Date();d.setDate(d.getDate()-90);var c=_ymd(d),L=[];try{L=csGetAllPendingLots().filter(function(r){return r.order&&String(r.order.date||"").slice(0,10)>=c})}catch(e){return}
+    if(!STATE.user||window._currentNav!=="dash"&&window._currentNav)return;var L=[];try{L=csGetAllPendingLots()}catch(e){return}
     var p={u:STATE.user.id,n:L.length,s:_ajN(L,function(r){return r.custName},2)},o=window._ajP;if(o&&o.u===p.u&&o.n===p.n&&o.s===p.s)return;window._ajP=p;try{_ajDraw();_ajLay()}catch(e){}},300);
 }
 function _ajDraw(){
@@ -26513,6 +26515,19 @@ function _wiCustIdOf(x){
   };
 })();
 /* ── order form: rate pichhli baar se alag ── */
+/* item + range + rate ek saath; ek hi baat har colour ke saath mat dohrao */
+function _ordRateGrp(all){
+  var G=[],M={};all.forEach(function(d){var o=d.o||{},k=[d.item,d.range,d.was,d.now,o.id||o.orderNo||""].join("|"),g=M[k];if(!g){g=M[k]={item:d.item,range:d.range,was:d.was,now:d.now,o:o,c:[]};G.push(g)}if(g.c.indexOf(d.name)<0)g.c.push(d.name)});return G;
+}
+function _ordRateFrom(o){return[o.orderNo||"",o.date?fmtDate(String(o.date).slice(0,10)):"",o.salesmanName||""].filter(Boolean).join(" · ")}
+function _ordRateTxt(all){return _ordRateGrp(all).map(function(g){return g.item+(g.range?" — "+g.range:"")+": pehle ₹"+g.was+" → ab ₹"+g.now+" ("+g.c.length+" colour)"}).join("\n")+"\n\nYahi rate rakhna hai?"}
+function _ordRateHtml(all){
+  return'<div style="text-align:left;white-space:normal;max-height:48vh;overflow-y:auto">'+_ordRateGrp(all).map(function(g){
+    return'<div style="border:1.5px solid #FCD34D;background:#FFFBEB;border-radius:12px;padding:10px 12px;margin-bottom:8px;color:#111827"><div style="font-size:16px;font-weight:900;line-height:1.3">'+esc(g.item)+(g.range?' <span style="color:#4338CA">'+esc(g.range)+'</span>':"")+'</div>'
+      +'<div style="font-size:17px;font-weight:800;margin:4px 0">₹'+g.was+' → <span style="color:'+(g.now<g.was?"#B91C1C":"#047857")+'">₹'+g.now+'</span> <span style="font-size:13px;color:#6B7280">'+(g.now<g.was?"kam":"zyada")+' ₹'+Math.round(Math.abs(g.now-g.was)*100)/100+'</span></div>'
+      +'<div style="font-size:13px;font-weight:600;color:#4B5563;line-height:1.45">'+g.c.length+' colour: '+esc(g.c.slice(0,8).join(", "))+(g.c.length>8?" +"+(g.c.length-8)+" aur":"")+'</div><div style="font-size:12.5px;font-weight:600;color:#6B7280;margin-top:3px">Pichhli baar: '+esc(_ordRateFrom(g.o))+'</div></div>'}).join("")
+    +'</div><div style="font-weight:800;margin-top:6px">Yahi rate rakhna hai?</div>';
+}
 function _ordRateDiffs(lid){
   var out=[];
   var pv=(window._ordPrev||{})[lid];if(!pv||!pv.list||!pv.list.length)return out;
@@ -26525,7 +26540,7 @@ function _ordRateDiffs(lid){
     var v=parseFloat(rt.value);if(!(v>0))return;
     var p=by[c.sku]||by["n:"+String(c.name||"").toUpperCase()];
     if(!p||!(Number(p.rate)>0))return;
-    if(Math.abs(v-Number(p.rate))>0.001)out.push({lid:lid,idx:idx,name:c.name,now:v,was:Number(p.rate),o:pv.order});
+    if(Math.abs(v-Number(p.rate))>0.001)out.push({lid:lid,idx:idx,name:c.name,item:item.name||"",range:c.range||"",now:v,was:Number(p.rate),o:pv.order});
   });
   return out;
 }
@@ -26559,11 +26574,9 @@ document.addEventListener("change",function(e){
       if(!window._ordRateOk){
         var all=[];Object.keys(window._ordPrev||{}).forEach(function(lid){all=all.concat(_ordRateDiffs(lid))});
         if(all.length){
-          var o=all[0].o||{};
-          var ok=await appConfirm("Rate pichhli baar se alag hai",
-            "Is party ko pichhli baar ("+(o.orderNo||"")+" · "+fmtDate(String(o.date||"").slice(0,10))+(o.salesmanName?" · "+o.salesmanName:"")+"):\n\n"
-            +all.slice(0,8).map(function(d){return d.name+": pehle ₹"+d.was+"  →  ab ₹"+d.now}).join("\n")
-            +(all.length>8?"\n+"+(all.length-8)+" aur":"")+"\n\nYahi rate rakhna hai?","⚠️","Haan, save karo","","Wapas, theek karta hoon");
+          var q=appConfirm("Rate pichhli baar se alag hai",_ordRateTxt(all),"⚠️","Haan, save karo","","Wapas, theek karta hoon"),cm=el("cm");
+          if(cm)cm.innerHTML=_ordRateHtml(all);
+          var ok=await q;if(cm)cm.innerHTML="";
           if(!ok)return;
         }
       }
@@ -34194,7 +34207,12 @@ function csGetRole(){
 
 // ── CUTTING TAB ──────────────────────────────────────────────────────────────
 var _csPendingFilter={item:"",range:"",colour:"",party:"",salesman:"",q:"",
-  days:(function(){try{var v=localStorage.getItem("vs_cs_pend_days");return v==null?90:(parseInt(v)||0)}catch(e){return 90}})()};
+  /* 1.45.688: baaki lot chhupna hi nahi chahiye. Pehle "Last 30 days" ek baar
+     chuno to us PC par hamesha laga rehta tha -- purane order ka baaki maal
+     (B/994, 120 saree) Kuldeep ko dikhta hi nahi tha. Ab hamesha sab; din ka
+     filter sirf tab tak jab tak Cutting khuli hai. */
+  days:0};
+try{localStorage.removeItem("vs_cs_pend_days")}catch(e){}
 // How many lots the age is hiding, so the screen can say so.
 var _csPendHiddenOld=0;
 var _csCurTab="pending";
@@ -34589,7 +34607,6 @@ function csPrunePending(){
 function csPF(k,v){_csPendingFilter[k]=v;csPrunePending();csRenderPendingList()}
 function csPFDays(v){
   _csPendingFilter.days=parseInt(v)||0;
-  try{localStorage.setItem("vs_cs_pend_days",String(_csPendingFilter.days))}catch(e){}
   csRenderPending();
 }
 function csPFQ(v){_csPendingFilter.q=v;csPrunePending();csRenderPendingList()}
@@ -37993,7 +38010,7 @@ function _wkDiffGo(){
 }
 /* Users: ek dabane me poora set */
 function _wkSet(cid,k){
-  var S=_WKSET[k],c=el(cid);if(!S||!c)return;PERM_DEFS.forEach(function(d){var x=c.querySelector("#perm-"+d.id);if(!x)return;var v=S[1].indexOf(d.id)>=0;if(x.checked!==v){x.checked=v;if(x.onchange)x.onchange()}});var U=cid==="usr-perms"?window._usrPerms:cid==="stype-perms"?window._stypePerms:null;if(U){Object.keys(U).forEach(function(k){if(k!=="dash")U[k]=S[1].indexOf(k)>=0?1:0});PERM_DEFS.forEach(function(d){if(d.id!=="dash")U[d.id]=S[1].indexOf(d.id)>=0?1:0})}if(cid==="usr-perms")["usr-show-in-lead-assign","usr-show-invoices"].forEach(function(i){var x=el(i);if(x&&x.checked){x.checked=false;if(x.onchange)x.onchange()}});if(c._pmSync)c._pmSync();toast(S[0].slice(3)+" ke tick lag gaye. Ab Save karo","ok");
+  var S=_WKSET[k],c=el(cid);if(!S||!c)return;PERM_DEFS.forEach(function(d){var x=c.querySelector("#perm-"+d.id);if(!x)return;var v=S[1].indexOf(d.id)>=0;if(x.checked!==v){x.checked=v;if(x.onchange)x.onchange()}});var U=cid==="usr-perms"?window._usrPerms:cid==="stype-perms"?window._stypePerms:null;if(U){Object.keys(U).forEach(function(k){if(k!=="dash")U[k]=S[1].indexOf(k)>=0?1:0});PERM_DEFS.forEach(function(d){if(d.id!=="dash")U[d.id]=S[1].indexOf(d.id)>=0?1:0})}if(cid==="usr-perms"&&k==="sales"){var _la=el("usr-show-in-lead-assign");if(_la)_la.checked=true}else if(cid==="usr-perms")["usr-show-in-lead-assign","usr-show-invoices"].forEach(function(i){var x=el(i);if(x&&x.checked){x.checked=false;if(x.onchange)x.onchange()}});if(c._pmSync)c._pmSync();toast(S[0].slice(3)+" ke tick lag gaye. Ab Save karo","ok");
 }
 (function(){
   var rd=renderDash;renderDash=function(){var on=_wkOn(),s=el("s-dash");document.body.classList.toggle("wk",on);if(!on){if(el("wk")){rmEl("wk");_wk.h=""}return rd.apply(this,arguments)}
@@ -38012,6 +38029,438 @@ function _wkSet(cid,k){
     +".wk-n{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #EEF0F4}.wk-n span{flex:1;font-size:16px;font-weight:800;min-width:0}.wk-n small{display:block;font-size:13px;font-weight:600;color:#6B7280}.wk-n button{width:46px;height:46px;border-radius:12px;border:1.5px solid #CBD5E1;background:#F8FAFC;font-size:22px;font-weight:900;color:#111827;cursor:pointer}.wk-n input{width:74px;height:46px;text-align:center;font-size:19px;font-weight:900;font-family:inherit;border:2px solid #6366F1;border-radius:12px;background:#fff;color:#111827}.wk-s{text-align:center;font-size:19px;font-weight:800;padding:13px 0 2px}.wk-s b{font-size:27px}.wk-s span{color:#B91C1C}.wk-df{border:1.5px solid #E5E7EB;border-radius:12px;padding:10px 12px;margin-top:9px;font-size:14.5px;font-weight:600;color:#374151}.wk-df b{font-size:16.5px;color:#111827}.wk-df b span{color:#B91C1C}.wk-df small{font-size:13px;color:#6B7280}.wk-set{border:2px solid #C7D2FE;background:#EEF2FF;border-radius:14px;padding:11px 12px;margin-bottom:12px}.wk-set b{display:block;font-size:14px;margin-bottom:8px;color:#1E1B4B}.wk-set button{border:none;background:#4338CA;color:#fff;border-radius:10px;font-family:inherit;font-size:14px;font-weight:800;padding:11px 13px;margin:0 8px 6px 0;cursor:pointer}.wk-set small{display:block;font-size:12.5px;color:#4B5563}";document.head.appendChild(st);
 })();
 
+
+/* ══ 1.45.683: PAYMENT -- INTEREST CHEQUE KE SAATH ══
+   Sri Balaji (29 Dec): cheque 22/12 ka, entry me aaj ki tareekh reh gayi -> interest zyada; receipt cancel hui par galat
+   interest zinda raha, "pehle bana" bol kar naya bhi na bane aur ✏️ bhi na chale. Ab:
+   1) interest ki khidki me cheque ki tareekh, party ka pichhla grace aur GST bhara hua, aur party ke credit note ki rakam
+   2) pehle se bana ho to wahi khul kar badalta hai   3) Save alag, WhatsApp alag   4) save hote hi list me tick, part khud
+   5) ek bill do cheque me bhara to doosre hisse ka interest bhi ban sakta hai (pehle poora bill band ho jata tha)
+   6) cancel ki hui receipt "dobara bharo"   7) 005290 aur 5290 ek hi cheque */
+if(!PERM_DEFS.some(function(x){return x.id==="rcv_int_cn"}))PERM_DEFS.push({id:"rcv_int_cn",grp:"Payment",lbl:"Interest me party ke credit note ki rakam likhna",desc:"App ke hisaab ki jagah party ke credit note wali rakam"});
+_PMI.rcv_int_cn=["Party ka credit note alag rakam ka ho to interest usi rakam ka bana sakta hai","Interest sirf app ke hisaab se banega"];
+var _in=null;
+function _inUnl(v){return!(v.lines||[]).some(function(x){return x.rid})&&!v.rcptId&&!(v.rcptIds||[]).length}
+function _inKey(v,x){if(x.k)return x.k;var p=rcvLedger().byKey[v.pk],b=p&&p.bills.filter(function(b){return b.no===x.no&&!b.int&&!b.adv})[0];return b?b.key:""}
+/* jis cheque ke liye bana tha uski receipt chadh chuki: ab wo us receipt ka hai, naye cheque se mat badlo */
+function _inDone(v){return _rcvAll().some(function(r){return r.status==="ok"&&r.pk===v.pk&&(r.alloc||[]).some(function(a){return(v.lines||[]).some(function(x){return x.cd>0&&_inKey(v,x)===a.k&&Math.abs((Number(x.paid)||0)-(Number(a.amt)||0))<=1})})})}
+/* is bill ke liye bana hua, abhi khula, receipt se nahi juda interest */
+function _inOpenFor(pk,keys){return _intAll().filter(function(v){return v.status!=="cancelled"&&v.pk===pk&&_inUnl(v)&&_intPaidOf(v)<=0.5&&!_inDone(v)&&(v.lines||[]).some(function(x){return x.cd>0&&keys.indexOf(_inKey(v,x))>=0})})}
+function _inLast(pk){var A=_intAll().sort(function(a,b){return(b.at||0)-(a.at||0)}),m=A.filter(function(v){return v.pk===pk&&v.excl!=null&&v.excl!==""})[0];return{ex:m?String(m.excl):"",gst:A.length?!!(A.filter(function(v){return v.withGst})[0]):true}}
+function _inShow(o){
+  if(!rcvCan("rcv_int")){toast("Permission nahi","er");return}
+  var v=o.v,l=_inLast(o.pk);_in=Object.assign({ex:v&&v.excl!=null?String(v.excl):l.ex,gst:v&&v.withGst?true:l.gst,cn:v&&v.cnAmt?String(v.cnAmt):"",cnNo:(v&&v.cnNo)||""},o);
+  rmEl("m-int");var d=document.createElement("div");d.className="ov";d.id="m-int";d.style.zIndex="660";d.onclick=function(e){if(e.target===d)rmEl("m-int")};
+  d.innerHTML='<div class="sh" style="max-height:92vh;display:flex;flex-direction:column"><div style="padding:13px 15px 9px;border-bottom:1px solid var(--br);display:flex;gap:8px;align-items:center"><div style="flex:1;min-width:0"><div style="font-weight:900;font-size:16px">🧮 '+esc(o.party||"")+'</div><div class="xs ct3" style="font-weight:700">'+(v?esc(v.no)+" badal rahe ho (abhi "+_rcvRs(v.amt)+")":"Naya interest")+'</div></div><button class="mch-x" aria-label="Band karo" onclick="rmEl(\'m-int\')">✕</button></div>'
+    +'<div style="flex:1;overflow-y:auto;padding:11px 14px"><div class="in-g"><label>'+(o.mode==="NEFT"?"Paisa aane ki tareekh":"Cheque par likhi tareekh")+'<input class="inp" type="date" id="in-to" value="'+esc(o.to)+'" oninput="_in.to=this.value;_inRe()"></label><label>Grace din<input class="inp" type="number" inputmode="numeric" min="0" id="in-ex" placeholder="khaali = dhara" value="'+esc(_in.ex)+'" oninput="_in.ex=this.value;_inRe()"></label></div>'
+    +'<label class="in-c"><input type="checkbox" id="in-gst"'+(_in.gst?" checked":"")+' onchange="_in.gst=this.checked;_inRe()"> GST jodo ('+intCfg().gst+'%)</label>'
+    +(rcvCan("rcv_int_cn")?'<div class="in-cn"><b>Party ne credit note diya hai?</b><div class="in-g"><label>Kul rakam (GST ke saath)<input class="inp" type="number" inputmode="decimal" id="in-cn" placeholder="jaise 6001" value="'+esc(_in.cn)+'" oninput="_in.cn=this.value;_inRe()"></label><label>Credit note no.<input class="inp" id="in-cno" placeholder="jaise PCN-36" value="'+esc(_in.cnNo)+'" oninput="_in.cnNo=this.value"></label></div></div>':"")+'<div id="in-b"></div></div>'
+    +'<div style="padding:10px 14px;border-top:1px solid var(--br)"><button class="btn bp bfl" style="font-size:15px;padding:13px" onclick="_inSave(0)">✅ Save karo'+(o.chk?", isi cheque me lagao":"")+'</button><div style="display:flex;gap:7px;margin-top:7px"><button class="btn bs" style="flex:1" onclick="_inSave(1)">📲 Save + broker ko bhejo</button><button class="btn bs" onclick="_inPdf()">📄 PDF</button></div></div></div>';
+  _ovOpen(d);_inRe();
+}
+function _inCalc(){
+  var X=intCalc({alloc:_in.al,cdate:_in.to,date:_in.to},_in.ex,_in.gst),i=0;
+  X.lines.forEach(function(x){while(i<_in.al.length&&_in.al[i].no!==x.no)i++;if(_in.al[i])x.k=_in.al[i].k;i++});X.calc=X.amt;
+  var cn=rcvCan("rcv_int_cn")?Math.round((Number(_in.cn)||0)*100)/100:0;if(cn>0){X.cn=cn;X.base=_in.gst?Math.round(cn/(1+X.gstPct/100)*100)/100:cn;X.gst=Math.round((cn-X.base)*100)/100;X.amt=cn}
+  return X;
+}
+function _inRe(){
+  var b=el("in-b");if(!b||!_in)return;var X=_inCalc(),r=function(a,c,s){return'<div class="in-r"'+(s?' style="'+s+'"':"")+'><span>'+a+'</span><b>'+c+'</b></div>'};
+  b.innerHTML=X.lines.map(function(x){return'<div class="in-l"><div><b>'+esc(x.no)+'</b><small>'+x.days+' din − '+x.skip+' grace = <u>'+x.cd+' din byaaj</u></small></div><b>'+_rcvRs(x.int)+'</b></div>'}).join("")
+    +'<div class="in-t">'+(X.cn?r("App ka hisaab",_rcvRs(X.calc))+r("Credit note",_rcvRs(X.cn))+(Math.abs(X.cn-X.calc)>=1?r("Farq",(X.cn>X.calc?"+":"−")+_rcvRs(Math.abs(X.cn-X.calc)),Math.abs(X.cn-X.calc)>5?"color:#B91C1C":""):""):r("Interest ("+X.rate+"% mahina)",_rcvRs(X.base))+(X.withGst?r("GST "+X.gstPct+"%",_rcvRs(X.gst)):""))+r("Kul",_rcvRs(X.amt),"font-size:17px;border-top:1.5px dashed #FDBA74;margin-top:4px;padding-top:5px")+'</div>'
+    +(X.cn&&X.calc&&Math.abs(X.cn-X.calc)>5?'<div class="mch-s" style="color:#92400E;font-weight:800;margin-top:7px">Itna farq aksar galat tareekh ya grace din se aata hai. Upar dekh lo, phir Save</div>':"");
+}
+function _inSave(wa){
+  if(!_in||!rcvCan("rcv_int"))return;if(!_in.to){toast("Tareekh chuno","warn");return}var X=_inCalc();if(!(X.amt>0)){toast("Interest ₹0 hai — tareekh aur grace din dekho","warn");return}
+  var u=STATE.user||{},o=_in,v=o.v,old=v&&v.amt;if(v&&(v.status==="cancelled"||_intPaidOf(v)>0.5)){toast("Is interest ka paisa aa chuka ya cancel hai","er");return}
+  var f={mode:o.mode||"",ref:o.ref||"",to:X.to,lines:X.lines,base:X.base,gst:X.gst,amt:X.amt,rate:X.rate,gstPct:X.gstPct,withGst:X.withGst,excl:X.excl,calc:X.calc,cnAmt:X.cn||0,cnNo:X.cn?String(o.cnNo||"").trim():""};
+  if(v){Object.assign(v,f);(v.log=v.log||[]).push({at:Date.now(),by:u.name||"",what:"Badla: "+_rcvRs(old)+" → "+_rcvRs(v.amt)});v._ts=_bumpTs(v)}
+  else{v=Object.assign({id:uid(),kind:"pint",no:_intNextNo(),pk:o.pk,custId:o.custId||"",party:o.party,rcptId:o.rid||"",rcptNo:o.rno||"",date:today(),at:Date.now(),brk:o.brk||"",brkPh:o.brkPh||"",byId:u.id||"",by:u.name||"",status:"open",log:[{at:Date.now(),by:u.name||"",what:"Bana"}]},f);if(!STATE.payments)STATE.payments=[];STATE.payments.push(stamp(v))}
+  _rcvSave();try{actPush({act:"pay_int",col:"payments",rec:v.id,label:v.party,note:v.no+" · "+_rcvRs(v.amt)+(old?" (badla)":"")})}catch(e){}
+  ["m-int","m-rcv-done"].forEach(rmEl);_in=null;toast("Interest "+v.no+" — "+_rcvRs(v.amt)+(o.chk?" is cheque me lag gaya":" save"),"ok");
+  if(o.chk&&_rcvF&&_rcvF.pk===o.pk){_rcvF.cdate=X.to;_rcvF.sel["i:"+v.id]=1;_rcvF.part="";var s=rcvCheckState();if(s.crossBill&&s.crossBill.key==="i:"+v.id)_rcvF.part="i:"+v.id;rcvReBody()}else try{renderRcv()}catch(e){}
+  if(wa)openWA(v.brkPh,_intMsg(v));
+}
+function _inPdf(){if(!_in)return;var X=_inCalc();_printWin(_intPdfHtml(Object.assign({no:_in.v?_in.v.no:"(abhi bana nahi)",party:_in.party,rcptNo:_in.rno||"",mode:_in.mode,ref:_in.ref,date:today()},X)),"Interest")}
+function _rcvRedo(id){
+  if(!rcvCan("rcv_check")){toast("Permission nahi","er");return}var r=_rcvById(id);if(!r)return;var p=rcvLedger().byKey[r.pk];if(!p){toast("Is party ka koi bill nahi","er");return}
+  var F=_rcvNewF(r.pk),miss=[];F.mode=r.mode||"Cheque";F.ref=r.ref||"";F.cdate=r.cdate||today();F.amt=String(r.amt||"");
+  (r.alloc||[]).forEach(function(a){var b=p.open.filter(function(b){return b.key===a.k&&Math.abs(b.due)>0.5})[0];if(!b){miss.push(a.no);return}F.sel[a.k]=1;if(a.full===false)F.part=a.k});F.adj=(r.adj||[]).filter(function(j){return j.t!=="Farq"}).map(function(j){return{t:j.t,amt:String(j.amt)}});
+  _rcvF=F;_rcvTab="check";["m-rcv-det","m-rcv-done"].forEach(rmEl);if(window._currentNav!=="rcv")setNav("rcv");renderRcv();toast(miss.length?miss.join(", ")+" ab khula nahi, baaki bhar diya":"Purani receipt bhar di. Dekh kar theek karo","ok");
+}
+/* ek bill ke jis hisse ka interest ban chuka wahi band, baaki hissa khula */
+function _inCover(pk,skip){var A=_intAll().filter(function(v){return v.status!=="cancelled"&&v.pk===pk&&v.id!==skip}),L=rcvLedger();
+  return function(rid,k,no,amt){var sum=0,hit=false;A.forEach(function(v){if(rid&&((v.rcptId===rid&&!(v.rcptIds||[]).length)||((v.rcptIds||[]).indexOf(rid)>=0&&!(v.lines||[]).some(function(x){return x.rid})))){hit=true;return}
+      (v.lines||[]).forEach(function(x){if(!(x.cd>0))return;var xk=x.k||"";if(xk?xk!==k:x.no!==no)return;if(x.rid&&x.rid===rid)hit=true;if(!x.rid&&Math.abs((Number(x.paid)||0)-amt)<=1)hit=true;sum+=Number(x.paid)||0})});
+    var b=L.bills[k];return hit||(b&&b.amt>0?sum>=b.amt-1:sum>0)}}
+(function(){
+  chkInterest=function(){
+    var o=rcvCheckState(),F=_rcvF||{};if(!o.p||!o.bills.length){toast("Pehle bill chuno","warn");return}
+    var B=o.bills.filter(function(b){return!b.int&&!b.adv&&b.date&&b.due>0});if(!B.length){toast("Pehle bill chuno","warn");return}
+    var ks=B.map(function(b){return b.key}),ex=_inOpenFor(o.p.key,ks),v=ex[0]||null,al=B.map(function(b){return{k:b.key,no:b.no,amt:(o.part&&o.part.key===b.key&&o.partAmt>0)?o.partAmt:b.due}});
+    if(!v){var c=_inCover(o.p.key,""),n=al.filter(function(a){return!c("",a.k,a.no,a.amt)});if(!n.length){toast("In bill ka interest pehle ban chuka aur uska paisa bhi lag chuka hai","warn");return}al=n}
+    if(ex.length>1)toast(ex.length+" purane interest khule hain. Interest tab me fizool wala 🗑 karo","warn");
+    _inShow({v:v,pk:o.p.key,custId:o.p.custId||"",party:o.p.name,brk:o.p.brk||"",brkPh:o.p.brkPh||"",mode:F.mode,ref:F.ref||"",to:F.cdate||today(),al:al,chk:1});
+  };
+  intOpen=function(id){var r=_rcvById(id);if(!r)return;if(_intOfRcpt(r)){toast("Is receipt ka interest pehle hi bana","warn");return}
+    _inShow({pk:r.pk,custId:r.custId||"",party:r.party,brk:r.brk||"",brkPh:r.brkPh||"",mode:r.mode,ref:r.ref,to:r.cdate||r.date,al:(r.alloc||[]).filter(function(a){return _intBillOk(a.k)}),rid:r.id,rno:r.no})};
+  var ie=intEdit;intEdit=function(vid){var v=_intAll().filter(function(x){return x.id===vid})[0];if(!v||v.status==="cancelled"||_intPaidOf(v)>0.5||(v.lines||[]).some(function(x){return x.rid}))return ie.apply(this,arguments);
+    var al=(v.lines||[]).map(function(x){return{k:_inKey(v,x),no:x.no,amt:x.paid}});_inShow({v:v,pk:v.pk,custId:v.custId,party:v.party,brk:v.brk,brkPh:v.brkPh,mode:v.mode,ref:v.ref,to:v.to||v.date,al:al,rid:v.rcptId||"",rno:v.rcptNo||""})};
+  _chkIntBtn=function(o){
+    if(!rcvCan("rcv_int")||!o||!o.p)return"";var B=(o.bills||[]).filter(function(b){return!b.int&&!b.adv});if(!B.length)return"";var v=_inOpenFor(o.p.key,B.map(function(b){return b.key}))[0],F=_rcvF||{},n=_chkOver(o).length;if(!v&&!n)return"";
+    var off=v&&v.to&&F.cdate&&v.to!==F.cdate;return(off?'<div class="mch-s" style="margin-top:8px;background:#FEE2E2;color:#991B1B;border-radius:10px;padding:9px 11px;font-size:13px;font-weight:800">⚠️ Interest '+esc(v.no)+' '+esc(fmtDate(v.to))+' tak ka bana hai, par '+(F.mode==="NEFT"?"paisa ":"cheque ")+esc(fmtDate(F.cdate))+' ka hai. Neeche dabakar theek karo</div>':"")
+      +'<button onclick="chkInterest()" style="width:100%;margin-top:7px;background:#FFF7ED;color:#C2410C;border:1.5px solid #FDBA74;padding:12px;border-radius:11px;font-size:14px;font-weight:900;cursor:pointer;font-family:inherit">🧮 '+(v?"Interest "+esc(v.no)+" · "+_rcvRs(v.amt)+" — dekho / badlo":"Interest jodo — "+n+" bill dhara se upar")+'</button>'};
+  var ic=_intCands;_intCands=function(pk,skip){
+    var c=_inCover(pk,skip),out=[],A=ic.apply(this,arguments).filter(function(x){return x.kind==="due"});
+    _rcvAll().filter(function(r){return r&&r.pk===pk&&r.status==="ok"&&!r.intWaived}).forEach(function(r){(r.alloc||[]).forEach(function(a){var n=Number(a&&a.amt)||0;if(!a||!_intBillOk(a.k)||!(n>0)||c(r.id,a.k,a.no,n))return;out.push({id:r.id+"|"+a.k,kind:"paid",k:a.k,no:a.no,paid:n,to:r.cdate||r.date,rc:r.no,rid:r.id,full:a.full!==false})})});return out.concat(A)};
+  var cs=rcvCheckState;rcvCheckState=function(){var o=cs.apply(this,arguments),F=_rcvF||{};try{if(o&&o.ok&&o.p&&F.mode==="Cheque"&&!F.so){var N=function(x){return _rcvRefNorm(x).replace(/^0+(?=\d)/,"")},d=_rcvAll().filter(function(r){return r.status!=="cancelled"&&r.status!=="bounced"&&!r.so&&r.mode==="Cheque"&&r.pk===o.p.key&&N(r.ref)===N(F.ref)})[0];if(d){o.ok=false;o.why="Ye cheque "+d.no+" me pehle se chadh chuka hai"}}}catch(e){}return o};
+  var ch=rcvCheckHtml;rcvCheckHtml=function(){var h=ch.apply(this,arguments),F=_rcvF;try{if(F&&F.pk&&!F.so&&F.mode==="Cheque"){var i=h.indexOf('<input class="inp" id="rcv-amt"');if(i>0)h=h.slice(0,i)+'<div class="mch-s" id="rcv-dh" style="color:#92400E;font-weight:800;font-size:12.5px;margin:-2px 0 7px">'+_inDh(F)+'</div>'+h.slice(i)}}catch(e){}return h};
+  var rs=rcvSum;rcvSum=function(){var r=rs.apply(this,arguments),d=el("rcv-dh");if(d)d.textContent=_inDh(_rcvF||{});return r};
+  var rd=rcvDetail;rcvDetail=function(id){var x=rd.apply(this,arguments);try{var r=_rcvById(id),d=el("m-rcv-det");if(r&&d&&r.status==="cancelled"&&!r.nh&&!r.so&&rcvCan("rcv_check")){var b=document.createElement("div");b.style.cssText="padding:10px 14px;border-top:1px solid var(--br)";b.innerHTML='<button class="btn bp bfl" onclick="_rcvRedo(\''+esc(id)+'\')">↻ Isi ko dobara bharo</button>';d.firstElementChild.appendChild(b)}}catch(e){}return x};
+  /* Interest pakka karne par WhatsApp apne aap na khule */
+  var ms=intMultiSave;intMultiSave=function(wa){var ow=openWA;if(!wa)openWA=function(){};try{return ms.apply(this,[])}finally{openWA=ow}};
+  var mr=intMultiRe;intMultiRe=function(){var r=mr.apply(this,arguments);try{var f=el("im-foot"),b=f&&f.querySelector('button[onclick="intMultiSave()"]');if(b&&!b.disabled&&!_imS.edit)b.insertAdjacentHTML("afterend",'<button class="btn bs" style="width:100%;margin-top:6px" onclick="intMultiSave(1)">📲 Pakka karo + broker ko bhejo</button>')}catch(e){}return r};
+  var im=_intMsg;_intMsg=function(v){var m=im.apply(this,arguments);if(v&&v.cnAmt)m=m.replace(/\n\n──────────\nInterest: [\s\S]*?\n(\*Kul: )/,"\n\n──────────\nAapka credit note"+(v.cnNo?" "+v.cnNo:"")+": ₹"+Math.round(v.cnAmt).toLocaleString("en-IN")+"\n$1");return m};
+  var st=document.createElement("style");st.textContent=".in-g{display:flex;gap:9px}.in-g label{flex:1;min-width:0;font-size:13px;font-weight:800;color:#374151}.in-g .inp{margin-top:4px;font-size:16px;width:100%}.in-c{display:flex;gap:9px;align-items:center;font-size:14.5px;font-weight:800;margin:11px 0}.in-c input{width:21px;height:21px;accent-color:#4F46E5}.in-cn{background:#EEF2FF;border:1.5px solid #C7D2FE;border-radius:12px;padding:10px 11px;margin-bottom:10px}.in-cn>b{display:block;font-size:14px;color:#1E1B4B;margin-bottom:7px}.in-l{display:flex;justify-content:space-between;gap:9px;align-items:center;padding:7px 2px;border-bottom:1px solid #EEF0F4;font-size:15px}.in-l small{display:block;font-size:12.5px;font-weight:600;color:#6B7280}.in-l u{text-decoration:none;color:#B91C1C;font-weight:800}.in-t{background:#FFF7ED;border:1.5px solid #FDBA74;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:14px;font-weight:700}.in-r{display:flex;justify-content:space-between;gap:9px;line-height:1.75}";document.head.appendChild(st);
+})();
+function _inDh(F){return F.cdate===today()?"👆 Tareekh aaj ki bhari hai. Cheque par alag likhi ho to badlo":F.cdate>today()?"👆 Ye aage ki tareekh hai (post-dated cheque?)":""}
+
+
+/* ══ 1.45.684: PAYMENT WALE KI SCREEN + AASAAN ENTRY ══
+   282 receipt dekhi: 9/10 cheque, aadhe se zyada 1-2 bill, 270/278 me cheque ki tareekh "aaj" hi reh gayi, 189/278 me rakam = bill ka jod.
+   rcv_easy tick: dashboard = "kiske paas jana hai" + ek bada button. Entry: rakam, number, tareekh -> app khud bill dhoondhta hai ->
+   farq ho to bas poochhta hai "ye kya hai". Hisaab ka engine wahi (rcvCheckState / rcvMark). */
+[{id:"rcv_easy",grp:"Payment",lbl:"⭐ Payment wale ki aasaan screen",desc:"App kholte hi kiske paas jana hai, aur ek bada button: paisa aaya"}].forEach(function(d){if(!PERM_DEFS.some(function(x){return x.id===d.id}))PERM_DEFS.push(d)});
+_PMI.rcv_easy=["App kholte hi: kiske paas jana hai, kiska paisa late hai, aaj kitna liya. Payment ki entry chhote aasaan roop me","Poora dashboard aur payment ka poora form, jaise abhi"];
+_WKSET.pay=["💰 Payment wala",["rcv_easy","rcv_view","rcv_check","rcv_db","rcv_int","rcv_task","rcv_drop","rcv_return","wa_broker","wa_staff","task_done","att_self","leave_apply"]];
+var _pc={k:"go",q:"",n:30,h:"",all:0};
+function _pcOn(){var u=STATE.user;return!!u&&u.role!=="admin"&&hasPerm("rcv_easy")&&rcvCan("rcv_check")}
+function _ezOn(){return _pcOn()||(!!STATE.user&&rcvCan("rcv_check")&&ls("vs_rcvez")==="1")}
+function _ezSet(v){lsSet("vs_rcvez",v?"1":"0");rcvReBody()}
+/* ── kaam ki screen ── */
+function _pcBtns(){
+  var n=0,h="";try{n=dropPending().filter(function(x){return!x.p||_rcvMine(x.p)}).length}catch(e){}
+  if(rcvCan("rcv_drop"))h+='<button onclick="setNav(\'rcv\');rcvTab(\'drop\')">📄 Sign challan'+(n?' <b>'+n+'</b>':"")+'</button>';
+  if(rcvCan("rcv_task"))h+='<button onclick="_ptF={pq:\'\',pk:\'\',sel:{},src:\'Broker\',note:\'\'};setNav(\'rcv\');rcvTab(\'task\')">📌 Naya task</button>';
+  return h?'<div class="pc-x">'+h+'</div>':"";
+}
+function _pcTel(n){var d=String(n||"").replace(/\D/g,"");return d.length>=10?d.slice(-10):""}
+function _pcCall(k){var p=rcvLedger().byKey[k]||{},a=_pcTel(p.phone),b=_pcTel(p.brkPh);_mchPop("pcCl",'<div class="pk-h"><b>'+esc(p.name||"")+'</b><button class="mch-x" aria-label="Band karo" onclick="rmEl(\'pcCl\')">✕</button></div>'+(a?'<a class="wk-b g pc-a" href="tel:+91'+a+'">📞 Party<small>'+a+'</small></a>':"")+(b?'<a class="wk-b t pc-a" href="tel:+91'+b+'">📞 Broker: '+esc(p.brk||"")+'<small>'+b+'</small></a>':""))}
+function _pcDraw(){
+  var b=document.querySelector("#s-dash .scr-body");if(!b||!STATE.user)return;var w=el("pc");
+  if(!w){w=document.createElement("div");w.id="pc";w.innerHTML='<div id="pc-m"></div><div class="wk-q"><input class="inp" id="pc-q" type="search" placeholder="🔍 Party, market, broker" oninput="clearTimeout(window._pcQt);window._pcQt=setTimeout(function(){_pc.q=el(\'pc-q\').value;_pc.n=30;_pcDraw()},150)"></div><div id="pc-b"></div>';b.insertBefore(w,b.firstChild);_pc.h=""}
+  var D;try{D=_pcData()}catch(e){console.warn("pc",e);return}var q=_mchN(_pc.q),sum=D.done.reduce(function(a,r){return a+(Number(r.amt)||0)},0),T=[["go","Jana hai",D.go.length],["od","Late paisa",D.od.length],["done","Aaj liya",D.done.length]];
+  var top='<button class="wk-b g pc-big" onclick="_rcvF=null;setNav(\'rcv\');rcvTab(\'check\')">💵 Cheque / paisa aaya</button>'+_pcBtns()+'<div id="wk-t">'+T.map(function(x){return'<button class="'+(x[0]===_pc.k?"on":"")+'" onclick="_pc.k=\''+x[0]+'\';_pc.n=30;_pcDraw()"><b>'+x[2]+'</b>'+x[1]+'</button>'}).join("")+'</div>';
+  var hit=function(x){var p=x.p;return _mchN([p.name,p.market,p.addr,p.brk].concat((p.open||[]).map(function(b){return b.no})).join(" ")).indexOf(q)>=0},h="";
+  if(q){var L=D.all.map(function(p){return p}).filter(hit);h=L.slice(0,_pc.n).map(_pcCard).join("")||'<div class="wk-e">Is naam ka baaki nahi mila</div>'}
+  else if(_pc.k==="done")h=(D.done.length?'<div class="pc-s">Aaj kul <b>'+_rcvRs(sum)+'</b></div>':"")+D.done.map(function(r){return'<div class="wk-c" onclick="rcvDetail(\''+esc(r.id)+'\')" style="cursor:pointer"><div class="pc-h"><div style="flex:1;min-width:0"><b>'+esc(r.party)+'</b><small>'+esc(r.no)+' · '+(r.mode==="Cheque"?"Cheque ":r.mode==="RG"?"RG ":"UTR ")+esc(r.ref||"")+'</small></div><strong style="color:#047857">'+_rcvRs(r.amt)+'</strong></div></div>'}).join("")||'<div class="wk-e">Aaj abhi kuch nahi aaya</div>';
+  else{var A=_pc.k==="go"?D.go:D.od;h=(_pc.k==="od"&&A.length?'<div class="pc-s">Dhara se upar kul <b>'+_rcvRs(A.reduce(function(a,x){return a+x.p.od},0))+'</b></div>':"")+A.slice(0,_pc.n).map(_pcCard).join("")+(A.length>_pc.n?'<button class="wk-x" onclick="_pc.n+=30;_pcDraw()">Aur dikhao ('+(A.length-_pc.n)+')</button>':"");if(!A.length)h='<div class="wk-e"><div style="font-size:40px">✅</div>'+(_pc.k==="go"?"Aaj kisi ke paas jana baaki nahi. \"Late paisa\" dekho":"Sab time par hai")+'</div>';if(_pc.k==="go")h+=_pcFut(D)}
+  if(top+h===_pc.h)return;_pc.h=top+h;el("pc-m").innerHTML=top;el("pc-b").innerHTML=h;
+}
+/* ── aasaan entry ── */
+/* rakam = kin bill ka jod? pehle purane se lagataar, phir koi bhi 1-4 */
+function _ezMatch(B,amt,tol){
+  B=B.filter(function(b){return b.due>0.5});var n=B.length,R=[],sn={},add=function(I){var k=I.join();if(!sn[k]){sn[k]=1;R.push(I)}},go=function(tl){
+    for(var i=0;i<n;i++){var s=0;for(var j=i;j<n;j++){s+=B[j].due;if(Math.abs(s-amt)<=tl)add(B.slice(i,j+1).map(function(_,x){return i+x}));if(s>amt+tl)break}}
+    var mx=n<=22?4:3,D=B.map(function(b){return b.due}),rec=function(st,I,s){if(R.length>6)return;for(var i=st;i<n;i++){var t=s+D[i];if(t>amt+tl)continue;var J=I.concat(i);if(Math.abs(t-amt)<=tl)add(J);else if(J.length<mx)rec(i+1,J,t)}};rec(0,[],0)};
+  if(!(amt>0)||!n)return[];go(1);if(!R.length)go(tol);
+  return R.map(function(I){return I.map(function(i){return B[i]})}).sort(function(a,b){return String(a[0].date).localeCompare(String(b[0].date))||a.length-b.length}).slice(0,3);
+}
+function _ezPick(ks){_rcvF.sel={};_rcvF.part="";_rcvF.why="";_rcvF.only=1;ks.split("~").forEach(function(k){_rcvF.sel[k]=1});rcvReBody()}
+function _ezAdj(t){var s=rcvCheckState();if(!(s.diff<0))return;_rcvF.adj.push({t:t,amt:String(Math.round(-s.diff*100)/100)});_ezRe()}
+function _ezDate(v){_rcvF.cdate=v;_rcvF.dok=v?1:0;var a=el("ez-td"),b=el("ez-od");if(a)a.classList.toggle("on",v===today());if(b){b.classList.toggle("on",!!v&&v!==today());if(b.value!==v)b.value=v}_ezRe()}
+function _ezRe(){clearTimeout(window._ezT);var b=el("ez-b");if(b)b.innerHTML=_ezBody()}
+function _ezSoon(){clearTimeout(window._ezT);window._ezT=setTimeout(_ezRe,160)}
+function _ezBody(){
+  var F=_rcvF,L=rcvLedger(),p=L.byKey[F.pk];if(!p)return"";var s=rcvCheckState(),tol=rcvCfg().tol,amt=Number(F.amt)||0,O=p.open.filter(function(b){return Math.abs(b.due)>0.5}),sel=O.filter(function(b){return F.sel[b.key]}),h="";
+  if(amt>0&&!sel.length){var M=_ezMatch(O.filter(function(b){return!b.adv}),amt,tol);
+    h+=M.length?'<div class="ez-m"><b>'+(M.length===1?"✅ Rakam in bill se barabar milti hai":"Rakam in me se kisi ek se milti hai. Kaunsa?")+'</b>'+M.map(function(m){return'<button onclick="_ezPick(\''+m.map(function(b){return esc(b.key)}).join("~")+'\')">'+m.map(function(b){return esc(b.no)}).join(", ")+' <span>'+(M.length===1?"Haan, yahi ›":"Ye wala ›")+'</span></button>'}).join("")+'</div>':'<div class="mch-s" style="font-weight:700;margin:4px 0 9px">👇 Rakam seedhi kisi bill se nahi milti. Jin bill ka cheque hai unpar tick karo</div>'}
+  h+=_ezList(F,O,s,amt);
+  /* farq */
+  if(sel.length&&amt>0){
+    var pos=sel.filter(function(b){return b.due>0}),I=O.filter(function(b){return b.int&&!F.sel[b.key]&&b.due>0}),df=s.diff,cd=F.part&&s.part;
+    if(Math.abs(df)<=tol)h+='<div class="ez-ok">✅ Barabar'+(cd?'<small>'+esc(s.part.no)+' me '+_rcvRs(s.partAmt)+' jayega, '+_rcvRs(s.part.due-s.partAmt)+' baaki rahega <a href="#" onclick="event.preventDefault();_rcvF.part=\'\';_ezRe()">hatao</a></small>':"")+'</div>';
+    else if(df>0)h+='<div class="ez-q up"><b>'+_rcvRs(df)+' zyada hai. Aur bill tick karo, ya batao ye kya hai</b>'+(F.why?'<div class="ez-ok" style="margin:0">💰 Party ke naam jama rahega <a href="#" onclick="event.preventDefault();_rcvF.why=\'\';_ezRe()">hatao</a></div>':
+      I.map(function(b){return'<button onclick="rcvSel(\''+esc(b.key)+'\',true);_ezPart()">🧮 '+esc(b.no)+' · '+_rcvRs(b.due)+'</button>'}).join("")+(_chkIntBtn(s)?'<button onclick="chkInterest()">🧮 Interest (byaaj)</button>':"")+'<button onclick="var x=el(\'ez-l\');if(x)x.scrollIntoView({block:\'start\',behavior:\'smooth\'})">👆 Aur bill tick karta hoon</button><button onclick="_rcvF.why=\'Zyada paisa — jama\';_ezRe()">💰 Pata nahi, jama rakho</button>')+'</div>';
+    else h+='<div class="ez-q"><b>'+_rcvRs(-df)+' kam hai. Kyun?</b>'+(s.crossBill&&!F.adj.length?'<button onclick="_rcvF.part=\''+esc(s.crossBill.key)+'\';_ezRe()">✂️ '+esc(s.crossBill.no)+' aadha hi bhara</button>':"")+(amt+tol<s.selBal-(pos.length?pos[pos.length-1].due:0)?'<div class="mch-s" style="font-weight:800;color:#B91C1C;margin-bottom:7px">Itne paise me ye saare bill nahi aate. Koi bill hatao</div>':[["TDS","TDS"],["Return goods","📦 Maal wapas (RG)"],["Rate difference","Rate ka farq"],["Discount","Discount"],["Debit note","Debit note"]].filter(function(x){return rcvCfg().adj.indexOf(x[0])>=0}).map(function(x){return'<button onclick="_ezAdj(\''+x[0]+'\')">'+x[1]+'</button>'}).join(""))+'</div>';
+  }
+  if(F.adj.length)h+=F.adj.map(function(j,i){return'<div class="ez-a"><span>'+(/add$/i.test(j.t)?"+ ":"− ")+esc(j.t)+'</span><input class="inp" type="number" inputmode="decimal" value="'+esc(j.amt)+'" onchange="_rcvF.adj['+i+'].amt=this.value;_ezRe()"><button aria-label="Hatao" onclick="_rcvF.adj.splice('+i+',1);_ezRe()">✕</button></div>'}).join("")+'<div class="mch-s" style="font-weight:700;margin:-2px 0 9px">Ye admin ki manzoori me jayega</div>';
+  if(sel.length)h+='<div class="ez-t"><div><span>'+sel.length+' bill</span><b>'+_rcvRs(s.tot)+'</b></div>'+s.adj.map(function(j){return'<div><span>'+(j.sign<0?"− ":"+ ")+esc(j.t)+'</span><b>'+_rcvRs(j.amt)+'</b></div>'}).join("")+'<div><span>'+(F.mode==="Cheque"?"Cheque":"Paisa")+'</span><b>'+_rcvRs(amt)+'</b></div></div>';
+  h+='<button class="wk-b g pc-big" '+(s.ok?"":"disabled")+' onclick="rcvMark()">✅ Save karo</button>'+(s.ok?"":'<div class="ez-w">'+esc(/wajah likho/.test(s.why)?"Pehle upar batao ki farq kya hai":s.why)+'</div>')+(sel.length&&F.mode!=="NEFT"||sel.length?'<div class="ez-i">'+(Math.abs(s.diff)<=tol||s.diff<0?_chkIntBtn(s):"")+'</div>':"");
+  return h;
+}
+function _ezList(F,O,s,amt){
+  var sel=O.filter(function(b){return F.sel[b.key]}),only=F.only&&sel.length&&Math.abs(s.diff)<=rcvCfg().tol,lim=F.bl||15,V=O.filter(function(b,i){return F.sel[b.key]||(!only&&i<lim)}),left=Math.round((amt-s.selBal)*100)/100,tol=rcvCfg().tol;
+  return'<div class="ez-h" id="ez-l">'+(only?"Ye bill lage":"Bill par tick karo")+' <span>'+(only?"":O.length+" baaki")+'</span></div>'+V.map(function(b){var on=!!F.sel[b.key];return'<label class="ez-l'+(on?" on":"")+'"><input type="checkbox"'+(on?" checked":"")+' onchange="_ezTick(\''+esc(b.key)+'\',this.checked)"><span><b>'+esc(b.no)+'</b><small>'+esc(fmtDate(b.date))+(b.due>0?(b.days>b.cr?' · <u>'+(b.days-b.cr)+' din upar</u>':""):' · party ka jama, ghatega')+(b.wait?' · ⏳':"")+'</small></span><strong>'+_rcvRs(b.due)+'</strong></label>'}).join("")
+    +(O.length>V.length?'<button class="wk-x" onclick="'+(only?"_rcvF.only=0":"_rcvF.bl="+(lim+25))+';_ezRe()">Aur bill dikhao ('+(O.length-V.length)+')</button>':"")
+    +(sel.length&&amt>0&&V.length>5&&Math.abs(s.diff)>tol?'<div class="ez-run"><span>Paisa <b>'+_rcvRs(amt)+'</b></span><span>'+sel.length+' bill <b>'+_rcvRs(s.selBal)+'</b></span><span class="'+(left<0?"r":"")+'">'+(left<0?"Zyada chuna ":"Bacha ")+'<b>'+_rcvRs(Math.abs(left))+'</b></span></div>':"");
+}
+/* tick: sirf neeche ka hissa dobara, likhne wale khaane aur screen apni jagah */
+function _ezTick(k,on){if(on)_rcvF.sel[k]=1;else{delete _rcvF.sel[k];if(_rcvF.part===k)_rcvF.part=""}_rcvF.only=0;_ezRe()}
+function _ezPart(){var s=rcvCheckState();if(s.crossBill&&/^i:/.test(s.crossBill.key)){_rcvF.part=s.crossBill.key;rcvReBody()}}
+function _ezHtml(p){
+  var F=_rcvF,ch=F.mode!=="NEFT",td=today();
+  return'<div class="ez"><div class="ez-p"><div style="flex:1;min-width:0"><b>'+esc(p.name)+'</b><small>'+(p.brk?"🤝 "+esc(p.brk)+" · ":"")+'Kul baaki '+_rcvRs(p.due)+'</small></div><button class="btn bs" onclick="_rcvF=_rcvNewF(\'\');rcvReBody()">Badlo</button></div>'
+    +'<div class="ez-s">'+[["Cheque","Cheque"],["NEFT","NEFT / RTGS"]].map(function(m){return'<button class="'+((m[0]==="Cheque")===ch?"on":"")+'" onclick="_rcvF.mode=\''+m[0]+'\';_rcvF.dok=0;rcvReBody()">'+m[1]+'</button>'}).join("")+'</div>'
+    +'<label class="ez-f">Kitna paisa?<input class="inp" type="number" inputmode="decimal" id="rcv-amt" placeholder="₹" value="'+esc(F.amt)+'" oninput="_rcvF.amt=this.value;_ezSoon()"></label>'
+    +'<label class="ez-f">'+(ch?"Cheque number":"UTR number")+'<input class="inp" id="rcv-ref" '+(ch?'inputmode="numeric" ':"")+'value="'+esc(F.ref)+'" oninput="_rcvF.ref=this.value;_ezSoon()"></label>'
+    +'<div class="ez-f">'+(ch?"Cheque par kaunsi tareekh likhi hai?":"Paisa kis din aaya?")+'<div class="ez-d"><button id="ez-td" class="'+(F.dok&&F.cdate===td?"on":"")+'" onclick="_ezDate(\''+td+'\')">Aaj<small>'+esc(fmtDate(td))+'</small></button><input class="inp'+(F.dok&&F.cdate!==td?" on":"")+'" id="ez-od" type="date" value="'+(F.dok?esc(F.cdate):"")+'" onchange="_ezDate(this.value)"></div></div>'
+    +'<div id="ez-b">'+_ezBody()+'</div>'
+    +'<button class="wk-x" onclick="_rcvF.full=1;rcvReBody()">Poora form kholo (RG, kai wajah)</button></div>';
+}
+(function(){
+  var ch=rcvCheckHtml;rcvCheckHtml=function(){
+    if(!_rcvF)_rcvF=_rcvNewF("");var F=_rcvF,p=F.pk?rcvLedger().byKey[F.pk]:null;
+    if(_ezOn()&&p&&!F.so&&!F.full&&F.mode!=="RG"){var J=[];try{J=_jamaOf(p.key)}catch(e){}return J.map(function(r){return'<div class="wk-r" style="background:#ECFDF5;color:#065F46;margin:0 0 10px">💰 '+esc(r.no)+' ka '+_rcvRs(_advLeft(r))+' pehle se jama hai <button class="btn bs bsm" onclick="rcvSetoff(\''+esc(r.id)+'\')">Iska hisaab karo</button></div>'}).join("")+_ezHtml(p)}
+    var h=ch.apply(this,arguments);if(_pcOn())return F.full?'<button class="wk-x" onclick="_rcvF.full=0;rcvReBody()">‹ Aasaan roop</button>'+h:h;
+    return'<button class="wk-x" style="text-align:right;padding:0 2px 9px" onclick="_rcvF&&(_rcvF.full=0);_ezSet('+(ls("vs_rcvez")==="1"&&!F.full?0:1)+')">'+(ls("vs_rcvez")==="1"&&!F.full?"Poora form dekho":"✨ Aasaan roop dekho")+'</button>'+h};
+  /* tareekh dekhe bina save nahi (sirf aasaan roop me) */
+  var cs=rcvCheckState;rcvCheckState=function(){var o=cs.apply(this,arguments),F=_rcvF||{};if(o&&o.ok&&_ezOn()&&!F.so&&!F.full&&F.mode!=="RG"&&!F.dok){o.ok=false;o.why=F.mode==="NEFT"?"Paisa kis din aaya, chuno":"Cheque par kaunsi tareekh hai, chuno"}return o};
+  var is=_inSave;_inSave=function(){var r=is.apply(this,arguments);if(_rcvF&&_ezOn()&&!_in){_rcvF.dok=_rcvF.cdate?_rcvF.dok||(_rcvF.cdate!==today()?1:0):0;rcvReBody()}return r};
+  var rr=_rcvRedo;_rcvRedo=function(){var r=rr.apply(this,arguments);if(_rcvF&&_rcvF.cdate!==today()){_rcvF.dok=1;if(_ezOn())rcvReBody()}return r};
+  var tb=_rcvTabs;_rcvTabs=function(){var T=tb.apply(this,arguments);if(!_pcOn())return T;var K=["check","drop","task","db"];if(!_pc.all&&_rcvTab&&K.indexOf(_rcvTab)<0&&T.some(function(x){return x[0]===_rcvTab}))K.push(_rcvTab);var N={check:"Paisa aaya",drop:"Sign challan",task:"Task",db:"Purani entry"},O=["check","drop","task","db"],ix=function(k){var i=O.indexOf(k);return i<0?9:i};
+    return(_pc.all?T:T.filter(function(x){return K.indexOf(x[0])>=0})).map(function(x){return N[x[0]]?[x[0],N[x[0]]+(x[0]==="task"?(String(x[1]).match(/ \(\d+\)/)||[""])[0]:"")]:x}).sort(function(a,b){return ix(a[0])-ix(b[0])})};
+  var rn=renderRcv;renderRcv=function(){var r=rn.apply(this,arguments),b=el("rcv-body");if(_pcOn()&&b&&b.previousElementSibling)b.previousElementSibling.className="pc-tb";if(_pcOn()&&b&&b.previousElementSibling&&!_pc.all)b.previousElementSibling.insertAdjacentHTML("beforeend",'<button class="pc-m" aria-label="Aur" onclick="_pc.all=1;renderRcv()">⋯</button>');return r};
+  /* "Baad me bola": pehle likho, WhatsApp marzi se */
+  var vs=payVisSave;payVisSave=function(){if(!_pcOn())return vs.apply(this,arguments);var ow=openWA,m=null,r;openWA=function(p,t){m=[p,t]};try{r=vs.apply(this,arguments)}finally{openWA=ow}_pcDraw();_wkBar("Likh liya",{});var d=el("wk-u"),b=d&&d.querySelector("button");if(b&&!m)b.remove();if(m){window._pcWa=m;if(b){b.textContent="📲 Broker ko bhejo";b.setAttribute("onclick","rmEl('wk-u');openWA(_pcWa[0],_pcWa[1])")}}return r};
+  var pv=payVisit;payVisit=function(){var r=pv.apply(this,arguments),d=el("m-pay-vis");if(_pcOn()&&d){var s=d.querySelector(".ct3");if(s)s.textContent="Party ne kya bola?"}return r};
+  var md=rcvDone;rcvDone=function(){var r=md.apply(this,arguments),d=el("m-rcv-done");if(_pcOn()&&d){var b=d.querySelector(".btn.bfl");if(b){b.textContent="🏠 Ho gaya, wapas";b.setAttribute("onclick","rmEl('m-rcv-done');setNav('dash')")}}return r};
+  var rd=renderDash;renderDash=function(){var on=_pcOn()&&!_wkOn();document.body.classList.toggle("pc",on);if(!on){if(el("pc"))rmEl("pc");return rd.apply(this,arguments)}applyRoleUI();try{var g=el("dg"),d=el("ds"),c=el("d-user-chip");if(g)g.textContent=STATE.user.name||"";if(d)d.textContent=fmtDate(today());if(c)c.textContent=""}catch(e){}_pcDraw()};
+  var ar=applyRoleUI;applyRoleUI=function(){var r=ar.apply(this,arguments);try{var on=_pcOn()&&!_wkOn(),nb=el("nb-dash"),tx=nb&&nb.lastChild;document.body.classList.toggle("pc",on);var fb=el("global-refresh-btn");if(on&&fb&&fb.parentNode)fb.parentNode.classList.add("wk-off");if(on&&tx&&tx.nodeType===3){if(!nb._o)nb._o=tx.nodeValue;tx.nodeValue="Kaam"}}catch(e){}return r};
+  var st=document.createElement("style");st.textContent=".pc-tb{flex-wrap:wrap;overflow:visible!important}.pc-tb{gap:5px!important}.pc-tb button{padding:9px 8px!important;font-size:12.5px!important}.pc-m{border:1.5px solid var(--br);background:#fff;border-radius:99px;font-weight:900;color:#374151;font-family:inherit;cursor:pointer}.pc-w{display:inline-block;background:#EEF2FF;color:#3730A3;border-radius:8px;padding:3px 10px;font-size:13px;font-weight:800;margin-bottom:7px}.pc-w.r{background:#FEE2E2;color:#B91C1C}.pc-x{display:flex;gap:9px;margin-bottom:11px}.pc-x button{flex:1;min-height:50px;border:1.5px solid #C7D2FE;background:#EEF2FF;color:#312E81;border-radius:13px;font-family:inherit;font-size:15.5px;font-weight:800;cursor:pointer}.pc-x b{background:#DC2626;color:#fff;border-radius:99px;padding:1px 8px;margin-left:3px}.ez-h span{float:right;font-weight:700;color:#6B7280;font-size:13.5px}.ez-run{position:sticky;bottom:calc(var(--nav-h,64px) + 8px);z-index:6;background:#111827;color:#fff;border-radius:13px;padding:11px 14px;margin:9px 0 11px;display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.28)}.ez-run b{display:block;font-size:16px;font-weight:900}.ez-run .r b{color:#FCA5A5}body.pc #s-dash .scr-body>*:not(#pc){display:none!important}body.pc #pc{display:block!important;padding:12px 12px 120px;max-width:760px;margin:0 auto;color:#111827}.pc-big{min-height:62px!important;font-size:19px!important;margin:0 0 11px!important}.pc-big:disabled{background:#9CA3AF}.pc-h{display:flex;gap:10px;align-items:flex-start}.pc-h b{font-size:17.5px;font-weight:900;display:block;line-height:1.25}.pc-h small{display:block;font-size:13.5px;font-weight:600;color:#4B5563;margin-top:3px}.pc-h strong{font-size:20px;font-weight:900;color:#B91C1C;white-space:nowrap}.pc-l{border-color:#FCA5A5}.pc-b{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}.pc-b span{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:9px;padding:5px 9px;font-size:13.5px;font-weight:600}.pc-b i{font-style:normal;color:#B91C1C;font-weight:800;font-size:12.5px}.pc-s{font-size:15px;font-weight:700;color:#4B5563;padding:0 3px 9px}.pc-s b{color:#111827;font-size:18px}.wk-b.p2{color:#4338CA;border-color:#C7D2FE}.wk-b.sm{flex:none;width:58px}.wk-2 .wk-b{font-size:15.5px}.pc-a{display:block;text-align:center;text-decoration:none;box-sizing:border-box;padding:12px}"
+    +".ez{color:#111827}.ez-p{display:flex;gap:9px;align-items:center;background:#fff;border:1.5px solid #CBD5E1;border-radius:14px;padding:12px 13px;margin-bottom:11px}.ez-p b{font-size:17.5px;font-weight:900;display:block}.ez-p small{font-size:13.5px;font-weight:600;color:#4B5563}.ez-s{display:flex;gap:8px;margin-bottom:12px}.ez-s button{flex:1;border:2px solid #E5E7EB;background:#fff;border-radius:12px;padding:12px;font-family:inherit;font-size:15.5px;font-weight:800;color:#4B5563;cursor:pointer}.ez-s .on{background:#4338CA;border-color:#4338CA;color:#fff}.ez-f{display:block;font-size:15px;font-weight:800;color:#374151;margin-bottom:12px}.ez-f i{font-style:normal;font-weight:600;color:#6B7280}.ez-f>.inp{display:block;width:100%;margin-top:5px;font-size:19px;font-weight:800;padding:13px}.ez-d{display:flex;gap:9px;margin-top:5px}.ez-d button,.ez-d .inp{flex:1;min-width:0;border:2px solid #CBD5E1;background:#fff;border-radius:12px;min-height:56px;font-family:inherit;font-size:16px;font-weight:800;color:#111827;cursor:pointer}.ez-d small{display:block;font-size:12.5px;font-weight:600;color:#6B7280}.ez-d .on{background:#EEF2FF;border-color:#4338CA}"
+    +".ez-m,.ez-q{background:#ECFDF5;border:2px solid #6EE7B7;border-radius:14px;padding:12px;margin-bottom:11px}.ez-q{background:#FFF7ED;border-color:#FDBA74}.ez-m>b,.ez-q>b{display:block;font-size:16px;margin-bottom:9px}.ez-m button,.ez-q button{display:inline-flex;align-items:center;min-height:46px;border:1.5px solid #CBD5E1;background:#fff;border-radius:11px;padding:8px 13px;margin:0 7px 7px 0;font-family:inherit;font-size:15px;font-weight:800;color:#111827;cursor:pointer;text-align:left}.ez-m button{display:flex;width:100%;justify-content:space-between;gap:9px;border-color:#6EE7B7}.ez-m span{color:#047857;white-space:nowrap}.ez-ok{background:#D1FAE5;color:#065F46;border-radius:12px;padding:12px;font-size:16.5px;font-weight:900;margin-bottom:11px}.ez-ok small{display:block;font-size:13.5px;font-weight:700;margin-top:3px}.ez-t{font-size:15px;font-weight:700;padding:2px 3px 11px}.ez-t div{display:flex;justify-content:space-between;line-height:1.8}.ez-w{text-align:center;font-size:14.5px;font-weight:800;color:#B45309;margin:-3px 0 12px}.ez-i{margin:-4px 0 12px}.ez-h{font-size:15px;font-weight:900;color:#374151;margin:8px 0}.ez-l{display:flex;gap:11px;align-items:center;background:#fff;border:1.5px solid #E5E7EB;border-radius:12px;padding:11px 12px;margin-bottom:7px;cursor:pointer}.ez-l.on{background:#EEF2FF;border-color:#818CF8}.ez-l input{width:24px;height:24px;accent-color:#4338CA;flex:none}.ez-l span{flex:1;min-width:0}.ez-l b{font-size:16px}.ez-l small{display:block;font-size:13px;font-weight:600;color:#6B7280}.ez-l u{text-decoration:none;color:#B91C1C;font-weight:800}.ez-l strong{font-size:16px;font-weight:900}.ez-a{display:flex;gap:8px;align-items:center;margin-bottom:9px;font-size:15.5px;font-weight:800}.ez-a span{flex:1}.ez-a .inp{width:120px;font-size:16px;font-weight:800;text-align:right}.ez-a button{width:44px;height:44px;border:none;background:#FEE2E2;color:#B91C1C;border-radius:10px;font-size:16px;font-weight:900;cursor:pointer}";document.head.appendChild(st);
+})();
+
+
+/* ══ 1.45.685: PHONE AAYA / SIGN CHALLAN CHHODA -> TAREEKH PAR JANA -> NAHI MILA TO NAYI TAREEKH ══
+   Neer: "sign challan chhod kar aate hai, bolte hai 2-3 din baad cheque ready hoga... wapas gaye aur payment ready nahi to note ho".
+   Task, sign challan aur "baad me bola" -- teeno ek hi party ka ek card, apni tareekh par khud upar aata hai. */
+function _dropNx(d){return d.next||_dAdd(d.date,DROP_DAYS)}
+function _pcData(){
+  var L=rcvLedger(),X=_rcvVisIdx(),td=today(),G={},H=[],wo=_woIdx(),R={},g=function(k,p,nm){return G[k]||(G[k]={p:p||{key:k,name:nm||"",open:[],due:0,od:0,maxD:0},ts:[],ds:[]})};
+  _rcvAll().forEach(function(r){if(r.status==="ok"&&(r.at||0)>(R[r.pk]||0))R[r.pk]=r.at||0});
+  ptMine().forEach(function(t){if(t.hk){H.push({p:L.byKey[t.pk]||{key:t.pk,name:t.party,open:[],due:0},t:t,ts:[t],ds:[],late:Date.now()>_ptDue(t),nx:td})}else g(t.pk,L.byKey[t.pk],t.party).ts.push(t)});
+  if(rcvCan("rcv_drop"))dropPending(L).forEach(function(x){if(x.p&&!_rcvMine(x.p))return;g(x.d.pk,x.p,x.d.party).ds.push(x)});
+  var P=L.parties.filter(function(p){return _rcvMine(p)&&!wo[p.key]&&p.due>0.5});
+  P.forEach(function(p){var v=X[p.key]&&X[p.key].last;if(v&&v.next&&(v.at||0)>(R[p.key]||0))g(p.key,p)});
+  var A=Object.keys(G).map(function(k){
+    var x=G[k],vs=X[k]?X[k].list:[],v=vs[vs.length-1]||null,st=Math.min.apply(null,x.ts.map(function(t){return t.at||0}).concat(x.ds.map(function(d){return d.d.at||0}),[Infinity])),N=[];if(st===Infinity)st=R[k]||0;
+    x.ts.forEach(function(t){N.push(v&&(v.at||0)>(t.at||0)&&v.next?v.next:td)});x.ds.forEach(function(d){N.push(v&&(v.at||0)>(d.d.at||0)&&v.next?v.next:_dropNx(d.d))});if(!N.length&&v&&v.next)N.push(v.next);
+    x.nx=N.sort()[0]||td;x.t=x.ts[0]||null;x.v=v&&(v.at||0)>(R[k]||0)?v:null;x.n=vs.filter(function(y){return(y.at||0)>st}).length;
+    x.late=x.nx<td||(x.ts.length&&x.nx===td&&(!x.v||(x.v.at||0)<(x.t.at||0))&&Date.now()>_ptDue(x.t));return x});
+  var by=function(a,b){return String(a.nx).localeCompare(String(b.nx))||(b.late?1:0)-(a.late?1:0)},go=H.concat(A.filter(function(x){return x.nx<=td}).sort(by)),fut=A.filter(function(x){return x.nx>td}).sort(by),M={};go.concat(fut).forEach(function(x){if(!M[x.p.key])M[x.p.key]=x});
+  var od=P.filter(function(p){return p.od>0}).map(function(p){return M[p.key]||{p:p,ts:[],ds:[],v:X[p.key]&&X[p.key].last}}).sort(function(a,b){return(b.p.maxD-b.p.maxCr)-(a.p.maxD-a.p.maxCr)});
+  var id=(STATE.user||{}).id,mine=_rcvAll().filter(function(r){return r.date===td&&r.byId===id&&r.status==="ok"&&!r.so}).sort(function(a,b){return(b.at||0)-(a.at||0)});
+  return{go:go,fut:fut,od:od,done:mine,all:P.map(function(p){return M[p.key]||{p:p,ts:[],ds:[]}})};
+}
+function _pcDay(d){var n=_dDiff(d,today());return n===0?"aaj":n===1?"kal":n>1?n+" din pehle":n===-1?"kal":fmtDate(d)}
+function _pcCard(x){
+  var p=x.p,t=x.t,hk=t&&t.hk?_rcvById(t.hk):null,b=(p.open||[]).filter(function(b){return b.due>0.5}),S={},tb=[],k=esc(p.key),ph=_pcTel(p.phone),bp=_pcTel(p.brkPh),v=x.v,td=today(),W=x.nx&&x.nx>td;
+  if(!hk){(x.ts||[]).forEach(function(q){if(!q.nb)_ptBills(q).forEach(function(b){if(b.due>0.5&&!S[b.k]){S[b.k]=1;tb.push(b)}})});(x.ds||[]).forEach(function(d){d.bills.forEach(function(b){var kk=b.k||b.key;if(!S[kk]){S[kk]=1;tb.push({k:kk,no:b.no,due:b.due,days:b.days,cr:b.cr||999})}})})}
+  var amt=hk?_advLeft(hk):tb.length?tb.reduce(function(a,b){return a+b.due},0):p.due||0,B=tb.length?tb:b,ks=tb.map(function(b){return b.k});
+  return'<div class="wk-c'+(x.late?" pc-l":"")+'">'+(W?'<div class="pc-w">📅 '+esc(fmtDate(x.nx))+' ko jana hai</div>':x.late&&!hk?'<div class="pc-w r">'+(x.nx<td?"⏰ "+esc(fmtDate(x.nx))+" ko jana tha":"⏰ Der ho gayi")+'</div>':"")
+    +'<div class="pc-h"><div style="flex:1;min-width:0"><b>'+esc(p.name||(t&&t.party)||"")+'</b><small>'+[p.market||p.addr?"📍 "+esc(p.market||p.addr):"",p.brk?"🤝 "+esc(p.brk):""].filter(Boolean).join(" · ")+'</small></div><strong>'+_rcvRs(amt)+'</strong></div>'
+    +(hk?'<div class="wk-r">📋 '+esc(hk.no)+': paisa aa chuka, <b>kis bill ka hai</b> ye poochhna hai</div>':(x.ts||[]).map(function(t){return'<div class="wk-r">📞 '+esc(t.src||"Phone")+' ne bola, '+esc(_pcDay(_dIso(t.at)))+(t.amtSaid?": "+_rcvRs(t.amtSaid):"")+(t.note?' — '+esc(t.note):"")+'</div>'}).join("")
+      +(x.ds||[]).map(function(d){return'<div class="wk-r" style="background:#ECFEFF;color:#155E75">📄 Sign challan '+esc(fmtDate(d.d.date))+' ko chhoda tha'+(d.d.by&&d.d.byId!==(STATE.user||{}).id?' ('+esc(d.d.by)+')':"")+'</div>'}).join(""))
+    +(v?'<div class="wk-t" style="font-size:13.5px">🔁 '+(x.n>1?"<b>"+x.n+" baar gaye.</b> ":"")+esc(fmtDate(v.date||_dIso(v.at)))+': '+esc(v.lbl||"")+(v.next?", "+esc(fmtDate(v.next))+" bola":"")+(v.say?" — "+esc(v.say):"")+'</div>':"")
+    +(hk?"":'<div class="pc-b">'+B.slice(0,4).map(function(b){return'<span>'+esc(b.no)+' <b>'+_rcvRs(b.due)+'</b>'+(b.cr&&b.days>b.cr?' <i>'+(b.days-b.cr)+' din upar</i>':"")+'</span>'}).join("")+(B.length>4?'<span>+'+(B.length-4)+' bill</span>':"")+'</div>')
+    +'<div class="wk-2">'+(hk?'<button class="wk-b g" onclick="rcvSetoff(\''+esc(hk.id)+'\')">🧾 Hisaab likho</button>':'<button class="wk-b g" onclick="_pcPaid(this)" data-k="'+k+'" data-b="'+esc(ks.join("~"))+'">💵 Paisa mila</button>'+(rcvLedger().byKey[p.key]?'<button class="wk-b o p2" onclick="payVisit(\''+k+'\')">🗓 Baad me bola</button>':""))
+    +(ph||bp?'<button class="wk-b o p2 sm" aria-label="Phone" onclick="_pcCall(\''+k+'\')">📞</button>':"")+'</div></div>';
+}
+function _pcPaid(e){rcvCheckFor(e.dataset.k,e.dataset.b?e.dataset.b.split("~"):[])}
+function _pcFut(D){return D.fut.length?'<button class="wk-x" onclick="_pc.f=_pc.f?0:1;_pcDraw()">📅 Aage ki tareekh ('+D.fut.length+') '+(_pc.f?"▴":"▾")+'</button>'+(_pc.f?D.fut.slice(0,60).map(_pcCard).join(""):""):""}
+/* sign challan: cheque kab milega */
+function _dropNxSet(v){if(!_dropF)return;_dropF.nx=v;var b=el("drop-nx");if(b)b.outerHTML=_dropNxHtml()}
+function _dropNxHtml(){
+  var td=today(),v=_dropF.nx||(_dropF.nx=_dAdd(td,DROP_DAYS)),C=[[1,"Kal"],[2,"2 din baad"],[3,"3 din baad"],[7,"7 din baad"]];
+  return'<div id="drop-nx" class="ez-f" style="margin-top:11px">Cheque kab milega?<div class="ez-d" style="flex-wrap:wrap">'+C.map(function(c){var d=_dAdd(td,c[0]);return'<button type="button" style="min-width:42%" class="'+(v===d?"on":"")+'" onclick="_dropNxSet(\''+d+'\')">'+c[1]+'<small>'+esc(fmtDate(d))+'</small></button>'}).join("")+'<input style="flex:1 1 100%" class="inp'+(C.some(function(c){return v===_dAdd(td,c[0])})?"":" on")+'" type="date" min="'+td+'" value="'+esc(v)+'" onchange="_dropNxSet(this.value)"></div><div class="mch-s" style="font-weight:700;margin-top:6px">Us din ye party khud "Jana hai" me upar aa jayegi</div></div>';
+}
+(function(){
+  var dh=dropHtml;dropHtml=function(){var h=dh.apply(this,arguments),i;try{if(_dropF&&_dropF.pk&&Object.keys(_dropF.sel).length){i=h.search(/<button (disabled )?onclick="dropSave\(\)"/);if(i>0){h=h.slice(0,i)+_dropNxHtml()+h.slice(i);if(_pcOn())h=h.replace("📄 Drop + WhatsApp broker","✅ Sign challan de diya")}}}catch(e){}return h};
+  var ds=dropSave;dropSave=function(){
+    var nx=_dropF&&_dropF.nx,had={};_dropAll().forEach(function(d){had[d.id]=1});var pc=_pcOn(),ow=openWA,m=null,r;if(pc)openWA=function(p,t){m=[p,t]};
+    try{r=ds.apply(this,arguments)}finally{openWA=ow}var d=_dropAll().filter(function(x){return!had[x.id]})[0];
+    if(d&&nx&&/^\d{4}-\d\d-\d\d$/.test(nx)){d.next=nx;d._ts=_bumpTs(d);_rcvSave()}
+    if(d&&pc){_wkBar("Sign challan likh liya",{});var u=el("wk-u"),b=u&&u.querySelector("button");if(b&&!m)b.remove();else if(b){window._pcWa=m;b.textContent="📲 Broker ko bhejo";b.setAttribute("onclick","rmEl('wk-u');openWA(_pcWa[0],_pcWa[1])")}setNav("dash")}return r};
+  var hr=_dropHeldRows;_dropHeldRows=function(P){var h=hr.apply(this,arguments);try{P.forEach(function(x){var a='· '+esc(x.d.by||"")+(x.d.brk?' · 🤝 '+esc(x.d.brk):'')+'</div>',i=h.indexOf(a+x.bills.map(function(b){return'<div class="xs" style="font-weight:700">Bill '+esc(b.no)}).slice(0,1).join(""));if(i>=0)h=h.slice(0,i+a.length)+'<div class="xs" style="font-weight:800;color:#155E75">📅 '+esc(fmtDate(_dropNx(x.d)))+' ko lena hai</div>'+h.slice(i+a.length)})}catch(e){}return h};
+})();
+
+
+/* ══ 1.45.687: SALESMAN KI "KAAM" SCREEN ══
+   30 din: ~100 order par sirf 40 party se, aadhi party 60+ din se chup, "kya hua" 30 din me 1-9 baar. Order Kuldeep chadhata hai.
+   Isliye: market chuno -> us market ki party -> pichhla maal aur rate saamne -> do button: Order mila / Baad me (wajah + din). */
+[{id:"sales_easy",grp:"Sales",lbl:"⭐ Salesman ki aasaan screen",desc:"App kholte hi: target, kis party ke paas jana hai, pichhla maal aur rate, do button me jawab"}].forEach(function(d){if(!PERM_DEFS.some(function(x){return x.id===d.id}))PERM_DEFS.push(d)});
+_PMI.sales_easy=["App kholte hi uska target, aaj kis party ke paas jana hai, aur do button: Order mila, Baad me. Baaki tab waise hi rahenge","Purana poora dashboard, jaise abhi"];
+_WKSET.sales=["🧑 Salesman",["sales_easy","leads_view","leads_edit","sales_view","star_followup","order_track","dw_ordtrack","dw_pricelist","dw_stock","dw_smtarget","pricelist_view","wa_party","wa_broker","wa_staff","task_done","att_self","leave_apply"]];
+var SPW=["Maalik nahi mila","Abhi maal pada hai","Rate zyada laga","Doosre se le raha hai","Sample dekha, sochega","Abhi nahi lena"];
+var _sp={k:"go",mk:null,q:"",n:20,h:"",D:null,at:0,full:0};
+function _spOn(){var u=STATE.user;return!!u&&u.role!=="admin"&&hasPerm("sales_easy")&&!_sp.full}
+function _spGoal(){var n=parseInt((STATE.settings||{}).spGoal,10);return n>0?n:10}
+function _spNew(){var u=STATE.user||{};return{by:u.name||"",byId:u.id||""}}
+/* order bola tha, uske baad koi order bana? */
+function _spOrdOpen(c,lo){return!!(c&&c.spOrd&&c.spOrd.at&&!(lo&&lo.b>c.spOrd.at-432e5))}
+function _spIdx(){
+  var O={},V={},lim=_dAdd(today(),-365);
+  (STATE.orders||[]).forEach(function(o){if(!o||o._deleted||!o.custId||o.status==="cancelled"||o.status==="deleted")return;var b=0;try{b=_ordBornTs(o)}catch(e){}var d=String(o.date||"").slice(0,10),x=O[o.custId];if(!x)x=O[o.custId]={d:"",b:0,o:null};if(b>x.b)x.b=b;if(d>x.d||(d===x.d&&b>=(x.ob||0))){x.d=d;x.o=o;x.ob=b}});
+  (STATE.bills||[]).forEach(function(b){if(!b||b._deleted||!b.custId||b.status==="cancelled")return;var d=String(b.date||"").slice(0,10),x=V[b.custId]||(V[b.custId]={d:"",v:0});if(d>x.d)x.d=d;if(d>=lim)x.v+=Number(b.grandTotal)||0});
+  return{O:O,V:V};
+}
+function _spData(f){
+  var td=today(),me=(STATE.user||{}).id;if(!f&&_sp.D&&_sp.D.u===me&&_sp.D.td===td&&Date.now()-_sp.at<15000)return _sp.D;
+  var I=_spIdx(),M={},A=[],it=[];try{it=workItems()}catch(e){console.warn("sp",e)}
+  var mk=function(c){if(M[c.id])return M[c.id];var o=I.O[c.id],b=I.V[c.id],d=[o?o.d:"",b?b.d:""].sort().pop();var x=M[c.id]={k:"c|"+c.id,c:c,nm:c.name||"",mk:String(c.market||"").trim(),lo:o||null,last:d,days:d?_dDiff(d,td):null,v:b?b.v:0,its:[]};A.push(x);return x};
+  (STATE.customers||[]).forEach(function(c){if(!c||c._deleted||c.stopBusiness)return;var w=bdOwner(c);if(w&&w.id===me)mk(c)});
+  var C={};(STATE.customers||[]).forEach(function(c){if(c&&!c._deleted)C[c.id]=c});
+  it.forEach(function(x){var cid="";if(x.t!=="brk"&&x.t!=="new")try{cid=_wiCustIdOf(x)}catch(e){}
+    if(cid&&C[cid])mk(C[cid]).its.push(x);else{var p={};try{p=_wiParty(x.t,x.id)||{}}catch(e){}A.push({k:x.t+"|"+x.id,c:null,nm:x.name||"",mk:String(p.market||"").trim(),ph:x.phone||p.phone||"",bn:p.brkName||"",bp:p.brkPhone||"",days:null,v:0,its:[x]})}});
+  A.forEach(function(x){
+    var c=x.c,due=x.its.filter(function(i){return!i.due||String(i.due)<=td}),nw=c&&x.lo&&c.spAt&&x.lo.b>c.spAt,nx=c&&!nw?c.spNext||"":"";x.w=[];x.s=0;x.open=c&&_spOrdOpen(c,x.lo);x.done=!!(c&&c.spLast===td&&c.spBy===me);
+    if(x.open){var od=_dDiff(_dIso(c.spOrd.at),td);if(od>=2){x.s=100+od;x.w.push(["r","🧾 "+fmtDate(_dIso(c.spOrd.at))+" ko order bola tha, form abhi nahi bana"])}}
+    else if(nx&&nx<=td){x.s=85+Math.min(10,_dDiff(nx,td));x.w.push([nx<td?"r":"","🗓 "+(nx<td?fmtDate(nx)+" ko jana tha":"Aaj bulaya tha")+(c.spWhy?": "+c.spWhy:"")])}
+    else if(due.length&&!(nx&&nx>td)&&!x.done){var b=due.sort(function(a,b){return b.score-a.score})[0];x.s=40+b.score/10;x.w.push(["",_spWhy(b,x)])}
+    x.fut=nx>td?nx:"";x.go=x.s>0&&!x.done;
+    x.cold=!!c&&!x.go&&!x.done&&!x.fut&&!x.open&&(x.days==null||x.days>30)});
+  var by=function(a,b){return b.s-a.s||b.v-a.v};
+  var D={u:me,td:td,all:A,go:A.filter(function(x){return x.go}).sort(by),cold:A.filter(function(x){return x.cold}).sort(function(a,b){return(b.days==null?-1:1)-(a.days==null?-1:1)||b.v-a.v||(b.days||0)-(a.days||0)}),done:A.filter(function(x){return x.done})};
+  _sp.D=D;_sp.at=Date.now();return D;
+}
+function _spWhy(i,x){
+  if(i.t==="inq")return"💬 Poochh rahi hai: "+(i.why||"");if(i.t==="ss")return"🎨 "+(i.why||"Sample set bazaar me hai");if(i.t==="new")return"🆕 Nayi party. "+(i.sub||"");
+  if(i.t==="prog")return"🎨 "+(i.why||"Programme lena hai");if(i.t==="brk")return"🤝 "+(i.why||"Broker se milna");if(i.t==="star")return"⭐ Khaas party, milna hai";if(i.t==="rec")return"🔁 Aaj ka tay visit";
+  return x.days!=null?"💤 "+x.days+" din se maal nahi liya":"Order lena hai";
+}
+function _spGrp(o){var G=[],M={};((o&&o.type==="open"?(o.programmes&&o.programmes.length?o.programmes:o.openItems):o&&o.items)||[]).forEach(function(i){if(!i||i._deleted)return;var k=[i.itemName||"",i.range||"",i.rate||"",i.cut||""].join("|"),g=M[k];if(!g){g=M[k]={i:i.itemName||"",r:i.range||"",rt:Number(i.rate)||0,cut:i.cut||"",p:0};G.push(g)}g.p+=Number(i.pcs||i.qty)||0});return G}
+function _spGl(g){return esc(g.i)+(g.r?' <i>'+esc(g.r)+'</i>':"")+(g.p?' · '+fmtN(g.p)+' saree':"")+(g.rt?' · <b>₹'+g.rt+'</b>':"")}
+function _spPh(x){var c=x.c||{},b={};if(x.c)try{b=_wiBroker(c)||{}}catch(e){}return{p:_pcTel(c.whatsapp||c.phone||x.ph),b:_pcTel(b.phone||x.bp),bn:b.name||c.brokerName||x.bn||""}}
+function _spCard(x){
+  var k=esc(x.k),ph=_spPh(x),own=x.its.length&&!x.c&&/^(brk|prog)$/.test(x.its[0].t),G=x.lo&&x.lo.o?_spGrp(x.lo.o):[],lv=x.c&&(x.c.spLog||[]).slice(-1)[0];
+  return'<div class="wk-c'+((x.w||[]).some(function(w){return w[0]==="r"})?" pc-l":"")+'"><div class="pc-h"'+(x.c?' onclick="_spParty(\''+k+'\')" style="cursor:pointer"':"")+'><div style="flex:1;min-width:0"><b>'+esc(x.nm)+(x.c?' <span class="sp-i">ⓘ</span>':"")+'</b><small>'+[x.mk?"📍 "+esc(x.mk):"",ph.bn?"🤝 "+esc(ph.bn):""].filter(Boolean).join(" · ")+'</small></div>'+(x.days!=null?'<em class="sp-d'+(x.days>60?" r":x.days>30?" o":"")+'">'+(x.days?x.days+' din<small>pehle</small>':'aaj<small>maal gaya</small>')+'</em>':x.c?'<em class="sp-d r">Naya<small>kabhi nahi</small></em>':"")+'</div>'
+    +(x.w||[]).map(function(w){return'<div class="wk-r'+(w[0]==="r"?" r":"")+'">'+esc(w[1])+'</div>'}).join("")
+    +(x.fut&&!x.open?'<div class="pc-w" style="margin:8px 0 0">📅 '+esc(fmtDate(x.fut))+' ko jana hai'+(x.c.spWhy?" · "+esc(x.c.spWhy):"")+'</div>':"")
+    +(x.done&&lv?'<div class="wk-r" style="background:#ECFDF5;color:#065F46">✓ '+esc(lv.code==="order"?"Order mila":lv.why||"Mile")+(lv.say?" — "+esc(lv.say):"")+'</div>':"")
+    +(G.length?'<div class="sp-l"><u>Pichhla maal'+(x.lo.d?", "+esc(fmtDate(x.lo.d)):"")+'</u>'+G.slice(0,2).map(function(g){return'<div>'+_spGl(g)+'</div>'}).join("")+(G.length>2?'<div class="m">+'+(G.length-2)+' aur</div>':"")+'</div>':"")
+    +(x.v>0&&x.cold?'<div class="wk-t" style="font-size:14px">💰 Saal bhar me '+_wiRs(x.v)+' ka maal liya tha</div>':"")
+    +'<div class="wk-2">'+(own?'<button class="wk-b p" onclick="wiActions(\''+esc(x.its[0].t)+'\',\''+esc(x.its[0].id)+'\',\''+esc(x.its[0].taskId||"")+'\')">✍️ Kya hua, likho</button>':'<button class="wk-b g" onclick="_spOrder(\''+k+'\')">✅ Order mila</button><button class="wk-b o p2" onclick="_spLater(\''+k+'\')">🗓 Baad me</button>')
+    +(ph.p||ph.b?'<button class="wk-b o p2 sm" aria-label="Phone" onclick="_spCall(\''+k+'\')">📞</button>':"")+'</div></div>';
+}
+function _spX(k){return _spData().all.filter(function(x){return x.k===k})[0]}
+function _spPop(id,t,b){return _mchPop(id,'<div class="pk-h"><b style="flex:1">'+t+'</b><button class="mch-x" aria-label="Band karo" onclick="rmEl(\''+id+'\')">✕</button></div>'+b)}
+function _spCall(k){var x=_spX(k);if(!x)return;var p=_spPh(x),row=function(n,l,c){return n?'<div class="wk-2"><a class="wk-b '+c+' pc-a" href="tel:+91'+n+'">📞 '+l+'<small>'+n+'</small></a><button class="wk-b o g" style="flex:none;width:92px" onclick="openWA(\''+n+'\',\'Namaste \')">WhatsApp</button></div>':""};_spPop("spCl",esc(x.nm),row(p.p,"Party","g")+row(p.b,"Broker: "+esc(p.bn),"t"))}
+/* ── jawab ── */
+function _spSave(x,code,why,say,nx){
+  var u=_spNew(),td=today(),now=Date.now(),txt=[why,say].filter(Boolean).join(" — "),c=x.c,tt=toast,rn=renderNewParty,ta=null;
+  toast=function(){};renderNewParty=function(){};
+  try{
+    var did=0;x.its.forEach(function(i){try{
+      if(i.t==="star"){if(!el("star-say")){ta=document.createElement("textarea");ta.id="star-say";ta.style.display="none";ta.value=txt;document.body.appendChild(ta)}markStarContacted(i.id,i.taskId||"","callback",nx);did=1}
+      else if(/^(inq|ss|rec|new|bd)$/.test(i.t)){bdOutcome(i.t,i.id,"later","",{say:(code==="order"?"Order mila":"")+(code==="order"&&txt?": ":"")+txt,date:nx});did=1;if(code==="order"){var r=_wiRec(i.t,i.id)||{},g=i.t==="inq"||i.t==="new"?"stHist":i.t==="ss"?"ssLog":i.t==="rec"?"visitLog":"bdLog",e=(r[g]||[]).slice(-1)[0];if(e&&(e.code||e.out||e.outcome)==="later")e[g==="stHist"?"code":g==="visitLog"?"outcome":"out"]="order_form"}}}catch(e){console.warn("sp save",e)}});
+    if(c){
+      if(!did){if(!Array.isArray(c.bdLog))c.bdLog=[];c.bdLog.push({byId:u.byId,by:u.by,date:td,out:code==="order"?"order_form":"later",at:now,say:txt.slice(0,200)});c.bdLog=c.bdLog.slice(-30);c.bdLast=td;c.bdSnooze=nx}
+      if(!Array.isArray(c.spLog))c.spLog=[];c.spLog.push({at:now,d:td,by:u.by,byId:u.byId,code:code,why:why||"",say:String(say||"").slice(0,300),nx:nx});c.spLog=c.spLog.slice(-30);
+      c.spNext=nx;c.spWhy=why||"";c.spLast=td;c.spBy=u.byId;c.spAt=now;c.spOrd=code==="order"?{at:now,by:u.by,byId:u.byId,say:String(say||"").slice(0,300)}:null;c._ts=_bumpTs(c)}
+    persist();
+  }finally{toast=tt;renderNewParty=rn;if(ta)ta.remove()}
+  _sp.D=null;_spDraw(1);
+}
+function _spLater(k){
+  var x=_spX(k);if(!x)return;window._spL={k:k,w:""};var td=today();
+  _spPop("spLt",esc(x.nm),'<div class="sp-q">Kya hua?</div><div class="sp-w">'+SPW.map(function(w){return'<button onclick="_spL.w=this.textContent;[].forEach.call(this.parentNode.children,function(b){b.classList.remove(\'on\')});this.classList.add(\'on\')">'+esc(w)+'</button>'}).join("")+'</div><input class="inp" id="sp-say" maxlength="200" placeholder="Aur kuch? (marzi)" style="font-size:16px;margin:4px 0 12px"><div class="sp-q">Phir kab jana hai? <small>Dabate hi save</small></div><div class="ez-d" style="flex-wrap:wrap">'
+    +[[1,"Kal"],[3,"3 din baad"],[7,"7 din baad"],[15,"15 din baad"]].map(function(d){return'<button style="min-width:42%" onclick="_spLtGo(\''+_dAdd(td,d[0])+'\')">'+d[1]+'<small>'+esc(fmtDate(_dAdd(td,d[0])))+'</small></button>'}).join("")+'<input class="inp" style="flex:1 1 100%" type="date" min="'+_dAdd(td,1)+'" aria-label="Koi aur tareekh" onchange="if(this.value)_spLtGo(this.value)"></div>');
+}
+function _spLtGo(d){
+  if(!_spL.w){toast("Pehle dabao ki kya hua","warn");var w=document.querySelector("#spLt .sp-w");if(w){w.classList.remove("sp-z");void w.offsetWidth;w.classList.add("sp-z")}return}if(!(d>today())){toast("Aage ki tareekh chuno","warn");return}
+  var x=_spX(_spL.k),s=String((el("sp-say")||{}).value||"").trim();rmEl("spLt");if(!x)return;_spSave(x,"later",_spL.w,s,d);_wkBar("Likh liya. "+fmtDate(d)+" ko khud yaad dilayega",{});var b=el("wk-u");b=b&&b.querySelector("button");if(b)b.remove();
+}
+function _spOrder(k){
+  var x=_spX(k);if(!x)return;var G=x.lo&&x.lo.o?_spGrp(x.lo.o):[];
+  _spPop("spOr",esc(x.nm),(G.length?'<div class="sp-l" style="margin:0 0 11px"><u>Pichhli baar ka rate</u>'+G.slice(0,5).map(function(g){return'<div>'+_spGl(g)+'</div>'}).join("")+'</div>':"")+'<div class="sp-q">Kya order hai?</div><textarea class="inp" id="sp-say" rows="4" maxlength="300" placeholder="Item, range, kitni saree, rate" style="font-size:16px"></textarea><button class="wk-b g" onclick="_spOrGo(\''+esc(k)+'\',1)">📲 Office ko WhatsApp + likh lo</button><button class="wk-x" onclick="_spOrGo(\''+esc(k)+'\',0)">Sirf likh lo, form office ko de diya</button>');
+}
+function _spOffice(){var L=(STATE.users||[]).filter(function(u){return u&&!u._deleted&&u.active!==false&&u.role!=="admin"&&(u.permissions||{}).sh_order&&!u.orderPrefix&&_pcTel(u.phone||u.whatsapp)});return L[0]?_pcTel(L[0].phone||L[0].whatsapp):""}
+function _spOrGo(k,wa){
+  var x=_spX(k),s=String((el("sp-say")||{}).value||"").trim();if(!x)return;if(wa&&!s){toast("Order me kya hai, thoda likh do","warn");try{el("sp-say").focus()}catch(e){}return}
+  rmEl("spOr");var ph=_spPh(x);_spSave(x,"order","",s,_dAdd(today(),2));_wkBar("Order likh liya 👍",{});var b=el("wk-u");b=b&&b.querySelector("button");if(b)b.remove();
+  if(wa)openWA(_spOffice(),"🧾 *Order mila: "+x.nm+"*"+(x.mk?"\nMarket: "+x.mk:"")+(ph.bn?"\nBroker: "+ph.bn:"")+"\n\n"+s+"\n\n— "+((STATE.user||{}).name||"")+", "+fmtDate(today()));
+}
+/* ── party ki poori baat ── */
+function _spParty(k){
+  var x=_spX(k);if(!x||!x.c)return;var c=x.c,O=(STATE.orders||[]).filter(function(o){return o&&!o._deleted&&o.custId===c.id&&o.status!=="cancelled"&&o.status!=="deleted"}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))}),h="";
+  h+='<div class="sp-t"><div><b>'+(x.days==null?"—":x.days+" din")+'</b>aakhri maal</div><div><b>'+O.length+'</b>order</div><div><b>'+_wiRs(x.v)+'</b>saal bhar</div></div>';
+  h+=O.slice(0,5).map(function(o){var s="";try{var I=otOrderInfo(o),Z=_otSum(I);s=Z.rem>0?fmtN(Z.rem)+" baaki":"poora gaya"}catch(e){}return'<div class="sp-l"><u>'+esc(o.orderNo||"")+' · '+esc(fmtDate(o.date))+(s?' · '+s:"")+'</u>'+_spGrp(o).slice(0,6).map(function(g){return'<div>'+_spGl(g)+(g.cut?' <small>cut '+esc(String(g.cut))+'</small>':"")+'</div>'}).join("")+'</div>'}).join("")||'<div class="wk-e" style="padding:18px">Is party ka koi order nahi</div>';
+  var L=(c.spLog||[]).slice().reverse().slice(0,6);if(L.length)h+='<div class="sp-q" style="margin-top:12px">Pichhli baatein</div>'+L.map(function(l){return'<div class="wk-t" style="font-size:14px;margin-top:5px">'+esc(fmtDate(l.d))+': '+esc(l.code==="order"?"Order mila":l.why)+(l.say?" — "+esc(l.say):"")+' <small style="color:#6B7280">'+esc(l.by)+'</small></div>'}).join("");
+  _spPop("spPt",esc(x.nm),h);
+}
+/* ── maal kahan hai ── */
+function _spMaal(){_sp.mq="";_spPop("spMl","📦 Maal kahan hai",'<input class="inp" type="search" placeholder="🔍 Party ya order number" style="font-size:16px;margin-bottom:10px" oninput="_sp.mq=this.value;clearTimeout(window._spMt);window._spMt=setTimeout(_spMlD,180)"><div id="sp-ml"></div>');_spMlD()}
+function _spMlD(){
+  var b=el("sp-ml");if(!b)return;var me=(STATE.user||{}).id,q=_mchN(_sp.mq),mine={};_spData().all.forEach(function(x){if(x.c)mine[x.c.id]=1});
+  var L=(STATE.orders||[]).filter(function(o){return o&&!o._deleted&&o.status!=="cancelled"&&o.status!=="deleted"&&(o.salesmanId===me||mine[o.custId])&&(!q||_mchN((o.custName||"")+" "+(o.orderNo||"")).indexOf(q)>=0)}).sort(function(a,b){return String(b.date).localeCompare(String(a.date))||(b._ts||0)-(a._ts||0)}),h="",n=0;_sp.om={};
+  for(var i=0;i<L.length&&n<12&&i<60;i++){var o=L[i],I=null,Z=null;try{I=otOrderInfo(o);Z=_otSum(I)}catch(e){continue}if(!q&&!(Z.rem>0))continue;n++;_sp.om[o.id]=[o,I];
+    h+='<div class="sp-l"><u>'+esc(o.custName||"")+' · '+esc(o.orderNo||"")+' · '+esc(fmtDate(o.date))+'</u>'+I.lots.map(function(l){var H=_otHead(l,_otBuckets(l));return'<div>'+esc(l.item||"")+(l.rng?' <i>'+esc(l.rng)+'</i>':"")+(l.ord?' · '+fmtN(l.ord):"")+'<span class="sp-c" style="background:'+H[1]+'">'+esc(H[0])+'</span></div>'}).join("")+'<button class="btn bs bsm" style="margin-top:8px" onclick="_spMlWa(\''+esc(o.id)+'\')">📲 Party ko bhejo</button></div>'}
+  b.innerHTML=h||'<div class="wk-e">'+(q?"Is naam ka order nahi mila":"Sab maal ja chuka ✅")+'</div>';
+}
+function _spMlWa(id){var z=_sp.om&&_sp.om[id];if(!z)return;var c=(STATE.customers||[]).filter(function(c){return c&&c.id===z[0].custId})[0]||{};openWA(c.whatsapp||c.phone||"",otReply(z[0],z[1]))}
+/* ── rate aur stock ── */
+function _spCan(k){return k==="m"?otCan():k==="r"?hasPerm("pricelist_view")||dashWidgetAllowed("pricelist"):dashWidgetAllowed("stock")||hasPerm("rep_stock")||hasPerm("inward_view")}
+function _spRate(){_sp.rq="";_spPop("spRt",_spCan("s")?_spCan("r")?"💰 Rate aur stock":"📊 Stock":"💰 Rate",'<input class="inp" type="search" placeholder="🔍 Item ya range" style="font-size:16px;margin-bottom:10px" oninput="_sp.rq=this.value;_spRtD()"><div id="sp-rt"></div>');_spRtD()}
+function _spRtD(){
+  var b=el("sp-rt");if(!b)return;var q=_mchN(_sp.rq),pl=(STATE.settings||{}).priceList||{},R={},see=_spCan("s"),sr=_spCan("r");_plActiveGroups().forEach(function(g){R[g.item.id]=g});
+  var h=(STATE.items||[]).filter(function(i){return i&&!i._deleted&&(i.colours||[]).length}).map(function(i){
+    var g={};i.colours.forEach(function(c){if(!c||c._deleted||c.discontinued)return;var r=c.range||"";(g[r]=g[r]||[]).push(c)});var p=R[i.id],L=Object.keys(g).filter(function(r){return!q||_mchN(i.name+" "+r).indexOf(q)>=0});if(!L.length)return"";
+    return'<div class="sp-l"><u style="font-size:15.5px;color:#111827">'+esc(i.name)+'</u>'+L.map(function(r){var ov=sr&&p&&p.overrides.filter(function(o){return o.range===r})[0],rt=ov?ov.rate:sr&&p?p.baseRate:0,C=g[r].filter(function(c){return(Number(c.stock_taka)||0)>=1}).sort(function(a,b){return b.stock_taka-a.stock_taka}),t=C.reduce(function(a,c){return a+Number(c.stock_taka)},0);
+      return'<div style="padding:5px 0;border-top:1px solid #EEF0F4"><i>'+esc(r||"Sab")+'</i>'+(rt?' <b>₹'+rt+'</b>':"")+(see?'<span class="sp-s'+(t>0?"":" z")+'">'+(t>0?Math.round(t)+" taka":"stock nahi")+'</span>'+(C.length?'<small style="display:block">'+C.slice(0,10).map(function(c){return esc(c.name)+" "+Math.round(c.stock_taka)}).join(", ")+(C.length>10?" …":"")+'</small>':""):"")+'</div>'}).join("")+'</div>'}).join("");
+  b.innerHTML=(sr&&pl.date?'<div class="mch-s" style="font-weight:800;margin-bottom:8px;color:'+(pl.date===today()?"#047857":"#B45309")+'">Rate '+(pl.date===today()?"aaj ke hain":fmtDate(pl.date)+" ke hain, pakka karke bolna")+'</div>':"")+(h||'<div class="wk-e">Nahi mila</div>');
+}
+/* ── screen ── */
+function _spTarget(){
+  var u=STATE.user,t=smTargetOf(u);if(!t)return"";var o=0,mk=npMonthKey();try{o=smMonthOrderParts(u.id,mk).net}catch(e){}var p=Math.round(o/t*100),l=Math.max(0,t-o),d=smDaysLeft(mk);
+  return'<div class="sp-g"><div><b>'+_wiRs(o)+'</b> <span>/ '+_wiRs(t)+'</span><strong>'+p+'%</strong></div><div class="sp-b"><i style="width:'+Math.min(100,Math.max(2,p))+'%;background:'+(p>=100?"#10B981":p>=60?"#3B82F6":"#F59E0B")+'"></i></div><small>'+(l>0?_wiRs(l)+" baaki · "+(d<=1?"aaj aakhri din":d+" din bache")+(d>1?" · roz "+_wiRs(l/d):""):"🎉 Target poora! Shabaash")+'</small></div>';
+}
+function _spDraw(f){
+  var b=document.querySelector("#s-dash .scr-body");if(!b||!STATE.user)return;var w=el("sp");
+  if(!w){w=document.createElement("div");w.id="sp";w.innerHTML='<div id="sp-m"></div><div class="wk-q"><input class="inp" id="sp-q" type="search" placeholder="🔍 Party, broker" oninput="clearTimeout(window._spQt);window._spQt=setTimeout(function(){_sp.q=el(\'sp-q\').value;_sp.n=20;_spDraw()},160)"></div><div id="sp-b"></div>';b.insertBefore(w,b.firstChild);_sp.h=""}
+  var D;try{D=_spData(f)}catch(e){console.warn("sp",e);return}
+  if(_sp.mk===null){var sv=(ls("vs_spmk")||"").split("|");_sp.mk=sv[0]===today()?sv.slice(1).join("|"):""}
+  var K={go:D.go,cold:D.cold,done:D.done},cnt={},q=_mchN(_sp.q),gl=_spGoal(),dn=D.done.length;D.go.concat(D.cold).forEach(function(x){var m=x.mk||"—";cnt[m]=(cnt[m]||0)+1});
+  var MK=Object.keys(cnt).sort(function(a,b){return(a==="—")-(b==="—")||cnt[b]-cnt[a]||a.localeCompare(b)});if(_sp.mk&&!cnt[_sp.mk]&&!D.all.some(function(x){return(x.mk||"—")===_sp.mk}))_sp.mk="";
+  var fm=function(L){return _sp.mk?L.filter(function(x){return(x.mk||"—")===_sp.mk}):L};
+  var T=[["go","Milna hai"],["cold","Maal nahi liya"],["done","Aaj mile"]];
+  var top=_spTarget()+'<div class="sp-n"><span>Aaj <b>'+dn+'</b> / '+gl+' party</span><div class="sp-b"><i style="width:'+Math.min(100,dn/gl*100)+'%;background:#10B981"></i></div></div>'+(_spCan("m")||_spCan("r")||_spCan("s")?'<div class="pc-x">'+(_spCan("m")?'<button onclick="_spMaal()">📦 Maal kahan hai</button>':"")+(_spCan("r")||_spCan("s")?'<button onclick="_spRate()">💰 Rate, stock</button>':"")+'</div>':"")
+    +(MK.length>1?'<div class="sp-k"><button class="'+(_sp.mk?"":"on")+'" onclick="_spMk(\'\')">Sab market</button>'+MK.map(function(m){return'<button class="'+(_sp.mk===m?"on":"")+'" data-m="'+esc(m)+'" onclick="_spMk(this.dataset.m)">'+(m==="—"?"Market nahi likha":esc(m))+' <b>'+cnt[m]+'</b></button>'}).join("")+'</div>':"")
+    +'<div id="wk-t">'+T.map(function(t){return'<button class="'+(t[0]===_sp.k?"on":"")+'" onclick="_sp.k=\''+t[0]+'\';_sp.n=20;_spDraw()"><b>'+fm(K[t[0]]).length+'</b>'+t[1]+'</button>'}).join("")+'</div>',h="",L;
+  if(q)L=D.all.filter(function(x){return _mchN([x.nm,x.mk,_spPh(x).bn].join(" ")).indexOf(q)>=0});else L=fm(K[_sp.k]);
+  h=L.slice(0,_sp.n).map(_spCard).join("")+(L.length>_sp.n?'<button class="wk-x" onclick="_sp.n+=20;_spDraw()">Aur dikhao ('+(L.length-_sp.n)+')</button>':"");
+  if(!L.length)h='<div class="wk-e">'+(q?"Is naam ki party aapki list me nahi":_sp.k==="done"?"Aaj abhi kisi se nahi mile. Pehli party se shuru karo 💪":'<div style="font-size:40px">✅</div>'+(_sp.mk?"Is market me sab ho gaya. Doosra market chuno":"Sab ho gaya"))+'</div>';
+  if(!q&&_sp.k==="cold"&&L.length)h='<div class="pc-s">30 din se maal nahi liya. <b style="font-size:15px">Sabse zyada lene wali upar</b></div>'+h;
+  h+='<button class="wk-x" style="color:#6B7280;margin-top:14px" onclick="_sp.full=1;setNav(\'dash\')">Purana poora dashboard dekho</button>';
+  if(top+h===_sp.h)return;_sp.h=top+h;var sk=document.querySelector("#sp .sp-k"),sl=sk?sk.scrollLeft:0;el("sp-m").innerHTML=top;el("sp-b").innerHTML=h;sk=document.querySelector("#sp .sp-k");if(sk)sk.scrollLeft=sl;
+}
+function _spMk(m){_sp.mk=m;_sp.n=20;lsSet("vs_spmk",today()+"|"+m);_spDraw()}
+/* ── malik ── */
+function _spTeam(){return(STATE.users||[]).filter(function(u){return u&&!u._deleted&&u.active!==false&&u.role!=="admin"&&(u.permissions||{}).sales_easy})}
+function _spVis(from){var L=[];(STATE.customers||[]).forEach(function(c){(c&&!c._deleted&&c.spLog||[]).forEach(function(l){if(l&&l.d>=from)L.push({c:c,l:l})})});return L.sort(function(a,b){return b.l.at-a.l.at})}
+function _spLate(){var I=null;return(STATE.customers||[]).filter(function(c){if(!c||c._deleted||!c.spOrd)return false;if(!I)I=_spIdx();return _spOrdOpen(c,I.O[c.id])&&Date.now()-c.spOrd.at>864e5})}
+function _spLateGo(){var L=_spLate();_spPop("spLa","Order bola, form nahi bana",'<div class="mch-s" style="font-weight:700;margin-bottom:8px">Salesman ne "Order mila" dabaya tha, par ek din baad bhi order form nahi chadha</div>'+L.map(function(c){return'<div class="wk-df"><b>'+esc(c.name)+'</b><div>'+esc(c.spOrd.by||"")+' · '+esc(fmtDate(_dIso(c.spOrd.at)))+'</div>'+(c.spOrd.say?'<small>'+esc(c.spOrd.say)+'</small>':"")+'</div>'}).join(""))}
+function _spTeamGo(){
+  var td=today(),V=_spVis(_dAdd(td,-30)),W={},U=_spTeam(),nu=0;V.forEach(function(v){if(v.l.why)W[v.l.why]=(W[v.l.why]||0)+1});(STATE.customers||[]).forEach(function(c){if(c&&!c._deleted&&!c.stopBusiness&&!(bdOwner(c)||{}).id)nu++});
+  _spPop("spTm","🧑 Salesman ka kaam",U.map(function(u){var A=V.filter(function(v){return v.l.byId===u.id}),T=A.filter(function(v){return v.l.d===td});return'<div class="sp-q" style="margin-top:12px">'+esc(u.name)+': aaj '+T.length+' / '+_spGoal()+' <small>· 30 din me '+A.length+' mulaqat, '+A.filter(function(v){return v.l.code==="order"}).length+' order</small></div>'+T.map(function(v){return'<div class="wk-df" style="margin-top:6px"><b>'+esc(v.c.name)+'</b><div>'+(v.l.code==="order"?"✅ Order mila":esc(v.l.why))+(v.l.say?" — "+esc(v.l.say):"")+'</div>'+(v.l.code!=="order"&&v.l.nx?'<small>Phir '+esc(fmtDate(v.l.nx))+'</small>':"")+'</div>'}).join("")}).join("")
+    +(Object.keys(W).length?'<div class="sp-q" style="margin-top:16px">Order kyun nahi mil raha (30 din)</div>'+Object.keys(W).sort(function(a,b){return W[b]-W[a]}).map(function(w){return'<div class="in-r" style="font-size:15px;font-weight:700"><span>'+esc(w)+'</span><b>'+W[w]+'</b></div>'}).join(""):"")
+    +(nu?'<div class="wk-r r" style="margin-top:14px">'+nu+' party kisi salesman ke naam nahi. Party master me salesman ya market do, tabhi unki list me aayengi</div>':"")
+    +'<label class="in-r" style="margin-top:14px;font-size:14.5px;font-weight:800;align-items:center"><span>Roz kitni party se milna hai</span><input class="inp" type="number" min="1" max="60" value="'+_spGoal()+'" style="width:80px;text-align:center" onchange="var n=parseInt(this.value,10);if(n>0&&n<61){STATE.settings.spGoal=n;STATE.settings._ts=_bumpTs(STATE.settings);persist();toast(\'Save\',\'ok\')}"></label>');
+}
+(function(){
+  var rd=renderDash;renderDash=function(){var on=_spOn()&&!_wkOn()&&!_pcOn();document.body.classList.toggle("sp",on);if(!on){if(el("sp"))rmEl("sp");var r=rd.apply(this,arguments);if(_sp.full&&STATE.user&&STATE.user.role!=="admin"&&hasPerm("sales_easy")&&!el("sp-bk")){var b=document.querySelector("#s-dash .scr-body");if(b)b.insertAdjacentHTML("afterbegin",'<button id="sp-bk" class="wk-x aj-k" onclick="_sp.full=0;rmEl(\'sp-bk\');setNav(\'dash\')">‹ Aasaan screen par wapas</button>')}return r}
+    applyRoleUI();try{var g=el("dg"),d=el("ds"),c=el("d-user-chip");if(g)g.textContent=STATE.user.name||"";if(d)d.textContent=fmtDate(today());if(c)c.textContent=""}catch(e){}_spDraw(Date.now()-_sp.at>4000)};
+  var ar=applyRoleUI;applyRoleUI=function(){var r=ar.apply(this,arguments);try{var on=_spOn()&&!_wkOn()&&!_pcOn(),nb=el("nb-dash"),tx=nb&&nb.lastChild,fb=el("global-refresh-btn");document.body.classList.toggle("sp",on);if(on&&fb&&fb.parentNode)fb.parentNode.classList.add("wk-off");if(on&&tx&&tx.nodeType===3){if(!nb._o)nb._o=tx.nodeValue;tx.nodeValue="Kaam"}}catch(e){}return r};
+  /* purana "kya hua" dabba (broker, programme) band hote hi list taaza */
+  ["wiOutPick","wiOutLaterGo"].forEach(function(n){var f=window[n];if(typeof f!=="function")return;window[n]=function(){var r=f.apply(this,arguments);if(_spOn()&&(window._currentNav==="dash"||!window._currentNav)){_sp.D=null;_spDraw(1)}return r}});
+  var st=document.createElement("style");st.textContent="body.sp #s-dash .scr-body>*:not(#sp){display:none!important}body.sp #sp{display:block!important;padding:12px 12px 120px;max-width:760px;margin:0 auto;color:#111827}.sp-g{background:#1E1B4B;color:#fff;border-radius:16px;padding:14px 15px;margin-bottom:10px}.sp-g>div:first-child{display:flex;align-items:baseline;gap:6px}.sp-g b{font-size:23px;font-weight:900}.sp-g span{font-size:15px;font-weight:600;opacity:.8}.sp-g strong{margin-left:auto;font-size:21px;font-weight:900}.sp-g small{font-size:14px;font-weight:700;opacity:.92}.sp-b{height:9px;border-radius:9px;background:rgba(148,163,184,.35);overflow:hidden;margin:8px 0}.sp-b i{display:block;height:100%;border-radius:9px}.sp-n{display:flex;gap:11px;align-items:center;font-size:15px;font-weight:700;color:#374151;margin:0 3px 9px}.sp-n .sp-b{flex:1;margin:0}.sp-n b{font-size:18px;color:#047857}.sp-k{display:flex;gap:7px;overflow-x:auto;margin:0 -12px 11px;padding:0 12px 3px;scrollbar-width:none}.sp-k button{flex:none;border:1.5px solid #CBD5E1;background:#fff;border-radius:99px;padding:10px 14px;font-family:inherit;font-size:14.5px;font-weight:700;color:#374151;cursor:pointer}.sp-k b{color:#6B7280}.sp-k .on,.sp-k .on b{background:#EEF2FF;border-color:#4338CA;color:#3730A3}"
+    +".sp-d{font-style:normal;text-align:right;font-size:17px;font-weight:900;color:#374151;white-space:nowrap;line-height:1.1}.sp-d small{font-size:12px!important;margin:0!important}.sp-d.r{color:#B91C1C}.sp-d.o{color:#B45309}.sp-i{color:#6366F1;font-size:15px}.sp-l{background:#F8FAFC;border:1px solid #E2E8F0;border-radius:12px;padding:9px 11px;margin-top:9px;font-size:14.5px;font-weight:600;color:#1F2937;line-height:1.5}.sp-l u{text-decoration:none;display:block;font-size:13px;font-weight:800;color:#6B7280}.sp-l i{font-style:normal;color:#4338CA;font-weight:800}.sp-l b{font-weight:900}.sp-l .m,.sp-l small{color:#6B7280;font-size:12.5px;font-weight:600}.sp-c{color:#fff;border-radius:7px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:7px;white-space:nowrap}.sp-s{float:right;color:#047857;font-weight:900}.sp-s.z{color:#B91C1C}.sp-q{font-size:16px;font-weight:900;color:#111827;margin-bottom:9px}.sp-q small{font-size:13px;font-weight:600;color:#6B7280}.sp-w{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}.sp-w button{flex:1 1 44%;min-height:50px;border:2px solid #CBD5E1;background:#fff;border-radius:12px;font-family:inherit;font-size:15px;font-weight:800;color:#111827;cursor:pointer;padding:6px}.sp-w .on{background:#EEF2FF;border-color:#4338CA;color:#312E81}.sp-w.sp-z{animation:spsh .35s}@keyframes spsh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}.sp-t{display:flex;gap:8px}.sp-t div{flex:1;background:#EEF2FF;border-radius:12px;text-align:center;padding:9px 4px;font-size:12.5px;font-weight:700;color:#4B5563}.sp-t b{display:block;font-size:17.5px;font-weight:900;color:#1E1B4B}";document.head.appendChild(st);
+})();
+
+
+/* 1.45.688: Cutting dobara kholo to din ka filter hata hua */
+(function(){var sn=setNav;setNav=function(t){try{if(t==="cutting"&&window._currentNav!=="cutting")_csPendingFilter.days=0}catch(e){}return sn.apply(this,arguments)}})();
 </script>
 <div class="ov" id="m-qrng" onclick="ovc(event,this)"><div class="sh" style="max-height:90vh"><div class="hdl"></div><div class="shh"><div class="hr"><div><h3>&#x1F3A8; Add New Range</h3><p class="sub">Select item first</p></div><button class="btn bgh bsm" onclick="hideMod('m-qrng')">&#x2715;</button></div></div><div class="shb"><div class="fg"><label>Select Item *</label><select class="sel" id="qrng-itm" onchange="onQRngItem()"><option value="">Select item...</option></select></div><div id="qrng-form" class="hid"><div class="fg"><label>Range Name *</label><input class="inp" id="qrng-n" placeholder="e.g. A, B, PREMIUM" style="text-transform:uppercase"/></div><div class="fg"><label>How Many Colours?</label><input class="inp big mono" type="number" id="qrng-cnt" value="1" min="1" max="50" step="1" oninput="buildClrRows('qrng-rows','qrng-cnt')"/></div><div id="qrng-rows"></div></div><div id="qrng-empty" class="hid" style="text-align:center;padding:24px;color:var(--t3);font-size:13px">No items found. Add items in Masters first.</div></div><div class="shf"><button class="btn bgh bfl" onclick="hideMod('m-qrng')">Cancel</button><button class="btn bp bfl" id="qrng-save-btn" onclick="saveQuickRange()" style="display:none">Add Range</button></div>
 </div></div>
